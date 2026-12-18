@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Write Cline (VS Code) session costs into ai-log/COSTS.md.
+
+Cline's VS Code extension has no user hooks and no /cost command, but it saves
+every session's usage locally:
+
+    ~/.cline/data/sessions/<session_id>/<session_id>.json
+
+with metadata.totalCost, tokensIn, tokensOut, cacheReads and the model name.
+This script keeps only sessions whose workspace_root is this repository,
+aggregates them per local day and writes one auto row per day into
+ai-log/COSTS.md, then recomputes the **Jami:** totals line.
+
+Run it at the end of a session (also part of the end-of-session check):
+    python3 scripts/log_cost.py --phase 1
+
+Options:
+    --phase N            phase label for the newest day's row
+    --sessions-dir DIR   override the Cline sessions directory
+
+It never reads API keys or .env, makes no network requests, and never invents
+numbers: a day without Cline sessions for this repo gets no row.
+"""
+import argparse
+import datetime as dt
+import glob
+import json
+import os
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+COSTS = ROOT / "ai-log" / "COSTS.md"
+JOURNAL_DIR = ROOT / "ai-log" / "sessions"
+TODOS = ROOT / "TODOS.md"
+AUTO_MARK = "auto: scripts/log_cost.py"
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PROVIDERS = {"openrouter": "OpenRouter", "anthropic": "Anthropic", "openai": "OpenAI", "gemini": "Gemini"}
+SOURCES = {"vscode": "VS Code", "cli": "CLI", "sdk": "SDK"}
+
+
+def norm_path(value: str) -> str:
+    return os.path.normcase(os.path.normpath(os.path.abspath(value)))
+
+
+def parse_iso(value):
+    if not value:
+        return None
+    try:
+        return dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def default_sessions_dir() -> Path:
+    return Path.home() / ".cline" / "data" / "sessions"
+
+
+def load_sessions(sessions_dir: Path):
+    sessions = []
+    for meta_path in sorted(glob.glob(str(sessions_dir / "*" / "*.json"))):
+        if meta_path.endswith(".messages.json"):
+            continue
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        workspace = data.get("workspace_root") or data.get("cwd") or ""
+        if norm_path(workspace) != norm_path(str(ROOT)):
+            continue
+        started = parse_iso(data.get("started_at"))
+        if not started:
+            continue
+        meta = data.get("metadata") or {}
+        usage = meta.get("usage") or {}
+        sessions.append({
+            "id": data.get("session_id") or Path(meta_path).stem,
+            "started": started,
+            "ended": parse_iso(data.get("ended_at")),
+            "provider": data.get("provider") or "",
+            "model": data.get("model") or meta.get("modelId") or "",
+            "source": data.get("source") or "vscode",
+            "cost": float(meta.get("totalCost") or usage.get("totalCost") or 0),
+            "tokens_in": int(meta.get("tokensIn") or 0),
+            "tokens_out": int(meta.get("tokensOut") or 0),
+            "cache_reads": int(meta.get("cacheReads") or 0),
+        })
+    return sessions
+
+
+def journal_hours(date: str):
+    """Hours from the first to the last entry of ai-log/sessions/<date>.md."""
+    path = JOURNAL_DIR / f"{date}.md"
+    if not path.is_file():
+        return None
+    times = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^##\s+(\d{1,2}):(\d{2})", line.strip())
+        if m:
+            times.append(int(m.group(1)) * 60 + int(m.group(2)))
+    if len(times) < 2:
+        return None
+    first, last = times[0], times[-1]
+    if last < first:
+        last += 24 * 60
+    return max(0.1, round((last - first) / 60, 1))
+
+
+def session_hours(sessions):
+    """Fallback: wall-clock time between the earliest start and the latest end."""
+    start = min(s["started"] for s in sessions)
+    ends = [s["ended"] for s in sessions if s["ended"]]
+    end = max(ends) if ends else dt.datetime.now(dt.timezone.utc)
+    return max(0.1, round((end - start).total_seconds() / 3600, 1))
+
+
+def phase_from_todos() -> str:
+    if not TODOS.is_file():
+        return "?"
+    text = TODOS.read_text(encoding="utf-8")
+    m = re.search(r"^## Now\s*\n(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
+    body = m.group(1) if m else text
+    m2 = re.search(r"Phase\s+(\d+)", body)
+    return m2.group(1) if m2 else "?"
+
+
+def split_row(line: str):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def table_bounds(lines):
+    """Return (start, end): slice of data rows between the header and the next non-row line."""
+    for i, line in enumerate(lines):
+        if line.strip().startswith("| Sana |"):
+            start = i + 2
+            end = start
+            while end < len(lines) and lines[end].strip().startswith("|"):
+                end += 1
+            return start, end
+    return None, None
+
+
+def existing_auto_phases():
+    phases = {}
+    if not COSTS.is_file():
+        return phases
+    lines = COSTS.read_text(encoding="utf-8").splitlines()
+    start, end = table_bounds(lines)
+    if start is None:
+        return phases
+    for line in lines[start:end]:
+        cells = split_row(line)
+        if len(cells) >= 3 and DATE_RE.match(cells[0]) and AUTO_MARK in line:
+            phases[cells[0]] = cells[2]
+    return phases
+
+
+def build_row(date: str, sessions, phase: str) -> str:
+    models = []
+    for s in sessions:
+        if s["model"] and s["model"] not in models:
+            models.append(s["model"])
+    provider = PROVIDERS.get(sessions[0]["provider"], sessions[0]["provider"].title() or "?")
+    source = SOURCES.get(sessions[0]["source"], sessions[0]["source"])
+    tool = f"Cline ({source}) · {provider} · " + " + ".join(models or ["?"])
+    hours = journal_hours(date)
+    if hours is None:
+        hours = session_hours(sessions)
+    cost = sum(s["cost"] for s in sessions)
+    tokens_in = sum(s["tokens_in"] for s in sessions)
+    tokens_out = sum(s["tokens_out"] for s in sessions)
+    cache_reads = sum(s["cache_reads"] for s in sessions)
+    ids = ", ".join(sorted(s["id"] for s in sessions))
+    note = f"{AUTO_MARK} · sessions: {ids} · cacheReads: {cache_reads:,}"
+    return (f"| {date} | {tool} | {phase} | {hours:.1f} | "
+            f"{tokens_in:,} / {tokens_out:,} | ${cost:.4f} | {note} |")
+
+
+def fmt_hours(hours: float) -> str:
+    text = f"{hours:.1f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
+def fmt_money(cost: float) -> str:
+    return "$0" if abs(cost) < 1e-9 else f"${cost:.4f}"
+
+
+def totals(data_lines):
+    hours, tokens, cost = 0.0, 0, 0.0
+    for line in data_lines:
+        cells = split_row(line)
+        if len(cells) < 6:
+            continue
+        try:
+            hours += float(cells[3].replace(",", "."))
+        except ValueError:
+            pass
+        try:
+            left, right = cells[4].split("/")
+            tokens += int(left.replace(",", "").strip() or 0) + int(right.replace(",", "").strip() or 0)
+        except ValueError:
+            pass
+        try:
+            cost += float(cells[5].replace("$", "").replace(",", ""))
+        except ValueError:
+            pass
+    return hours, tokens, cost
+
+
+def write_costs(new_rows):
+    lines = COSTS.read_text(encoding="utf-8").splitlines()
+    start, end = table_bounds(lines)
+    if start is None:
+        raise SystemExit("ai-log/COSTS.md: table header '| Sana |' not found")
+    rows = {}
+    for line in lines[start:end]:
+        cells = split_row(line)
+        if cells and DATE_RE.match(cells[0]):
+            rows[cells[0]] = line
+    for date, line in new_rows.items():
+        if date in rows and AUTO_MARK not in rows[date]:
+            print(f"skip {date}: row exists and is manual (not overwritten)")
+            continue
+        rows[date] = line
+    data_lines = [rows[d] for d in sorted(rows)]
+    hours, tokens, cost = totals(data_lines)
+    total_line = f"**Jami:** {fmt_hours(hours)} soat · {tokens:,} token · {fmt_money(cost)}"
+    rest = lines[end:]
+    while rest and not rest[0].strip():
+        rest.pop(0)
+    for i, line in enumerate(rest):
+        if line.strip().startswith("**Jami:**"):
+            rest[i] = total_line
+            break
+    else:
+        rest.append(total_line)
+    out = lines[:start] + data_lines + [""] + rest
+    COSTS.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+    print(f"ai-log/COSTS.md updated: {len(data_lines)} row(s) · {total_line}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Log Cline (VS Code) session costs into ai-log/COSTS.md")
+    parser.add_argument("--phase", help="phase label for the newest day's row, e.g. 1")
+    parser.add_argument("--sessions-dir", help="Cline sessions directory (default: ~/.cline/data/sessions)")
+    args = parser.parse_args()
+
+    sessions_dir = Path(args.sessions_dir).expanduser() if args.sessions_dir else default_sessions_dir()
+    if not sessions_dir.is_dir():
+        print(f"No Cline sessions directory at {sessions_dir} — nothing to do.")
+        return
+    sessions = load_sessions(sessions_dir)
+    if not sessions:
+        print(f"No Cline sessions for this workspace ({ROOT}) — nothing to do.")
+        return
+
+    by_date = {}
+    for session in sessions:
+        day = session["started"].astimezone().strftime("%Y-%m-%d")
+        by_date.setdefault(day, []).append(session)
+
+    known_phases = existing_auto_phases()
+    newest = max(by_date)
+    new_rows = {}
+    for day in sorted(by_date):
+        if args.phase and day == newest:
+            phase = args.phase
+        elif day in known_phases:
+            phase = known_phases[day]
+        else:
+            phase = phase_from_todos()
+        new_rows[day] = build_row(day, by_date[day], phase)
+        print(f"{day}: {len(by_date[day])} session(s) -> {new_rows[day]}")
+    write_costs(new_rows)
+
+
+if __name__ == "__main__":
+    main()
+
