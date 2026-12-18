@@ -8,6 +8,6 @@
 
 | Sana | Vosita / model | Faza | Vaqt (soat) | Tokenlar (in / out) | Narx ($) | Izoh |
 |---|---|---|---|---|---|---|
-| 2026-12-18 | Cline (VS Code) · OpenRouter · deepseek/deepseek-v4.1-flash-1214 | 1 | 2.3 | 352,131 / 45,604 | $0.1529 | auto: scripts/log_cost.py · sessions: 1797552191979_bgns1 · cacheReads: 5,475,328 |
+| 2026-12-18 | Cline (VS Code) · OpenRouter · deepseek/deepseek-v4.1-flash-1214 | 1-2 | 1.5 | 2,400,540 / 104,231 | $0.5662 | auto: scripts/log_cost.py · sessions: 1797552191979_bgns1 ($0.1711), 1797561663223_mvpqz ($0.1957), 1797605745883_0rre1 ($0.1994) · cacheReads: 25,561,600 |
 
-**Jami:** 2.3 soat · 397,735 token · $0.1529
+**Jami:** 1.5 soat · 2,504,771 token · $0.5662

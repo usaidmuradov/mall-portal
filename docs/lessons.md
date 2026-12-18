@@ -4,6 +4,8 @@ One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
 - 2026-12-18 — Started Phase 2 research (web fetches) before Phase 1 was signed off and without asking → Rule: finish the current phase, write the report, wait for the developer's explicit confirmation before starting the next phase; commit/push only when the developer says so.
+- 2026-12-18 — The cost script wrote 14.5 h of work time by counting an 11.5 h break as activity, and its day row summed two Cline sessions of the same chat while the Cline UI shows only the running one → Rule: a journal gap longer than 60 minutes means the time is "unknown" unless the developer states it; the Izoh lists every Cline session id so the sum can be checked against the Cline UI.
+- 2026-12-18 — Double-counted the cost: a continued Cline session's metadata.totalCost includes the whole conversation history (the morning $0.1711 was inside the $0.3668), so adding both session totals overcounted → Rule: sum the per-request metrics (ts + metrics.cost/inputTokens/outputTokens) inside each session's own time window from <id>.messages.json; keep each session's own cost in the Izoh so the split is visible.
 
 <!--
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>

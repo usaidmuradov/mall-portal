@@ -16,10 +16,13 @@ Run it at the end of a session (also part of the end-of-session check):
 
 Options:
     --phase N            phase label for the newest day's row
+    --hours H            override the time in hours for the newest day's row (what the developer says)
     --sessions-dir DIR   override the Cline sessions directory
 
 It never reads API keys or .env, makes no network requests, and never invents
-numbers: a day without Cline sessions for this repo gets no row.
+numbers: a day without Cline sessions for this repo gets no row. Time comes
+from the journal entries; a gap longer than 60 minutes counts as a break and
+the time is written as "unknown" unless --hours is given.
 """
 import argparse
 import datetime as dt
@@ -56,6 +59,44 @@ def default_sessions_dir() -> Path:
     return Path.home() / ".cline" / "data" / "sessions"
 
 
+def session_own_usage(meta_path, started, ended):
+    """Sum the per-request metrics that fall inside this session's time window.
+
+    Cline writes the whole conversation history into a continued session, and
+    its metadata.totalCost is cumulative over that history, so adding the
+    totals of two sessions double-counts. The messages file keeps a cost and
+    token metrics for every request (ts + metrics), so summing only the
+    requests between started_at and ended_at gives this session's own usage.
+    Returns None when the messages file or metrics are missing.
+    """
+    messages_path = meta_path[:-5] + ".messages.json"
+    try:
+        with open(messages_path, encoding="utf-8") as f:
+            payload = json.load(f) or {}
+    except (OSError, json.JSONDecodeError):
+        return None
+    start_ms = int(started.timestamp() * 1000)
+    end_ms = int(ended.timestamp() * 1000) if ended else None
+    cost = tokens_in = tokens_out = cache_reads = 0
+    found = False
+    for message in payload.get("messages") or []:
+        metrics = message.get("metrics") or {}
+        ts = message.get("ts")
+        if not metrics or not isinstance(ts, (int, float)):
+            continue
+        if ts < start_ms or (end_ms is not None and ts > end_ms):
+            continue
+        found = True
+        cache = int(metrics.get("cacheReadTokens") or 0)
+        cost += float(metrics.get("cost") or 0)
+        tokens_in += int(metrics.get("inputTokens") or 0) - cache
+        tokens_out += int(metrics.get("outputTokens") or 0)
+        cache_reads += cache
+    if not found:
+        return None
+    return {"cost": cost, "tokens_in": tokens_in, "tokens_out": tokens_out, "cache_reads": cache_reads}
+
+
 def load_sessions(sessions_dir: Path):
     sessions = []
     for meta_path in sorted(glob.glob(str(sessions_dir / "*" / "*.json"))):
@@ -74,23 +115,33 @@ def load_sessions(sessions_dir: Path):
             continue
         meta = data.get("metadata") or {}
         usage = meta.get("usage") or {}
+        ended = parse_iso(data.get("ended_at"))
+        own = session_own_usage(meta_path, started, ended)
         sessions.append({
             "id": data.get("session_id") or Path(meta_path).stem,
             "started": started,
-            "ended": parse_iso(data.get("ended_at")),
+            "ended": ended,
             "provider": data.get("provider") or "",
             "model": data.get("model") or meta.get("modelId") or "",
             "source": data.get("source") or "vscode",
-            "cost": float(meta.get("totalCost") or usage.get("totalCost") or 0),
-            "tokens_in": int(meta.get("tokensIn") or 0),
-            "tokens_out": int(meta.get("tokensOut") or 0),
-            "cache_reads": int(meta.get("cacheReads") or 0),
+            "cost": float(own["cost"]) if own else float(meta.get("totalCost") or usage.get("totalCost") or 0),
+            "tokens_in": int(own["tokens_in"]) if own else int(meta.get("tokensIn") or 0),
+            "tokens_out": int(own["tokens_out"]) if own else int(meta.get("tokensOut") or 0),
+            "cache_reads": int(own["cache_reads"]) if own else int(meta.get("cacheReads") or 0),
         })
     return sessions
 
 
+MAX_BREAK_MIN = 60
+
+
 def journal_hours(date: str):
-    """Hours from the first to the last entry of ai-log/sessions/<date>.md."""
+    """Active hours between consecutive entries of ai-log/sessions/<date>.md.
+
+    A gap longer than MAX_BREAK_MIN minutes is a break: we cannot know how long
+    the developer actually worked, so return None (written as "unknown") instead
+    of counting wall-clock time. The developer can pass --hours to override.
+    """
     path = JOURNAL_DIR / f"{date}.md"
     if not path.is_file():
         return None
@@ -101,18 +152,15 @@ def journal_hours(date: str):
             times.append(int(m.group(1)) * 60 + int(m.group(2)))
     if len(times) < 2:
         return None
-    first, last = times[0], times[-1]
-    if last < first:
-        last += 24 * 60
-    return max(0.1, round((last - first) / 60, 1))
-
-
-def session_hours(sessions):
-    """Fallback: wall-clock time between the earliest start and the latest end."""
-    start = min(s["started"] for s in sessions)
-    ends = [s["ended"] for s in sessions if s["ended"]]
-    end = max(ends) if ends else dt.datetime.now(dt.timezone.utc)
-    return max(0.1, round((end - start).total_seconds() / 3600, 1))
+    minutes = 0
+    for prev, cur in zip(times, times[1:]):
+        gap = cur - prev
+        if gap < 0:
+            gap += 24 * 60
+        if gap > MAX_BREAK_MIN:
+            return None
+        minutes += gap
+    return max(0.1, round(minutes / 60, 1))
 
 
 def phase_from_todos() -> str:
@@ -156,7 +204,7 @@ def existing_auto_phases():
     return phases
 
 
-def build_row(date: str, sessions, phase: str) -> str:
+def build_row(date: str, sessions, phase: str, hours=None) -> str:
     models = []
     for s in sessions:
         if s["model"] and s["model"] not in models:
@@ -164,16 +212,16 @@ def build_row(date: str, sessions, phase: str) -> str:
     provider = PROVIDERS.get(sessions[0]["provider"], sessions[0]["provider"].title() or "?")
     source = SOURCES.get(sessions[0]["source"], sessions[0]["source"])
     tool = f"Cline ({source}) · {provider} · " + " + ".join(models or ["?"])
-    hours = journal_hours(date)
     if hours is None:
-        hours = session_hours(sessions)
+        hours = journal_hours(date)
+    hours_cell = f"{hours:.1f}" if hours is not None else "unknown"
     cost = sum(s["cost"] for s in sessions)
     tokens_in = sum(s["tokens_in"] for s in sessions)
     tokens_out = sum(s["tokens_out"] for s in sessions)
     cache_reads = sum(s["cache_reads"] for s in sessions)
-    ids = ", ".join(sorted(s["id"] for s in sessions))
+    ids = ", ".join(f"{s['id']} (${s['cost']:.4f})" for s in sorted(sessions, key=lambda s: s["id"]))
     note = f"{AUTO_MARK} · sessions: {ids} · cacheReads: {cache_reads:,}"
-    return (f"| {date} | {tool} | {phase} | {hours:.1f} | "
+    return (f"| {date} | {tool} | {phase} | {hours_cell} | "
             f"{tokens_in:,} / {tokens_out:,} | ${cost:.4f} | {note} |")
 
 
@@ -188,6 +236,7 @@ def fmt_money(cost: float) -> str:
 
 def totals(data_lines):
     hours, tokens, cost = 0.0, 0, 0.0
+    hours_known = True
     for line in data_lines:
         cells = split_row(line)
         if len(cells) < 6:
@@ -195,7 +244,7 @@ def totals(data_lines):
         try:
             hours += float(cells[3].replace(",", "."))
         except ValueError:
-            pass
+            hours_known = False
         try:
             left, right = cells[4].split("/")
             tokens += int(left.replace(",", "").strip() or 0) + int(right.replace(",", "").strip() or 0)
@@ -205,7 +254,7 @@ def totals(data_lines):
             cost += float(cells[5].replace("$", "").replace(",", ""))
         except ValueError:
             pass
-    return hours, tokens, cost
+    return (hours if hours_known else None), tokens, cost
 
 
 def write_costs(new_rows):
@@ -225,7 +274,8 @@ def write_costs(new_rows):
         rows[date] = line
     data_lines = [rows[d] for d in sorted(rows)]
     hours, tokens, cost = totals(data_lines)
-    total_line = f"**Jami:** {fmt_hours(hours)} soat · {tokens:,} token · {fmt_money(cost)}"
+    hours_text = fmt_hours(hours) if hours is not None else "unknown"
+    total_line = f"**Jami:** {hours_text} soat · {tokens:,} token · {fmt_money(cost)}"
     rest = lines[end:]
     while rest and not rest[0].strip():
         rest.pop(0)
@@ -243,6 +293,7 @@ def write_costs(new_rows):
 def main() -> None:
     parser = argparse.ArgumentParser(description="Log Cline (VS Code) session costs into ai-log/COSTS.md")
     parser.add_argument("--phase", help="phase label for the newest day's row, e.g. 1")
+    parser.add_argument("--hours", type=float, help="override the time in hours for the newest day's row (what the developer says)")
     parser.add_argument("--sessions-dir", help="Cline sessions directory (default: ~/.cline/data/sessions)")
     args = parser.parse_args()
 
@@ -270,7 +321,8 @@ def main() -> None:
             phase = known_phases[day]
         else:
             phase = phase_from_todos()
-        new_rows[day] = build_row(day, by_date[day], phase)
+        override = args.hours if (args.hours and day == newest) else None
+        new_rows[day] = build_row(day, by_date[day], phase, override)
         print(f"{day}: {len(by_date[day])} session(s) -> {new_rows[day]}")
     write_costs(new_rows)
 
