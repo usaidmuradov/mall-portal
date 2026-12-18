@@ -4,6 +4,36 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Stage plan: five stages 0.1.0–0.5.0, then deploy in Phase 5 as 1.0.0
+Why: Developer confirmed the proposed order (2026-12-19) with 8 days left to the 2026-12-27 deadline; every stage is 1–2 days and ends with VERSION + CHANGELOG + git tag (docs/STAGES.md).
+Rejected: Admin-first order (the buyer-facing site is the priority); fewer, bigger stages (harder rollback and review).
+Revisit when: A stage slips by more than a day — split it or move a Should item to a later stage.
+
+## 2026-12-19 — Products with prices are in the MVP; tenants edit card fields, products/prices and promos, location stays admin-only
+Why: Developer answers Q3 and Q5 (2026-12-19): prices are required; TZ §5 lists separate fields for price, promo dates and product availability; floor/zone assignment is a physical fact of the mall, so only admins change it.
+Rejected: Card-only MVP without products/prices (TZ expects price fields); letting tenants change floor/zone (would break the map).
+Revisit when: The client provides a real product feed or a POS integration.
+
+## 2026-12-19 — Roles: superadmin and content manager moderate; only superadmin manages users; analytics visible to both
+Why: Developer answers Q4 and Q8 (2026-12-19): the moderation queue is content work, while user/role management is an account-security action kept for superadmin (least privilege).
+Rejected: Superadmin-only moderation (bottleneck); content managers managing roles (violates least privilege).
+Revisit when: The team grows and needs finer-grained permissions.
+
+## 2026-12-19 — Default UI language is Uzbek (Latin), Russian via a switch; text fields stored as *_uz and *_ru columns
+Why: Developer answer Q7 (2026-12-19); TZ §6 requires a language switch and Cyrillic-aware search; two columns keep ILIKE search simple and need no JSONB translation logic for only two languages.
+Rejected: JSONB translations (more flexible but harder queries and validation for a two-language MVP); a third language now (out of scope).
+Revisit when: A third language is added — then move to a translations table.
+
+## 2026-12-19 — Demo tenants: two accounts (one owns 2–3 shops); credentials are not written in README
+Why: Developer answer Q6 (2026-12-19): demo accounts prove multi-shop tenancy; credentials stay out of the README to practise secret hygiene (where they are shown — OPEN_QUESTIONS #25).
+Rejected: Putting demo passwords in README (public repo, wrong habit); no tenant demo (the moderation flow could not be shown).
+Revisit when: The submission form or a login-page demo hint is chosen for sharing the credentials.
+
+## 2026-12-19 — Stage 1 tooling: TypeScript, Tailwind CSS 4, zod, Vitest; own uz/ru dictionaries with a lang cookie
+Why: Developer approved the stack (2026-12-18) and chose security as the learning goal (2026-12-19); zod gives one validation layer for forms and APIs, Vitest covers pure logic (transliteration, search, promo dates, permissions), Tailwind speeds up UI work, and a tiny dictionary avoids an i18n library for two languages.
+Rejected: A full i18n library (extra config for 2 languages); a component library (unneeded weight); Jest (slower setup with Next.js ESM).
+Revisit when: A UI kit or a third language is needed.
+
 ## 2026-12-18 — Design palette: paper-white #F7F7F5, near-black #111111, one blue accent #0B57D0 (60-30-10)
 Why: Developer chose the blue accent (option B, 2026-12-18) from the colour research in RESEARCH.md §2.5; #0B57D0 has 5.95:1 contrast on #F7F7F5 (WCAG AA normal text needs 4.5:1) and the research recommends neutrals plus one accent in a 60-30-10 split.
 Rejected: Red #C1272D (option A — also passes AA at 5.44:1); gold #B8860B (3.03:1 — large text/icons only).

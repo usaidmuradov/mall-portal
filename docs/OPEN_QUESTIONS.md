@@ -30,3 +30,6 @@
 | 22 | Dizayn aksent rangi qaysi bo'ladi? | dasturchi | Tanlandi: (B) ko'k #0B57D0 (5.95:1) + #F7F7F5 fon + #111111 matn — RESEARCH.md §2.5 | Brend va kontrast | hal qilindi | "kok rangni tanlayman" (2026-12-18) |
 | 23 | Ijarachi akkauntlari qanday yaratiladi? | dasturchi | Admin taklifnomasi (email) orqali: admin → email → Supabase invite → ijarachi parol o'rnatadi — RESEARCH.md §2.6 | Foydalanuvchi qulayligi | hal qilindi | Research + sayt foydalanuvchisi uchun qulay usul (2026-12-18) |
 | 24 | Demo do'kon nomlari qanday bo'ladi? | dasturchi | O'zbekcha o'ylab topilgan nomlar | Demo ma'lumot | hal qilindi | "o'zbekcha nomlar" (2026-12-18) |
+| 25 | Demo akkauntlarning login/parollari qayerda ko'rsatiladi? (README da emas) | dasturchi | README ga yozilmaydi; ko'rsatish joyi hali tanlanmagan | Demo imkoniyatini ko'rsatish | ochiq — dasturchi javobi kutilmoqda | "login parollarni readme da yozishga qoshilmayman" (2026-12-19) |
+| 26 | Supabase va Vercel hisoblari tayyormi (Stage 1 uchun Supabase loyihasi kerak)? | dasturchi | Stage 1 boshida ochiladi (bepul) deb taxmin qilinmoqda | Stage 1 uchun DB kerak | ochiq — dasturchi javobi kutilmoqda | — |
+| 27 | 2FA qaysi rollarga majburiy? | dasturchi | Taklif: superadmin + kontent-menejer (admin rollar); ijarachilarga shart emas | Xavfsizlik siyosati | ochiq — dasturchi tasdig'i kutilmoqda | — |

@@ -3,7 +3,7 @@
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
 
-- **Versiya:** 0.1 · **Sana:** 2026-12-18 · **Holat:** Phase 1 yakunlandi — dasturchi tasdig'i kutilmoqda; Faza 2 research bilan aniqlashtiriladi
+- **Versiya:** 0.2 · **Sana:** 2026-12-19 · **Holat:** Faza 3 — batafsil PRD (dasturchi tasdig'i kutilmoqda)
 
 ## 1. Muammo
 
@@ -41,6 +41,8 @@ Muvaffaqiyat mezonlari (tasdiqlandi — Faza 2 research asosida, dasturchi 2026-
 - Men ijarachi sifatida o'z do'konimning ma'lumotlari, mahsulot/narx va aksiyasini veb-kabinet orqali yangilamoqchiman; o'zgarish admin tasdiqlagach ommaga chiqadi.
 - Men admin sifatida do'konlar, qavatlar, kategoriyalar va aksiyalarni tahrirlashim, ijarachi takliflarini tasdiqlash yoki rad etishim kerak.
 - Men marketing/analitik sifatida tashrif, qidiruv, kartochka ko'rish va aloqa bosishlarini kun/hafta/oy kesimida ko'rmoqchiman.
+- Men ijarachi sifatida o'z do'konimning mahsulot va narxlarini kabinetda yangilab, tasdiqqa yubormoqchiman (narx — alohida maydon).
+- Men kontent-menejer sifatida ijarachilar takliflarini ko'rib chiqib tasdiqlash yoki sabab bilan rad etishim kerak.
 
 ## 5. Funksional talablar
 
@@ -49,14 +51,14 @@ Muvaffaqiyat mezonlari (tasdiqlandi — Faza 2 research asosida, dasturchi 2026-
 | F1 | Bosh sahifa: banner, ish vaqti, manzil, aloqa, qidiruv, amaldagi aksiyalar; asosiy ma'lumot 2–3 bosishda ochiladi | Must |
 | F2 | Do'konlar katalogi: nom, kategoriya, qavat va kalit so'z bo'yicha qidiruv/filtr; natija xaritaga bog'langan | Must |
 | F3 | Interaktiv xarita: 4 qavat, SVG zonalar, qavat almashtirish, tanlangan do'konni rang bilan ajratish, zoom/pan; mobilda bosinga to'g'ri javob | Must |
-| F4 | Do'kon kartochkasi: foto, tavsif, mahsulot turlari, ish vaqti, telefon, Telegram, xaritadagi joylashuv | Must |
+| F4 | Do'kon kartochkasi: foto, tavsif, mahsulot/narx ro'yxati (nomi, narxi, mavjudligi), ish vaqti, telefon, Telegram, xaritadagi joylashuv | Must |
 | F5 | Aksiyalar: nom, shart, muddat, do'kon, banner; muddati o'tganlari avtomatik ko'rinmaydi | Must |
-| F6 | Admin panel: do'konlar, qavatlar, kategoriyalar, aksiyalar (CRUD — yaratish, o'qish, yangilash, o'chirish), foydalanuvchilar/rollar, moderatsiya, o'zgarishlar jurnali | Must |
-| F7 | Ijarachi veb-kabineti: faqat o'z do'koni; ma'lumot, mahsulot/narx va aksiya taklifi; admin tasdiqlaydi yoki rad etadi (sabab bilan); tasdiqlangan o'zgarish ommaga chiqadi | Must |
+| F6 | Admin panel: do'konlar, qavatlar, kategoriyalar, aksiyalar (CRUD — yaratish, o'qish, yangilash, o'chirish), moderatsiya (tasdiq/rad), analitika; foydalanuvchilar/rollar — faqat superadmin; o'zgarishlar jurnali (audit log) | Must |
+| F7 | Ijarachi veb-kabineti: faqat o'z do'koni (1–3 ta); do'kon maydonlari, mahsulot/narx va aksiya taklifi; joylashuv (qavat/zona) faqat admin; admin (superadmin yoki kontent-menejer) tasdiqlaydi yoki rad etadi (sabab bilan); tasdiqlangan o'zgarish ommaga chiqadi | Must |
 | F8 | Analitika: MVP da minimal to'plam — tashrif, qidiruv (nima qidirildi, natija topildimi), kartochka ko'rish, aloqa bosish, aksiya ko'rish; chuqurligi Faza 2 research / keyingi bosqichda aniqlanadi | Must |
-| F9 | Tillar: o'zbek (lotin) va rus interfeysi; qidiruv lotin va kirillni tushunadi | Must |
+| F9 | Tillar: standart — o'zbek (lotin), rus tiliga almashtirish; qidiruv lotin va kirillni tushunadi | Must |
 | F10 | CSV/Excel import: do'konlar va kontentni jadval faylidan yuklash | Should |
-| F11 | Adminlar uchun 2FA (ikki bosqichli tasdiqlash; TOTP) — MVP ga kiradi | Must |
+| F11 | Admin rollar (superadmin, kontent-menejer) uchun 2FA (ikki bosqichli tasdiqlash; TOTP) — MVP ga kiradi | Must |
 | F12 | Rate limiting (so'rovlar chegarasi) va kiritilgan ma'lumotni tekshirish | Must |
 
 ## 6. Nofunksional talablar
@@ -87,7 +89,7 @@ Muvaffaqiyat mezonlari (tasdiqlandi — Faza 2 research asosida, dasturchi 2026-
 - Bosh sahifa: banner, qidiruv, kategoriyalar, amaldagi aksiyalar, ish vaqti/manzil/aloqa, "xaritani ochish".
 - Do'konlar (katalog): qidiruv, filtrlar (kategoriya, qavat), ro'yxat/kartochkalar.
 - Xarita: qavat tanlash (1–4), SVG xarita, do'konni ajratish, do'kon kartochkasiga o'tish.
-- Do'kon kartochkasi: foto, tavsif, mahsulot turlari, ish vaqti, telefon, Telegram, "xaritada ko'rish".
+- Do'kon kartochkasi: foto, tavsif, mahsulot/narx ro'yxati, ish vaqti, telefon, Telegram, "xaritada ko'rish".
 - Aksiyalar: amaldagi aksiyalar ro'yxati, har biri qaysi do'konga tegishli.
 - Biz haqimizda / Manzil va ish vaqti / Aloqa (yoki bosh sahifadagi bo'limlar).
 - 404.
@@ -95,7 +97,7 @@ Muvaffaqiyat mezonlari (tasdiqlandi — Faza 2 research asosida, dasturchi 2026-
 **Admin panel:**
 - Login; Dashboard (qisqa statistika).
 - Do'konlar; Qavatlar va xarita zonalari; Kategoriyalar; Aksiyalar.
-- Ijarachilar va foydalanuvchilar (rollar).
+- Ijarachilar va foydalanuvchilar (rollar) — faqat superadmin.
 - Moderatsiya navbati (ijarachi takliflari).
 - O'zgarishlar jurnali (audit log).
 - Analitika hisobotlari (kun/hafta/oy).
@@ -105,7 +107,7 @@ Muvaffaqiyat mezonlari (tasdiqlandi — Faza 2 research asosida, dasturchi 2026-
 
 ## 9. Texnik yo'nalish (Faza 3 da to'ldiriladi)
 
-Batafsil: `ARCHITECTURE.md`, `decisions.md`, `RESEARCH.md`. Faza 2 research (2026-12-18) asosida dasturchi tomonidan tasdiqlandi (`RESEARCH.md` §5): Next.js (App Router) + Supabase (Postgres, Auth, Storage, RLS) + Vercel Hobby; xarita — inline SVG polygonlar + svg-pan-zoom (telefon, planshet va kompyuterda — TZ §2, §6, §8); qidiruv — normallashtirish + kirill→lotin mapping; analitika — minimal voqealar jadvali; auth — Supabase Auth + rollar + 2FA (TOTP) MVP da; ijarachi akkauntlari — admin taklifnomasi (email) orqali (`RESEARCH.md` §2.6). Dizayn ranglari — `RESEARCH.md` §2.5: aksent ko'k #0B57D0 tanlandi (2026-12-18).
+Batafsil: `ARCHITECTURE.md` (arxitektura, ma'lumot modeli, oqimlar, xavfsizlik), `STAGES.md` (5 bosqich), `decisions.md`, `RESEARCH.md`. Stack (tasdiqlangan, 2026-12-18): Next.js 16 (App Router) + Supabase (Postgres, Auth, Storage, RLS) + Vercel Hobby; xarita — inline SVG polygonlar + svg-pan-zoom; qidiruv — normallashtirish + kirill→lotin mapping; analitika — 6 voqea; auth — Supabase Auth + rollar + 2FA (TOTP); ijarachi akkauntlari — admin taklifnomasi (email) orqali. Palitra: #F7F7F5, #111111, aksent #0B57D0. Faza 3 qo'shimlari: mahsulot/narx MVP da; standart til — o'zbek (lotin); 2 demo ijarachi akkaunti (parollar README da emas); o'rganish maqsadi — xavfsizlik.
 
 ## 10. Xavf va taxminlar
 
@@ -121,9 +123,15 @@ Batafsil: `ARCHITECTURE.md`, `decisions.md`, `RESEARCH.md`. Faza 2 research (202
 - ASSUMPTION-9: Demo kategoriyalar — tasdiqlandi (9 ta): erkaklar kiyimi, ayollar kiyimi, bolalar kiyimi, poyabzal, kosmetika va parfyumeriya, aksessuarlar, sport, kafe/oziq-ovqat, "Boshqa" (dasturchi, 2026-12-18). Demo do'kon nomlari — o'zbekcha o'ylab topilgan nomlar.
 - ASSUMPTION-10: Hosting bepul, vaqtinchalik manzil; byudjet yo'q (Faza 5 da tanlanadi).
 - ASSUMPTION-11: Dizayn yo'nalishi — tasdiqlandi: minimalistik premium; palitra: fon #F7F7F5, matn #111111, aksent ko'k #0B57D0 (60-30-10; kontrast 5.95:1) — RESEARCH.md §2.5; logo — demo.
+- ASSUMPTION-12: Mahsulot va narx MVP da — tasdiqlandi: mahsulot ro'yxati (nomi, narxi, mavjudligi) (dasturchi, 2026-12-19).
+- ASSUMPTION-13: Rollar huquqi — superadmin: hammasi (foydalanuvchi/rollar faqat u); kontent-menejer: kontent + moderatsiya + analitika; ijarachi: faqat o'z do'koni; joylashuv (qavat/zona) faqat admin (dasturchi, 2026-12-19).
+- ASSUMPTION-14: Standart til — o'zbek (lotin); rus tiliga almashtirish (dasturchi, 2026-12-19).
+- ASSUMPTION-15: Analitika sahifasi superadmin va kontent-menejerga ko'rinadi (dasturchi, 2026-12-19).
+- ASSUMPTION-16: 2 demo ijarachi akkaunti (biri 2–3 do'konga ega); login/parollar README da yozilmaydi (dasturchi, 2026-12-19; joyi — OPEN_QUESTIONS #25).
+- ASSUMPTION-17: 2FA admin rollar (superadmin, kontent-menejer) uchun majburiy, ijarachilarga emas (OPEN_QUESTIONS #27).
 
 **Xavflar:**
-- 9 kunlik muddat (2026-12-27) — scope ongli boshqariladi; Telegram bot keyingi bosqichga qoldirildi.
+- 8 kunlik muddat (2026-12-27, 2026-12-19 dan) — scope ongli boshqariladi; Telegram bot keyingi bosqichga qoldirildi.
 - Real kontent yo'q — demo ma'lumot bilan ishlanadi; keyin almashtirish oson bo'lishi kerak (seed).
 - SVG xarita — eng qiyin qism; Faza 2 taklifi: inline SVG + svg-pan-zoom (`RESEARCH.md` §2.1).
 - 2FA va audit log — MVP da minimal darajada, lekin rejalashtiriladi.

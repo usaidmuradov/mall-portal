@@ -1,14 +1,65 @@
 # Rivojlanish bosqichlari (Stages)
 
-> Faza 3 da tuziladi. Har bosqich 1–3 kunlik ish. Har bosqich oxirida: VERSION + CHANGELOG + `docs_check.py` + git tag.
+> Faza 3 da tuzilgan (2026-12-19). Har bosqich 1–2 kunlik ish. Har bosqich oxirida: VERSION + CHANGELOG + `docs_check.py` + git tag. Muddat: 2026-12-27.
+> Dasturchining o'rganish maqsadi — **xavfsizlik**: har bosqichda xavfsizlik vazifalari alohida yozilgan.
 
-## Stage 1 — <nomi> · 0.1.0
-**Maqsad:**
+## Stage 1 — Poydevor va ommaviy sayt (o'qish rejimi) · 0.1.0 · 19–20 dek
+**Maqsad:** ishlaydigan ommaviy sayt (o'qish rejimi): DB sxemasi, seed, bosh sahifa, katalog, do'kon kartochkasi, 2 til, lotin/kirill qidiruv.
 **Vazifalar:**
-- [ ]
+- [ ] Next.js 16 (App Router, TypeScript, Tailwind) loyihasi; `.env.example`; Supabase ulanish (`lib/supabase`)
+- [ ] Supabase migration: `profiles`, `floors`, `zones`, `categories`, `stores`, `store_tenants`, `products`, `promos`, `change_requests`, `events`, `audit_log` + RLS (anon faqat o'qiydi, yozish yopiq)
+- [ ] Seed: 4 qavat + zonalar (SVG polygonlar), 30 do'kon (o'zbekcha nomlar), 9 kategoriya (8 + «Boshqa»), mahsulot/narx namunalari, aksiyalar
+- [ ] Dizayn tokenlari: #F7F7F5 fon, #111111 matn, #0B57D0 aksent; Header/Footer (ish vaqti, manzil, aloqa)
+- [ ] Bosh sahifa: banner, qidiruv, kategoriya chiplari, amaldagi aksiyalar
+- [ ] `/dokonlar`: filtrlar (kategoriya, qavat) + qidiruv; `/dokonlar/[slug]`: do'kon kartochkasi (mahsulot/narx ro'yxati bilan)
+- [ ] Til: uz (standart) / ru almashtirish (`lib/i18n`, cookie)
+- [ ] `translit.ts` + `search.ts`: kirill→lotin, `search_text`; testlar (Vitest)
 **Tayyor deb hisoblanadi (Definition of Done):**
-- [ ] ishlaydi va tekshirildi
-- [ ] testlar bor
+- [ ] ishlaydi va tekshirildi (telefon + kompyuter)
+- [ ] qidiruv lotin va kirillda bir xil natija (test o'tadi)
+- [ ] RLS tekshirildi: anon faqat o'qiydi, yoza olmaydi
 - [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
-## Stage 2 — <nomi> · 0.2.0
+## Stage 2 — Interaktiv xarita va aksiyalar · 0.2.0 · 21 dek
+**Maqsad:** `/xarita` (SVG + svg-pan-zoom) va `/aksiyalar`.
+**Vazifalar:**
+- [ ] `/xarita`: qavat tanlash (1–4), `zones.polygon` dan inline SVG, `svg-pan-zoom`
+- [ ] Zona bosilganda do'kon kartochkasiga o'tish; `?store=slug` — zona rang bilan ajraladi
+- [ ] `/aksiyalar`: faqat amaldagi (`starts_at <= now <= ends_at`); bosh sahifada aksiya bloklari
+- [ ] `map_open`, `floor_switch`, `promo_view` voqealari yozilishi (events)
+- [ ] Testlar: xarita↔do'kon bog'lanishi, aksiya muddati filtri
+**DoD:** xarita mobil va kompyuterda ishlaydi; muddati o'tgan aksiya ko'rinmaydi; VERSION 0.2.0 + CHANGELOG + tag.
+
+## Stage 3 — Auth, rollar va admin panel · 0.3.0 · 22–23 dek
+**Maqsad:** Supabase Auth + rollar + admin panel (kontent CRUD).
+**Vazifalar:**
+- [ ] Auth: login/logout (`signInWithPassword`), sessiya cookie (`@supabase/ssr`), `/login`
+- [ ] `profiles.role`; `middleware` + server tekshiruvi: `/admin` (superadmin, content_manager), `/kabinet` (tenant)
+- [ ] Admin: do'konlar CRUD, qavatlar/zonalar, kategoriyalar, aksiyalar; `audit_log` yozilishi
+- [ ] Foydalanuvchi/rol boshqaruvi — faqat superadmin; 2 demo ijarachi akkaunti (biri 2–3 do'konga ega)
+- [ ] RLS siyosatlari to'liq; testlar: ruxsat tekshiruvlari (tenant boshqa do'konni ko'rmaydi)
+**DoD:** admin panel ishlaydi; rollar bo'yicha testlar o'tadi; VERSION 0.3.0 + CHANGELOG + tag.
+
+## Stage 4 — Ijarachi kabineti, moderatsiya va analitika · 0.4.0 · 24–25 dek
+**Maqsad:** `/kabinet`, moderatsiya navbati, analitika hisobotlari.
+**Vazifalar:**
+- [ ] Kabinet: o'z do'koni(lari), do'kon maydonlari, mahsulot/narx, aksiya tahriri → `change_requests` (pending)
+- [ ] `/admin/moderatsiya`: tasdiq/rad (sabab bilan); tasdiqlanganda o'zgarish asosiy jadvalga yoziladi; `audit_log`
+- [ ] Ijarachi taklif holatini ko'radi (tasdiqda / tasdiqlangan / rad etilgan)
+- [ ] `events` yig'ish (6 voqea): `POST /api/events` + server tomonda tekshirish
+- [ ] `/admin/analitika`: kun/hafta/oy kesimida (superadmin + content_manager)
+- [ ] Testlar: moderatsiya oqimi, huquqlar, hisobot so'rovlari
+**DoD:** to'liq oqim ishlaydi (ijarachi → moderatsiya → nashr); VERSION 0.4.0 + CHANGELOG + tag.
+
+## Stage 5 — Xavfsizlik va sayqal · 0.5.0 · 26 dek
+**Maqsad:** 2FA, rate limiting, CSV import, accessibility/performance, xavfsizlik tekshiruvi.
+**Vazifalar:**
+- [ ] 2FA (TOTP) admin rollarga (superadmin, kontent-menejer) — Supabase MFA; majburiy
+- [ ] Rate limiting: `/api/events` va login urinishlari
+- [ ] CSV import (do'konlar/kontent)
+- [ ] Lighthouse mobile Performance ≥80; accessibility asoslari
+- [ ] Xavfsizlik bo'yicha independent review (yangi sessiya/vosita) va natijani yozish
+- [ ] Testlar to'liq; README yangilash
+**DoD:** barcha testlar o'tadi; Lighthouse ≥80; xavfsizlik ro'yxati bajarilgan; VERSION 0.5.0 + CHANGELOG + tag.
+
+**Keyin (Faza 5 — Ship, 27 dek):** Vercel'ga deploy, `docs/DEPLOY.md` (rollback bilan), VERSION **1.0.0**.
