@@ -7,7 +7,7 @@
 | # | Savol | Kim hal qiladi | Hozircha nima taxmin qilindi | Nega muhim | Holat | Javob |
 |---|---|---|---|---|---|---|
 | 1 | Savdo markazining rasmiy nomi, logotipi, brendbuk va ranglari? | buyurtmachi | `newmall` nomi va oddiy demo logotip (dasturchi qarori, 2026-12-18) | Nom va brend butun dizaynga ta'sir qiladi | ochiq | — |
-| 2 | Qavatlar soni, do'konlar reyestri va qavat rejalari (DWG/PDF)? | buyurtmachi | Demo: 4 qavat, 30 do'kon, 8 kategoriya; qavat rejalari SVG da o'zimiz chizamiz | Xarita va katalog hajmi shunga bog'liq | ochiq | Dasturchi demo hajmni tanladi: 4 qavat, 30 do'kon, 8 kategoriya (2026-12-18) |
+| 2 | Qavatlar soni, do'konlar reyestri va qavat rejalari (DWG/PDF)? | buyurtmachi | Demo: 4 qavat, 30 do'kon, 9 kategoriya (8 + Boshqa); qavat rejalari SVG da o'zimiz chizamiz | Xarita va katalog hajmi shunga bog'liq | ochiq | Dasturchi demo hajmni tanladi: 4 qavat, 30 do'kon, 9 kategoriya (8 + Boshqa) (2026-12-18) |
 | 3 | Haqiqiy fotosuratlar va dron video bormi? | buyurtmachi | Demo vizuallar (placeholder); video o'rniga statik banner | Bosh sahifaning premium ko'rinishi | ochiq | — |
 | 4 | Rasmiy domen va hosting kim nazoratida? | buyurtmachi | Bepul hosting va vaqtinchalik manzil (Faza 5 da tanlanadi) | Jonli havola va deploy | ochiq | — |
 | 5 | Kontent uchun mas'ul kim va moderatsiya tartibi qanday? | buyurtmachi | Ijarachi kiritadi → admin tasdiqlaydi → ommaga chiqadi; o'zgarishlar jurnali saqlanadi (TZ §5) | Noto'g'ri ma'lumot ommaga chiqmasligi kerak | ochiq | — |
@@ -17,8 +17,16 @@
 | 9 | Ijarachi kontenti qaysi kanal orqali? | dasturchi | Veb-kabinet, admin tasdig'i bilan | MVP arxitekturasi | hal qilindi | "web orqali" (2026-12-18) |
 | 10 | Qaysi tillar va qidiruv qanday? | dasturchi | O'zbek (lotin + kirill qidiruv) va rus, to'liq interfeys | Kontent va UI hajmi | hal qilindi | "ikkala til va qidiruvda kirill uchun ham" (2026-12-18) |
 | 11 | Admin panel rollari MVP da qaysilar? | dasturchi | MVP: superadmin, kontent-menejer, ijarachi; analitik roli 2-bosqichga qoldirildi | Ruxsatlar modeli | hal qilindi | "3. keyingi qoldiriladi" (2026-12-18) |
-| 12 | Analitika MVP da qaysi ko'rsatkichlarni yig'adi? | dasturchi | MVP da minimal to'plam (tashrif, qidiruv, kartochka, aloqa, aksiya) — ASSUMPTION-8; chuqurligi keyingi fazada | Dashboard hajmi | ochiq — Faza 2 | "4. aytkanimdek keyingi qoldiriladi" (2026-12-18) |
-| 13 | Muvaffaqiyat mezoni ("tayyor" ta'rifi)? | dasturchi | Hozircha PRD §2 dagi taklif (ASSUMPTION-6) | "Tayyor" mezoni | ochiq — Faza 2 | "research orqali, 2-faza" (2026-12-18) |
-| 14 | Demo 8 kategoriya ro'yxati? | dasturchi | Hozircha ASSUMPTION-9 dagi taklif | Demo ma'lumot izchilligi | ochiq — Faza 2 | "research orqali" (2026-12-18) |
-| 15 | Dizayn yo'nalishi: uslub, ranglar, logo? | dasturchi | Minimalistik, premium; demo logotip (ASSUMPTION-2, -11) | Butun UI va brend | ochiq — Faza 2 | "research orqali" (2026-12-18) |
+| 12 | Analitika MVP da qaysi ko'rsatkichlarni yig'adi? | dasturchi | Minimal voqealar (search, store_card_view, contact_click, promo_view, map_open, floor_switch) + kun/hafta/oy hisobot — RESEARCH.md §2.3 | Dashboard hajmi | hal qilindi | D1/D4 tasdiqlandi (2026-12-18) |
+| 13 | Muvaffaqiyat mezoni ("tayyor" ta'rifi)? | dasturchi | PRD §2 dagi 7 mezon — RESEARCH.md §1, §5 | "Tayyor" mezoni | hal qilindi | D1 tasdiqlandi (2026-12-18) |
+| 14 | Demo kategoriya ro'yxati? | dasturchi | 9 ta: 8 ta maxsus + "Boshqa" | Demo ma'lumot izchilligi | hal qilindi | D3 tasdiqlandi: 8 ta + «Boshqa» = 9 (2026-12-18) |
+| 15 | Dizayn yo'nalishi: uslub, ranglar, logo? | dasturchi | Minimalistik premium; ranglar qo'shimcha research — #22; demo logotip — RESEARCH.md §1, §2.5, §5 | Butun UI va brend | hal qilindi | D2 tasdiqlandi; rang tanlovi #22 da (2026-12-18) |
 | 16 | Ijarachi kontenti moderatsiya tartibi? | dasturchi | Ijarachi kiritadi → admin tasdiqlaydi yoki rad etadi (sabab bilan) → tasdiqlangan ommaga chiqadi | Kontent sifati va xavfsizlik | hal qilindi | "2. ha" (2026-12-18) |
+| 17 | Interaktiv qavat xaritasi qanday quriladi? | dasturchi | Inline SVG polygonlar + svg-pan-zoom (zaxira: Leaflet CRS.Simple); telefon, planshet va kompyuterda (TZ §2, §6, §8) — RESEARCH.md §2.1 | Eng qiyin qism | hal qilindi | D5 tasdiqlandi (2026-12-18) |
+| 18 | Stack: frontend/backend/DB? | dasturchi | Next.js (App Router) + Supabase (Postgres+Auth+Storage+RLS) — RESEARCH.md §3 | Arxitektura | hal qilindi | D6 tasdiqlandi (2026-12-18) |
+| 19 | Hosting qaysi bo'ladi? | dasturchi | Vercel Hobby (bepul limitlar demo uchun yetarli) — RESEARCH.md §3.3 | Jonli havola | hal qilindi | D7 tasdiqlandi: Vercel Hobby (2026-12-18) |
+| 20 | Auth (autentifikatsiya) va 2FA? | dasturchi | Supabase Auth (email+parol, rollar, RLS); 2FA (TOTP) — MVP ga kiradi — RESEARCH.md §3.2 | Xavfsizlik | hal qilindi | D9 tasdiqlandi: 2FA keyinga qoldirilmaydi (2026-12-18) |
+| 21 | Lotin/kirill qidiruv qanday? | dasturchi | Normallashtirish + kirill→lotin mapping jadvali + ILIKE/trigram — RESEARCH.md §2.2 | Qidiruv sifati | hal qilindi | D8 tasdiqlandi (2026-12-18) |
+| 22 | Dizayn aksent rangi qaysi bo'ladi? | dasturchi | Tanlandi: (B) ko'k #0B57D0 (5.95:1) + #F7F7F5 fon + #111111 matn — RESEARCH.md §2.5 | Brend va kontrast | hal qilindi | "kok rangni tanlayman" (2026-12-18) |
+| 23 | Ijarachi akkauntlari qanday yaratiladi? | dasturchi | Admin taklifnomasi (email) orqali: admin → email → Supabase invite → ijarachi parol o'rnatadi — RESEARCH.md §2.6 | Foydalanuvchi qulayligi | hal qilindi | Research + sayt foydalanuvchisi uchun qulay usul (2026-12-18) |
+| 24 | Demo do'kon nomlari qanday bo'ladi? | dasturchi | O'zbekcha o'ylab topilgan nomlar | Demo ma'lumot | hal qilindi | "o'zbekcha nomlar" (2026-12-18) |

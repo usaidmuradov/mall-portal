@@ -2,25 +2,171 @@
 
 > Faza 2. Har bir fakt manba havolasi va tekshirilgan sana bilan. Faktlar va fikrlar alohida.
 
-- **Sana:** YYYY-MM-DD
+- **Sana:** 2026-12-18 · **Holat:** v0.2 — Faza 2 yakunlandi: D1–D9 tasdiqlandi, aksent rang tanlandi (ko'k #0B57D0)
 
-## 1. O'xshash loyihalar
-| Loyiha | Havola | Nimasi yaxshi | Nimasi yomon |
+## 0. Research kerak bo'lgan qarorlar
+
+`docs/OPEN_QUESTIONS.md` (#12–#15) va `docs/PRD.md` asosida Faza 2 da tekshiriladigan qarorlar:
+
+| ID | Qaror | Savol | Javob qayerda |
 |---|---|---|---|
+| D1 | Muvaffaqiyat mezonlari | Bunday saytlar odatda qanday ishlaydi, qanday ko'rsatkichlar kuzatiladi? | §1, §2.3, §5 |
+| D2 | Dizayn yo'nalishi | Yetakchi savdo markazi saytlari qanday tuzilgan va ko'rinadi? | §1, §5 |
+| D3 | Demo 8 kategoriya | O'xshash kataloglarda qanday kategoriyalar bor? | §1, §5 |
+| D4 | Analitika chuqurligi | Qanday voqealar va hisobotlar yetarli? | §2.3, §5 |
+| D5 | Interaktiv qavat xaritasi | SVG, Leaflet, Mapbox yoki Konva? | §2.1, §5 |
+| D6 | Stack (frontend/backend/DB) | Next.js + PostgreSQL va muqobillar? | §3, §5 |
+| D7 | Hosting va bepul limitlar | Vercel, Cloudflare, Supabase, Neon, Turso | §3.3–3.4, §5 |
+| D8 | Ikki til + lotin/kirill qidiruv | Qanday usul? | §2.2, §5 |
+| D9 | Auth va rollar | Supabase Auth yoki boshqa? 2FA? | §3.2, §5 |
+
+## Qanday tadqiq qildim (metod)
+
+- Qidiruv tizimlari ishlamadi: DuckDuckGo captcha berdi, Bing o'zbekcha so'rovlarga natija bermadi (2026-12-18). Shuning uchun **rasmiy sahifalarni to'g'ridan-to'g'ri** yukladim: savdo markazlari saytlari, kutubxonalarning GitHub sahifalari, rasmiy hujjatlar va narx/limit sahifalari.
+- Ishonch darajasi: rasmiy hujjat va rasmiy narx sahifasi > jonli sayt > blog/maqola (blog o'qilmadi). AI xotirasiga tayanilmadi — hamma raqam 2026-12-18 da sahifadan olindi.
+- Ochilmagan manbalar (qo'lda tekshirish kerak): `samarkanddarvoza.uz`, `tashkentcitymall.uz`, `tashkentcity.uz`, `megaplanet.uz` — fetch xato berdi; `rivieramall.uz` — domen sotilmoqda.
+
+## 1. O'xshash loyihalar (bizning loyihaga eng yaqin saytlar)
+
+| Loyiha | Havola | Nimasi yaxshi (bizga namuna) | Nimasi yomon (bizga saboq) |
+|---|---|---|---|
+| **Compass Mall** (Toshkent, O'zbekiston) | https://compassmall.uz/ | Mahalliy TRC sayti: "Магазины", "Фудкорт", "Развлечения", "Кинотеатр", "Карта молла" (mall xaritasi), "Акции и События", qidiruv, ish vaqti (10:00–22:00), manzil, aloqa. Bizning loyihaga eng yaqin mahalliy namuna. | Faqat rus tilida (til almashtirish ko'rinmadi); interaktiv qavat xaritasi va filtrlar ko'rinmadi; ©2022 — yangilanmagan ko'rinadi. |
+| **Magic City** (Toshkent, O'zbekiston) | https://magiccity.uz/ | Uzb/rus/eng til almashtirish; "Карта парка" (xarita); "Шопинг" bo'limi; "Новости и Акции"; ish vaqti. | Bu ko'ngilochar park, do'konlar katalogi/xaritasi bizning ma'noda emas; ©2021. Bizga qisman mos. |
+| **Mall of America** (AQSh) | https://www.mallofamerica.com/ | "Directory + Map", "Deals + Promotions", "Coupon Books", "MOA Insiders" (loyalty), qidiruv, 9 tilli almashtirish; do'kon kartochkasida kategoriya + manzil ("112 South Avenue"). | Juda katta portal (tadbirlar, mehmonxona, chiptalar) — 30 do'konlik demo uchun ortiqcha. |
+| **The Dubai Mall** (BAA) | https://thedubaimall.com/ | "Shop / Offers / Events / Mall Map"; tayyor kategoriyalar (Fashion – Men/Women/Children, Beauty & Fragrances, Electronics, Home, Toys); qidiruv (All/Shop/Offers/Events); ko'p til; "E-Services/Tenants' Portal" (ijarachilar portali). | Kontent juda og'ir, premium brendlarga qaratilgan; ijara portali alohida tizim. |
+| **Chadstone** (Avstraliya) | https://www.chadstone.com.au/ | "Search Everything" (hammasidan qidiruv), "Centre map", "Opening hours", "What's On" (yangiliklar/aksiyalar), "Shopping / Dining / Entertainment", "Car parks". | Sahifa juda katta (HTML ~1.7 MB) — demo uchun ortiqcha. |
+| **Westfield** (12 mamlakat) | https://www.westfield.com/ | Global brend: mamlakat tanlash, 60 ta markaz; har bir markaz alohida sahifa. | Bitta markaz uchun bitta sayt kerak — global portal tuzilmasi ortiqcha. |
+
+**Faktlardan kelib chiqadigan umumiylik:** yetakchi saytlarda qidiruv yuqorida turadi ("Search Everything"); katalog kategoriyalari kiyim turi + jins bo'yicha (Men/Women/Children, Beauty & Fragrances, Electronics, Home, Toys); xarita ("Directory + Map", "Mall Map", "Карта молла") alohida va ko'rinadigan joyda; aksiyalar alohida bo'lim ("Deals/Offers", "Акции и События"); do'kon kartochkasida nom + kategoriya + joylashuv; ish vaqti, manzil va aloqa doim ko'rinadi; til almashtirish bor (Magic City: uzb/rus/eng; Dubai Mall: bir necha til).
 
 ## 2. Qiyin qismlar va ularni hal qilish usullari
-<Masalan: interaktiv xarita — SVG, canvas, tayyor kutubxona... har biri manba bilan.>
+
+### 2.1 Interaktiv qavat xaritasi — usullar (D5)
+
+| Usul | Qanday ishlaydi | Afzalligi | Kamchiligi | Manba (2026-12-18) |
+|---|---|---|---|---|
+| **Inline SVG + `svg-pan-zoom`** | Qavat rejalari `<svg>` ichida `<polygon>`/`<path>` zonalar sifatida (har biri `data-store-id` bilan); kutubxona sichqoncha scroll, double-click va sudrash (pan) hodisalarini qo'shadi, JS API, `onPan`/`onZoom`, ekranda zoom tugmalari bor; inline SVG va `object`/`embed` bilan ishlaydi; litsenziya BSD-2-Clause; ~2.0k yulduz. | TZ dagi "SVG polygons, store_id" ga to'g'ridan-to'g'ri mos; yengil; har bir zonani React/DOM da bosish va rang berish oson; oflayn ishlaydi. | Pan/zoom ni o'zimiz sozlashimiz kerak (chegaralar, mobil pinch); kutubxona 3.5.x (eski, lekin barqaror). | github.com/bumbu/svg-pan-zoom |
+| **`react-svg-map`** | React komponentlari: `SVGMap` va `RadioSVGMap` (klaviatura bilan boshqariladigan radio-tugma semantikasi); `onChange(location)`, `onLocationMouseOver/Out/Move`, `onLocationFocus/Blur`; v2 dan xarita alohida `@svg-maps/*` paketda yoki o'z obyektimiz (`locations` ro'yxati); MIT litsenziya; 242 yulduz. | Tayyor React hodisalari va accessibility (`RadioSVGMap`); o'z qavat rejamizni `locations` obyekti sifatida beramiz. | Tayyor O'zbekiston/savdo markazi xaritasi yo'q — qavat rejasini o'zimiz chizamiz; pan/zoom yo'q (kerak bo'lsa qo'shimcha). | github.com/VictorCazanave/react-svg-map |
+| **Leaflet + `CRS.Simple` + `ImageOverlay`** | To'liq xarita kutubxonasi; `crs` sozlamasi bor (default EPSG3857), `ImageOverlay` qatlami rasmni belgilangan chegaraga qo'yadi; tekis (geografik bo'lmagan) xaritalar uchun `CRS.Simple` ishlatiladi. | Tayyor pan/zoom, marker, popup, mobil pinch; rasmli rejani tez ulash mumkin. | Qo'shimcha kutubxona (~150 KB); SVG zonalarni Leaflet ichida boshqarish o'ziga xos; TZ dagi "store_id bilan SVG polygon" dan uzoqlashadi. | leafletjs.com/reference.html |
+| **Mapbox GL JS `image` source** | Style spec da `image` manbasi bor: "georeferenced static image (PNG/JPEG) projected over a specified bounding box" — `url` va `coordinates` (burchaklar lng/lat) talab qiladi; skanerlangan reja/overlay uchun. | Kuchli zoom/render; rasmli reja ustiga istalgan qatlam. | Mapbox hisobi va access token kerak; bizning "rangli SVG zona" talabiga mos emas. | docs.mapbox.com/style-spec/reference/sources/ |
+| **Konva / `react-konva` (canvas)** | React uchun canvas kutubxonasi: "drawing complex 2D graphics", "Floor plan and seat reservation map — interactive geometry at scale". | Juda ko'p geometriya uchun tez. | Canvas — DOM emas: matn, accessibility, SEO va oddiy CSS hover qiyinroq; bizga ortiqcha. | konvajs.org/docs/react/ |
+
+**Xulosa (fakt):** bizning talab uchun eng mos — **inline SVG + `svg-pan-zoom`** (yoki pan/zoom ni o'zimiz yozish); `react-svg-map` — tayyor React hodisalari kerak bo'lsa; Leaflet `CRS.Simple` — zaxira variant.
+
+**TZ tekshiruvi (mobil va kompyuter — D5 savoliga javob):** "faqat mobil uchun" degani emas. TZ §2: "Телефон, планшет ва компьютерда тўғри ишлаш"; TZ §6: "mobile-first, SEO учун серверда рендерлаш"; TZ §8: "360 px дан бошлаб мобил экранларда, асосий браузерларда ишлаш; клавиатура ва экран ўқигич учун асосий қулайликлар". Ya'ni: avval mobil (mobile-first), lekin planshet va kompyuterda ham to'liq ishlaydi; sichqoncha, sensor (touch) va klaviatura bilan. Inline SVG + svg-pan-zoom ikkala holatda ham ishlaydi (sichqoncha scroll/double-click/pan va mobil touch). (TZ §2, §6, §8; 2026-12-18)
+
+### 2.2 Ikki til va lotin/kirill qidiruv (D8)
+
+- **Fakt:** TZ ikki til (o'zbek lotin + rus) va kirill yozuvidagi qidiruvni talab qiladi (TZ §6).
+- **Taklif (fikr, manba topilmadi):** qidiruv uchun matnni normallashtirish — kichik harflar + o'zbek kirill harflarini lotinga o'giruvchi mapping jadvali (а→a, б→b, ... ў→o', қ→q, ғ→g', ҳ→h) + so'rovni ham shu funksiyadan o'tkazish; bazada `ILIKE '%...%'` yoki PostgreSQL trigram (`pg_trgm`). Tayyor kutubxona qidiruvi captcha tufayli tekshirilmadi — o'z mapping jadvali (kichik, testlanadigan) taklif qilinadi.
+
+### 2.3 Analitika ko'rsatkichlari (D4)
+
+- **Fakt (TZ §3, §10):** TZ analitikada "сайт ташрифлари, қидирув, карточка, алоқа босишлари — кун/ҳафта/ой кесимида ҳисобот" va KPI: "дўкон қидируви → карточка очиш, карточка → алоқа босиш, акция кўриш, QR орқали кириш, контенти тўлиқ дўконлар улуши, харитада хатолар сони" ni sanaydi.
+- **Taklif (fikr):** MVP da minimal voqealar jadvali: `search` (so'rov + natija soni), `store_card_view`, `contact_click` (telefon/Telegram), `promo_view`, `map_open`, `floor_switch`; hisobot kun/hafta/oy. QR va boshqa KPI — 2-bosqich. Uchinchi tomon analitika vositasi (Plausible/Umami/GA) bu fazada tekshirilmadi — Faza 3 da kerak bo'lsa qaror qilinadi.
+
+### 2.4 Telegram bot (MVP dan tashqarida)
+
+2-bosqichga qoldirilgan (`decisions.md`, 2026-12-18) — bu fazada tadqiq qilinmadi.
+
+### 2.5 Dizayn ranglari — qo'shimcha research (D2, dasturchi topshirig'i 2026-12-18)
+
+Brave qidiruv natijalari va rasmiy manbalar (NN/g, WCAG/WebAIM) asosida; 2026-12-18:
+
+- **Minimal paletaning asosi — neytral + bitta aksent:** "A minimalist color palette uses a small set of restrained colors, usually neutrals plus one accent, to support clarity and visual hierarchy"; "Choose one accent and apply it consistently to key actions (CTAs, links, selected states)" (Colortion, Brave natijasi, 2026-12-18). "The more colors you introduce, the harder it can be to balance and enforce visual hierarchy... start with two or three colors" (Nielsen Norman Group, "Using Color to Enhance Your Design", 2021-06-06).
+- **60-30-10 qoidasi:** NN/g misoli — Apple News ilovasida oq/kulrang (60%), ko'k (30%) va pushti aksent (10%) ishlatilgan; aksent faqat CTA va muhim havolalarga ajratilgan (NN/g, 2021-06-06). Ranglar izchil bo'lishi kerak: bitta rang bir joyda CTA, boshqa joyda ogohlantirish bo'lmasin (NN/g).
+- **Rang ma'nolari haqida:** NN/g "there is little real research that prove" rang ma'nolari haqidagi da'volarni — shuning uchun rangni asosan funksiyaga (CTA, aktiv holat, xato) qarab tanlash kerak (NN/g, 2021-06-06).
+- **Kontrast (WCAG 2.2 SC 1.4.3, Level AA):** oddiy matn kamida **4.5:1**, katta matn (18pt yoki 14pt qalin ≈ 24px / 18.5px) kamida **3:1**; WCAG 2.1: grafik va UI komponentlar (masalan input chegarasi) uchun **3:1**; AAA: 7:1 / 4.5:1 (W3C WCAG 2.2 Understanding 1.4.3, updated 2026-11-16; WebAIM Contrast Checker, 2026-12-18).
+- **Amaliy misol paletrasi:** "#111111, #F7F7F5, #E5E5E2, #C1272D — Black, paper white, soft gray and one red accent" (Hook Agency, "Minimalist Color Palettes: 20 Schemes With Hex Codes", Nov 5, 2026, Brave natijasi). "Soft off-white backgrounds with charcoal text are the safest foundation" (Media.io, Mar 12, 2026, Brave natijasi). "Bold accents like cobalt, emerald, or red stand out cleanly, while muted accents like navy, forest green, and burgundy feel more premium" (Colortion, Brave natijasi).
+- **Nomzod ranglar kontrasti (WCAG formulasi bo'yicha o'zimiz hisobladik, 2026-12-18):** #C1272D (qizil) — 5.44:1 (#F7F7F5 fonda) / 5.84:1 (oq fonda); #0B57D0 (ko'k) — 5.95 / 6.39; #0A7B3E (yashil) — 2.72 / 2.92 (AA oddiy matnga O'TMAYDI); #B8860B (oltin) — 3.03 / 3.25 (faqat katta matn/ikonka uchun); #111111 — 17.6 / 18.88; #5B4636 — 8.25 / 8.85. Tekshirish vositasi: WebAIM Contrast Checker.
+- Material Design sahifalari JS talab qildi (o'qilmadi) — bu bo'lim NN/g, WCAG/WebAIM va Brave natijalariga asoslangan.
+
+### 2.6 Ijarachi akkauntlarini yaratish (Q3)
+
+- **Supabase Auth "Users" (updated 2026-10-23):** "You can invite someone to create an account by sending them an invitation email. The invited user receives an email containing a link that, when clicked, confirms their email address and lets them finish setting up their account (for example, by setting a password). Inviting a user is an admin action" — Dashboardda: Authentication > Users > Add user > Send invitation; yoki server tomonda Auth Admin API `inviteUserByEmail()` (secret key bilan; `data` — user_metadata va `redirectTo` berish mumkin). "Invitation links expire after the duration configured in Email OTP Expiration, which defaults to 1 hour"; muddati o'tsa — qayta taklif yuborish mumkin.
+- **`inviteUserByEmail` reference:** "Sends an invite link to an email address" (parametrlar: `email`, `options`).
+- **Passwords guide (updated 2026-12-16):** email+parol bilan kirish (`signInWithPassword`); taklif havolasi orqali kelgan foydalanuvchi parolini o'zi o'rnatadi.
+- **Tavsiya (saytdan foydalanuvchi uchun qulay):** admin panelda "Ijarachi qo'shish" → email kiritiladi → Supabase taklif xati yuboradi → ijarachi havolani bosib o'z parolini o'rnatadi → kabinetga kiradi. Admin parol o'ylab topmaydi, foydalanuvchi o'zi xohlagan parolni tanlaydi; havola 1 soatda eskirsa "Qayta taklif" tugmasi. Demo uchun: email xizmati sozlanmagani sababli demo ijarachi akkauntlari Dashboard orqali oldindan yaratiladi (README da ko'rsatiladi) — ASSUMPTION.
 
 ## 3. Stack va vositalar
+
+### 3.1 Frontend/backend framework (D6)
+
 | Variant | Afzalligi | Kamchiligi | Narx / bepul limit | Manba |
 |---|---|---|---|---|
+| **Next.js 16 (App Router)** | "React framework for building full-stack web applications"; App Router (React 19 / Server Components); SSR/SSG → SEO; sahifa routing va API Route Handlers bitta loyihada; hujjatda "Latest v16.5.3". | O'rganish egri chizig'i; server komponentlar tushunchasi yangi. | Ochiq kod (MIT), bepul; hosting Vercel/Cloudflare da. | nextjs.org/docs (2026-12-18) |
 
-## 4. AI modellar / API lar (kerak bo'lsa)
-| Model / API | Nima uchun | Narx | Cheklov | Manba |
+Boshqa frameworklar (SvelteKit, Astro, Remix) bu fazada chuqur tekshirilmadi — TZ tavsiyasi (Next.js/React) va vaqt chegarasi (9 kun) hisobga olinib, Next.js asosiy nomzod sifatida qoldirildi (fikr, §5).
+
+### 3.2 Database, auth, storage (D6, D9)
+
+| Variant | Afzalligi | Kamchiligi | Bepul limit (2026-12-18) | Manba |
 |---|---|---|---|---|
+| **Supabase (Postgres + Auth + Storage + RLS)** | Bitta joyda DB, Auth (email/parol, magic link, OTP, OAuth, SSO, MFA — TOTP/telefon), fayl saqlash, JWT + Row Level Security (RLS — qator darajasidagi ruxsat); "custom access token hook" bilan rollar JWT ga qo'shiladi. | Bepul loyiha 1 hafta harakatsizlikdan keyin "paused" bo'ladi; 500 MB DB; shared CPU. | 2 faol loyiha; 50,000 MAU; 500 MB DB; 5 GB egress; 1 GB fayl; API so'rovlari cheksiz; 500 MB RAM. | supabase.com/pricing; supabase.com/docs/guides/auth (updated 2026-11-11) |
+| **Neon (serverless Postgres)** | 100 ta loyiha; "scale to zero"; DB branching. | Auth va fayl saqlash alohida kerak (Supabase Auth kabi tayyor auth yo'q). | 100 loyiha; 100 CU-hrs/oy har loyihaga; 1 GB storage/loyiha; 5 GB egress/loyiha; 2 CU (8 GB RAM) gacha. | neon.com/pricing |
+| **Turso (SQLite)** | Yengil SQLite; 100 DB; katta o'qish/yozish limiti. | Alohida auth kerak; "Turso is now part of Supabase" banneri — kelajagi Supabase bilan bog'liq. | 100 DB; 5 GB storage; 500 mln o'qish/oy; 10 mln yozish/oy; 3 GB sync. | turso.tech/pricing |
 
-## 5. Tavsiya (fikr)
-<Nima tavsiya qilinadi va nega. Bu bo'lim fakt emas, xulosa.>
+### 3.3 Hosting (D7)
+
+| Variant | Afzalligi | Kamchiligi | Bepul limit (2026-12-18) | Manba |
+|---|---|---|---|---|
+| **Vercel Hobby** | Next.js uchun "native" (bir kompaniya); git push → deploy; preview URL. | Hobby limitdan oshsa Vercel jamoani to'xtatishi mumkin ("can pause a Hobby team"); bir vaqtda 1 ta deploy. | Limitlar: 200 loyiha; kuniga 100 deploy; 45 daqiqa build; 100 MB statik fayl; 120 s proxied request. Fair-use oylik yo'riq: Fast Data Transfer 100 GB; Function Invocations 1 mln; Fast Origin Transfer 10 GB; Active CPU 4 soat; Provisioned Memory 360 GB-h; Image Optimization 5K/oy. "Fair use" misollari orasida ecommerce va marketing saytlari bor. | vercel.com/docs/limits; vercel.com/docs/limits/fair-use-guidelines (last updated 2026-12-15) |
+| **Cloudflare Pages + Workers (Functions)** | Cheklanmagan trafik (Pages); 500 build/oy; Functions Workers kvotasiga kiradi. | Workers Free — kuniga 100,000 so'rov, CPU 10 ms/so'rov; Next.js SSR ni moslashtirish qo'shimcha ish (vaqt yo'q). | Pages: 500 build/oy, 1 build/vaqt, 20,000 fayl, 25 MiB/fayl, 100 domen/loyiha. Workers Free: 100,000 so'rov/kun, 10 ms CPU, 50 subrequest. | developers.cloudflare.com/pages/platform/limits/ (updated 2026-11-28); developers.cloudflare.com/workers/platform/limits/ (updated 2026-12-17) |
+
+### 3.4 Variantlarni solishtirish (bizning holat uchun)
+
+| Variant | Tarkibi | Bizning holatga mosligi | Baho (fikr) |
+|---|---|---|---|
+| **A (tavsiya)** | Next.js + **Supabase** (Postgres + Auth + Storage) + **Vercel Hobby** | 30 do'kon demo: DB ~bir necha MB (500 MB limit yetarli); rasmlar ~1 GB limitga sig'adi; 50k MAU yetarli. | Eng tez yo'l: DB, auth, fayl saqlash, ruxsatlar (RLS) bitta bepul platformada; MVP 9 kunda bajariladi. |
+| **B** | Next.js + **Neon** Postgres + Vercel Hobby | DB 1 GB, 100 CU-h/oy — demo uchun yetarli; Auth va rasmlar alohida qilinadi. | Yaxshi muqobil, lekin auth va storage ni qo'lda qurishga vaqt ketadi. |
+| **C** | Next.js (Cloudflare Pages/Workers) + Turso/Supabase | Workers 10 ms CPU va SSR moslashtirish qo'shimcha ish. | Vaqt chegarasi sababli tavsiya etilmaydi. |
+
+## 4. AI modellar / API lar
+
+MVP doirasida AI funksiyalari yo'q (TZ da AI talabi yo'q) — bu bo'lim hozircha kerak emas.
+
+## 5. Tavsiya (fikr — fakt emas; dasturchi tasdiqlashi kutilmoqda)
+
+- **D1 — muvaffaqiyat mezonlari:** tasdiqlandi (dasturchi, 2026-12-18).
+- **D2 — tajriba va dizayn:** yuqorida qidiruv; "Xarita" va "Do'konlar" birinchi darajali; kategoriya chiplari; aksiyalar alohida bo'lim; do'kon kartochkasida nom+kategoriya+qavat+joylashuv+aloqa; ish vaqti/manzil/aloqa doim ko'rinadi; uz/ru til almashtirish; minimalistik premium uslub — tasdiqlandi (2026-12-18).
+- **D2 — ranglar (qo'shimcha research, 2026-12-18):** 60-30-10: ~60% oq/issiq oq fon (#F7F7F5), ~30% to'q neytral (matn/footer — #111111), ~10% bitta aksent faqat CTA/havola/aktiv holatlarga. Variantlar: (A) qizil #C1272D (5.44:1); (B) ko'k #0B57D0 (5.95:1); (C) oltin #B8860B (3.03:1 — faqat katta matn). **Tanlandi: (B) ko'k #0B57D0 (dasturchi, 2026-12-18).**
+- **D3 — kategoriya:** 9 ta: 8 ta maxsus + "Boshqa" (boshqa yo'nalishlar uchun) — dasturchi qarori 2026-12-18.
+- **D4 — analitika:** minimal voqealar (search, store_card_view, contact_click, promo_view, map_open, floor_switch) + kun/hafta/oy hisobot; tasdiqlandi (2026-12-18).
+- **D5 — xarita:** inline SVG polygonlar + `svg-pan-zoom` (yoki kichik o'z pan/zoom); har bir zonada `data-store-id`, tanlangan do'kon `fill` rangi bilan ajraladi; telefon, planshet va kompyuter brauzerlarida ishlaydi (TZ §2, §6, §8). Zaxira: Leaflet + CRS.Simple + ImageOverlay. Mapbox/Konva — ortiqcha. Tasdiqlandi (2026-12-18).
+- **D6/D7 — stack va hosting:** Next.js (App Router) + **Supabase** (Postgres + Auth + Storage) + **Vercel Hobby** — tasdiqlandi (2026-12-18). Ogohlantirish: Supabase free loyiha 1 hafta harakatsizlikdan keyin "paused" bo'ladi — demo oldidan ochib qo'yish kerak; Vercel Hobby limitlari (100 GB transfer, 1 mln function invocation/oy) demo uchun yetarli, lekin oshib ketsa to'xtatilishi mumkin.
+- **D8 — qidiruv:** matnni normallashtirish + kirill→lotin mapping jadvali + `ILIKE`/trigram; tasdiqlandi (2026-12-18).
+- **D9 — auth va rollar:** Supabase Auth (email+parol); rollar: superadmin, kontent-menejer, ijarachi; 2FA (TOTP) Supabase MFA orqali — MVP ga kiradi (Must), keyinga qoldirilmaydi (dasturchi, 2026-12-18).
+- **Q3 — ijarachi akkauntlari:** admin taklifnomasi (email) orqali — `RESEARCH.md` §2.6.
+- **Q4 — demo do'kon nomlari:** o'zbekcha o'ylab topilgan nomlar (dasturchi, 2026-12-18).
 
 ## Manbalar
-- [nom](url) — tekshirildi YYYY-MM-DD
+
+- Compass Mall (Toshkent) — https://compassmall.uz/ — tekshirildi 2026-12-18
+- Magic City (Toshkent) — https://magiccity.uz/ — tekshirildi 2026-12-18
+- Mall of America — https://www.mallofamerica.com/ — tekshirildi 2026-12-18
+- The Dubai Mall — https://thedubaimall.com/ — tekshirildi 2026-12-18
+- Chadstone — https://www.chadstone.com.au/ — tekshirildi 2026-12-18
+- Westfield — https://www.westfield.com/ — tekshirildi 2026-12-18
+- svg-pan-zoom — https://github.com/bumbu/svg-pan-zoom — tekshirildi 2026-12-18
+- react-svg-map — https://github.com/VictorCazanave/react-svg-map — tekshirildi 2026-12-18
+- Leaflet reference — https://leafletjs.com/reference.html — tekshirildi 2026-12-18
+- Mapbox Style Spec: Sources — https://docs.mapbox.com/style-spec/reference/sources/ — tekshirildi 2026-12-18
+- Konva React docs — https://konvajs.org/docs/react/ — tekshirildi 2026-12-18
+- Next.js docs — https://nextjs.org/docs — tekshirildi 2026-12-18
+- Vercel Limits — https://vercel.com/docs/limits — tekshirildi 2026-12-18
+- Vercel Fair Use Guidelines — https://vercel.com/docs/limits/fair-use-guidelines — tekshirildi 2026-12-18 (last updated 2026-12-15)
+- Supabase Pricing — https://supabase.com/pricing — tekshirildi 2026-12-18
+- Supabase Auth — https://supabase.com/docs/guides/auth — tekshirildi 2026-12-18 (updated 2026-11-11)
+- Neon Pricing — https://neon.com/pricing — tekshirildi 2026-12-18
+- Turso Pricing — https://turso.tech/pricing — tekshirildi 2026-12-18
+- Cloudflare Pages Limits — https://developers.cloudflare.com/pages/platform/limits/ — tekshirildi 2026-12-18 (updated 2026-11-28)
+- Cloudflare Workers Limits — https://developers.cloudflare.com/workers/platform/limits/ — tekshirildi 2026-12-18 (updated 2026-12-17)
+- Nielsen Norman Group — Using Color to Enhance Your Design (2021-06-06) — https://www.nngroup.com/articles/color-enhance-design/ — tekshirildi 2026-12-18
+- W3C WAI — WCAG 2.2 Understanding 1.4.3 Contrast (Minimum) — https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html — tekshirildi 2026-12-18 (updated 2026-11-16)
+- WebAIM Contrast Checker — https://webaim.org/resources/contrastchecker/ — tekshirildi 2026-12-18
+- Brave Search natijalari (Colortion, Hook Agency, Media.io, Elementor, Paletadecolores va h.k. snippetlari) — https://search.brave.com/search?q=minimalist+premium+website+color+palette+white+black+accent+color — tekshirildi 2026-12-18 (ikkilamchi manbalar)
+- Supabase Auth — Users (Inviting users) — https://supabase.com/docs/guides/auth/users — tekshirildi 2026-12-18 (updated 2026-10-23)
+- Supabase Auth Admin — inviteUserByEmail — https://supabase.com/docs/reference/javascript/auth-admin-inviteuserbyemail — tekshirildi 2026-12-18
+- Supabase Auth — Password-based Auth — https://supabase.com/docs/guides/auth/passwords — tekshirildi 2026-12-18 (updated 2026-12-16)
+- Material Design sahifalari JS talab qildi (o'qilmadi): https://m3.material.io/styles/color/roles, https://m2.material.io/design/color/the-color-system.html — 2026-12-18
+- Ochilmadi (qo'lda tekshirish kerak): https://samarkanddarvoza.uz/, https://tashkentcitymall.uz/, https://tashkentcity.uz/, https://megaplanet.uz/ — 2026-12-18; https://rivieramall.uz/ — domen sotilmoqda.

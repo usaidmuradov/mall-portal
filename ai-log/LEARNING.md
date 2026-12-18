@@ -12,6 +12,30 @@
 - **Tekshiruv savoli:** Nega Telegram bot MVP dan tashqarida va uning o'rniga nima kiritildi?
 - **Holat:** needs review
 
+## 2026-12-18 — Interaktiv qavat xaritasi: SVG, Leaflet, Mapbox, Konva
+- **Faza / stage:** 2 (Research)
+- **Qaror / vaziyat:** qavat xaritasi uchun usullar solishtirildi: inline SVG + svg-pan-zoom, react-svg-map, Leaflet CRS.Simple + ImageOverlay, Mapbox image source, Konva canvas.
+- **Nega:** TZ "SVG polygonlar, har biri store_id bilan, rang bilan ajratish" ni talab qiladi — inline SVG bu talabga bevosita mos; svg-pan-zoom pan/zoom ni beradi (BSD-2-Clause, ~2k yulduz). Leaflet/Mapbox — tayyor xarita dvigateli, lekin ortiqcha og'irlik; canvas (Konva) — DOM/accessibility/SEO uchun noqulay.
+- **Muqobil:** Leaflet + CRS.Simple + ImageOverlay — tayyor pan/zoom/marker kerak bo'lsa; Mapbox — token va hisob talab qiladi.
+- **Tekshiruv savoli:** Nega biz SVG + svg-pan-zoom ni tanladik (Leaflet yoki Konva emas)?
+- **Holat:** needs review
+
+## 2026-12-18 — Bepul hosting va baza limitlari (Vercel, Supabase, Neon, Turso, Cloudflare)
+- **Faza / stage:** 2 (Research)
+- **Qaror / vaziyat:** bepul limitlar rasmiy sahifalardan olindi: Supabase Free — 500 MB DB, 1 GB fayl, 50k MAU, 2 loyiha, 1 hafta harakatsizlikdan keyin "paused"; Neon Free — 1 GB DB, 100 CU-h/oy, 100 loyiha; Turso Free — 5 GB, 500 mln o'qish/oy; Vercel Hobby — 100 GB transfer, 1 mln function invocation/oy, kuniga 100 deploy, bir vaqtda 1 deploy; Cloudflare Pages — 500 build/oy, Workers Free 100k so'rov/kun, 10 ms CPU.
+- **Nega:** 30 do'kon demo uchun bu limitlar yetarli; Supabase bitta joyda DB+Auth+Storage beradi — vaqt tejaladi; muhim tuzoq: Supabase free loyiha 1 hafta ishlatilmasa uxlab qoladi — demo oldidan ochish kerak.
+- **Muqobil:** Neon + o'z auth — ko'proq DB hajmi, lekin auth/storage ni qo'lda qurish kerak; Cloudflare Workers — 10 ms CPU SSR uchun tor.
+- **Tekshiruv savoli:** Supabase Free loyihasi bilan nima bo'ladi, agar uni 1 hafta ishlatmasangiz?
+- **Holat:** needs review
+
+## 2026-12-18 — Ranglar: 60-30-10, bitta aksent va WCAG kontrast
+- **Faza / stage:** 2 (Research)
+- **Qaror / vaziyat:** dizayn ranglari bo'yicha qo'shimcha research: neytral + bitta aksent; 60-30-10; WCAG AA kontrast — oddiy matn 4.5:1, katta matn 3:1; nomzod ranglar: qizil #C1272D (5.44:1), ko'k #0B57D0 (5.95:1), oltin #B8860B (3.03:1 — faqat katta matn).
+- **Nega:** NN/g 60-30-10 misoli (Apple News: 60% oq/kulrang, 30% ko'k, 10% pushti aksent faqat CTA) va "2–3 rangdan boshlang" maslahati; WCAG/WebAIM: 4.5:1 / 3:1; "soft off-white + charcoal text — eng xavfsiz asos" (Media.io); oltin va yorqin yashil kichik matnda kontrastdan o'tmaydi.
+- **Muqobil:** ko'p rangli palet yoki faqat oq-qora — 60-30-10 soddaroq va izchil; rangni faqat CTA/aktiv holatlarga ishlatish.
+- **Tekshiruv savoli:** WCAG AA bo'yicha oddiy matn kontrasti kamida necha bo'lishi kerak va 60-30-10 nima?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

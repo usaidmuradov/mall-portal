@@ -13,7 +13,7 @@ Yirik savdo markazi xaridorlari kerakli do'konni qiyin topadi: do'konlar ro'yxat
 
 Maqsad — savdo markazining raqamli vitrinasi va navigatsiyasi: xaridor kerakli do'konni 2–3 bosishda topadi, xaritada joylashuvini ko'radi, aksiyalardan xabardor bo'ladi; ijarachi kontentni o'zi yangilaydi; ma'muriyat kontentni boshqaradi va statistikani ko'radi.
 
-Muvaffaqiyat mezonlari (**ASSUMPTION-6** — Faza 2 research natijalari asosida aniqlashtiriladi, dasturchi 2026-12-18):
+Muvaffaqiyat mezonlari (tasdiqlandi — Faza 2 research asosida, dasturchi 2026-12-18):
 - Xaridor istalgan do'konni ≤3 bosishda topadi (qidiruv yoki kategoriya → kartochka/xarita).
 - 30 ta demo do'konning kartochkasi to'liq (foto, tavsif, ish vaqti, kontakt).
 - Xarita 360 px mobil ekranda bosinga to'g'ri javob beradi.
@@ -56,7 +56,7 @@ Muvaffaqiyat mezonlari (**ASSUMPTION-6** — Faza 2 research natijalari asosida 
 | F8 | Analitika: MVP da minimal to'plam — tashrif, qidiruv (nima qidirildi, natija topildimi), kartochka ko'rish, aloqa bosish, aksiya ko'rish; chuqurligi Faza 2 research / keyingi bosqichda aniqlanadi | Must |
 | F9 | Tillar: o'zbek (lotin) va rus interfeysi; qidiruv lotin va kirillni tushunadi | Must |
 | F10 | CSV/Excel import: do'konlar va kontentni jadval faylidan yuklash | Should |
-| F11 | Adminlar uchun 2FA (ikki bosqichli tasdiqlash) | Should |
+| F11 | Adminlar uchun 2FA (ikki bosqichli tasdiqlash; TOTP) — MVP ga kiradi | Must |
 | F12 | Rate limiting (so'rovlar chegarasi) va kiritilgan ma'lumotni tekshirish | Must |
 
 ## 6. Nofunksional talablar
@@ -105,25 +105,25 @@ Muvaffaqiyat mezonlari (**ASSUMPTION-6** — Faza 2 research natijalari asosida 
 
 ## 9. Texnik yo'nalish (Faza 3 da to'ldiriladi)
 
-Batafsil: `ARCHITECTURE.md`, `decisions.md`. TZ dagi taklif (Next.js/React, PostgreSQL, SVG) Faza 2 research da tekshiriladi; hozircha majburiy emas.
+Batafsil: `ARCHITECTURE.md`, `decisions.md`, `RESEARCH.md`. Faza 2 research (2026-12-18) asosida dasturchi tomonidan tasdiqlandi (`RESEARCH.md` §5): Next.js (App Router) + Supabase (Postgres, Auth, Storage, RLS) + Vercel Hobby; xarita — inline SVG polygonlar + svg-pan-zoom (telefon, planshet va kompyuterda — TZ §2, §6, §8); qidiruv — normallashtirish + kirill→lotin mapping; analitika — minimal voqealar jadvali; auth — Supabase Auth + rollar + 2FA (TOTP) MVP da; ijarachi akkauntlari — admin taklifnomasi (email) orqali (`RESEARCH.md` §2.6). Dizayn ranglari — `RESEARCH.md` §2.5: aksent ko'k #0B57D0 tanlandi (2026-12-18).
 
 ## 10. Xavf va taxminlar
 
 **Taxminlar (ASSUMPTION):**
-- ASSUMPTION-1: Demo ma'lumot — 4 qavat, 30 do'kon, 8 kategoriya (dasturchi qarori, 2026-12-18); real reyestr va qavat rejalari buyurtmachidan kutilmoqda (OPEN_QUESTIONS #2).
+- ASSUMPTION-1: Demo ma'lumot — 4 qavat, 30 do'kon, 9 kategoriya (8 ta maxsus + "Boshqa") (dasturchi qarori, 2026-12-18); real reyestr va qavat rejalari buyurtmachidan kutilmoqda (OPEN_QUESTIONS #2).
 - ASSUMPTION-2: Nom `newmall`; logo, ranglar va brendbuk — demo (OPEN_QUESTIONS #1).
 - ASSUMPTION-3: Foto va dron video o'rniga demo vizuallar (OPEN_QUESTIONS #3).
-- ASSUMPTION-4: Ijarachi kontenti veb-kabinet orqali, admin moderatsiyasi bilan.
+- ASSUMPTION-4: Ijarachi kontenti veb-kabinet orqali, admin moderatsiyasi bilan; ijarachi akkauntlari admin taklifnomasi (email) orqali yaratiladi (`RESEARCH.md` §2.6).
 - ASSUMPTION-5: Tillar — o'zbek (lotin, qidiruv kirill bilan ham) va rus, to'liq interfeys.
-- ASSUMPTION-6: Muvaffaqiyat mezonlari (2-bo'lim) — taklif; Faza 2 research natijalari asosida aniqlashtiriladi (dasturchi, 2026-12-18).
-- ASSUMPTION-7: Rollar — superadmin, kontent-menejer, ijarachi; analitik roli 2-bosqichga qoldirildi (dasturchi, 2026-12-18).
-- ASSUMPTION-8: Analitika ko'rsatkichlari — hozircha minimal to'plam (tashrif, qidiruv, kartochka ko'rish, aloqa bosish, aksiya ko'rish); chuqurligi keyingi fazada (dasturchi, 2026-12-18).
-- ASSUMPTION-9: Demo kategoriyalar — hozircha taklif (erkaklar kiyimi, ayollar kiyimi, bolalar kiyimi, poyabzal, kosmetika, aksessuarlar, sport, kafe/oziq-ovqat); Faza 2 research bilan aniqlashtiriladi.
+- ASSUMPTION-6: Muvaffaqiyat mezonlari (2-bo'lim) — Faza 2 research asosida tasdiqlandi (dasturchi, 2026-12-18).
+- ASSUMPTION-7: Rollar — superadmin, kontent-menejer, ijarachi; analitik roli 2-bosqichga qoldirildi; 2FA (TOTP) MVP ga kiradi (dasturchi tasdig'i, 2026-12-18).
+- ASSUMPTION-8: Analitika ko'rsatkichlari — tasdiqlandi: search, store_card_view, contact_click, promo_view, map_open, floor_switch; kun/hafta/oy hisobot (dasturchi, 2026-12-18).
+- ASSUMPTION-9: Demo kategoriyalar — tasdiqlandi (9 ta): erkaklar kiyimi, ayollar kiyimi, bolalar kiyimi, poyabzal, kosmetika va parfyumeriya, aksessuarlar, sport, kafe/oziq-ovqat, "Boshqa" (dasturchi, 2026-12-18). Demo do'kon nomlari — o'zbekcha o'ylab topilgan nomlar.
 - ASSUMPTION-10: Hosting bepul, vaqtinchalik manzil; byudjet yo'q (Faza 5 da tanlanadi).
-- ASSUMPTION-11: Dizayn yo'nalishi (uslub, ranglar, logo) — Faza 2 research natijalaridan keyin; hozircha minimalistik va demo logotip (dasturchi, 2026-12-18).
+- ASSUMPTION-11: Dizayn yo'nalishi — tasdiqlandi: minimalistik premium; palitra: fon #F7F7F5, matn #111111, aksent ko'k #0B57D0 (60-30-10; kontrast 5.95:1) — RESEARCH.md §2.5; logo — demo.
 
 **Xavflar:**
 - 9 kunlik muddat (2026-12-27) — scope ongli boshqariladi; Telegram bot keyingi bosqichga qoldirildi.
 - Real kontent yo'q — demo ma'lumot bilan ishlanadi; keyin almashtirish oson bo'lishi kerak (seed).
-- SVG xarita — eng qiyin qism; Faza 2 da usul tekshiriladi.
+- SVG xarita — eng qiyin qism; Faza 2 taklifi: inline SVG + svg-pan-zoom (`RESEARCH.md` §2.1).
 - 2FA va audit log — MVP da minimal darajada, lekin rejalashtiriladi.
