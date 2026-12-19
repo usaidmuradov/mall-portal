@@ -1,12 +1,12 @@
 ## Now
-Stage 1 (0.1.0): all features built, verified and browser-checked by the developer (DB a7573b3, web 399b3ef, catalog+tests commit done). Next: Stage 1 release on approval — VERSION 0.1.0, CHANGELOG, TODOS Done, `git tag -a v0.1.0`; then Stage 2 (SVG map + /aksiyalar).
+Stage 1 released as v0.1.0 (tag pushed to origin). Next: Stage 2 — `/xarita` (inline SVG + svg-pan-zoom) and `/aksiyalar`, then its release; waiting for the developer's go-ahead.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Stage 1 (0.1.0): Next.js 16 + Tailwind + Supabase setup (lib/supabase clients)
-- [ ] Stage 1 (0.1.0): migrations + RLS (11 tables) + seed (4 floors, 30 shops, 9 categories, products, promos, demo users from env) — SQL files; developer runs them in the Supabase SQL Editor
-- [ ] Stage 1 (0.1.0): design tokens, header/footer, home page, catalog, store card (with products/prices)
-- [ ] Stage 1 (0.1.0): uz/ru switch + translit search + Vitest tests
+- [ ] Stage 2 (0.2.0): `/xarita` — floor switch 1–4, inline SVG from `zones.polygon`, svg-pan-zoom, zone → store card, `?store=slug` highlight
+- [ ] Stage 2 (0.2.0): `/aksiyalar` page (active promos only) + home promo blocks; tests: map↔store link, promo expiry filter
+- [ ] Stage 2 (0.2.0): record `map_open`, `floor_switch`, `promo_view` events through a server route
+- [ ] Stage 2 (0.2.0): release — VERSION 0.2.0, CHANGELOG, git tag v0.2.0, push
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
 
 ## Phases
@@ -20,3 +20,4 @@ Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately
 - [x] 1. Brainstorm: docs/brainstorm/01, docs/OPEN_QUESTIONS.md, docs/PRD.md v0.1 (0.0.0)
 - [x] 2. Research: docs/RESEARCH.md v0.2 with sources (0.0.0)
 - [x] 3. Planning: PRD v0.2, ARCHITECTURE.md, STAGES.md, decisions, README (0.0.0)
+- [x] 4. Build — Stage 1: DB schema + grants + RLS + seed, Next.js 16 app, tokens, i18n, home, catalog, store card, translit search + Vitest tests; released and pushed (0.1.0)

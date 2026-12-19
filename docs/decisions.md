@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Push at every stage boundary; commits stay small and frequent
+Why: Developer instruction (2026-12-19): a stage is not shared until it is pushed, so Stage 1 was released (v0.1.0 + tag) and pushed to origin; from now on each stage (phase part) ends with a push while commits stay small during the work.
+Rejected: Pushing after every commit (noisy) or only at the very end of the project (no remote backup during the deadline week).
+Revisit when: CI/CD or multiple contributors need a branch/PR flow instead.
+
 ## 2026-12-19 — Vitest 3.2.7 + Vite 6.3.5 pinned for Node 20.16; config as vitest.config.mts
 Why: `vitest@5` needs Vite 8 (Node ≥20.19 or 22.12) and peer `@types/node ^22` → ERESOLVE in this project; the dev machine runs Node 20.16.0. `vitest@3.2.7` (engines ^18 || ^20 || >=22) plus a root `vite@^6.3.5` install cleanly, and `npm test` exits 0 with 10 tests. The `.mts` config file avoids Vite's CJS deprecation warning.
 Rejected: upgrading Node to 22 right now (a machine-wide change; can be done before deploy), `--legacy-peer-deps` (hides a real incompatibility).

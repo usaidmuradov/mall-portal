@@ -15,10 +15,10 @@
 - [x] Til: uz (standart) / ru almashtirish (`lib/i18n`, cookie)
 - [x] `translit.ts` + `search.ts`: kirill→lotin, `search_text`; testlar (Vitest)
 **Tayyor deb hisoblanadi (Definition of Done):**
-- [ ] ishlaydi va tekshirildi (telefon + kompyuter)
+- [x] ishlaydi va tekshirildi (telefon + kompyuter)
 - [x] qidiruv lotin va kirillda bir xil natija (test o'tadi)
 - [x] RLS tekshirildi: anon faqat o'qiydi, yoza olmaydi
-- [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
+- [x] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
 ## Stage 2 — Interaktiv xarita va aksiyalar · 0.2.0 · 21 dek
 **Maqsad:** `/xarita` (SVG + svg-pan-zoom) va `/aksiyalar`.
