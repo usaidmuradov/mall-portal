@@ -1,5 +1,5 @@
 ## Now
-Stage 2 (0.2.0) implemented and verified (tsc/lint/21 tests/build ✓; HTTP: `/xarita` floors + `?store` highlight, `/aksiyalar` 6 active promos, `/api/events` 204/400 + DB rows); awaiting developer browser check. Then release 0.2.0 (VERSION, CHANGELOG, tag, push).
+Stage 2 (0.2.0) implemented; map bug fixed (single `<g>` viewport + aspect-[8/5] wrapper — svg-pan-zoom no longer reparents React nodes). Awaiting developer re-check of /xarita; then release 0.2.0 (VERSION, CHANGELOG, tag, push) and decide the design-polish step placement.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

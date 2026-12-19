@@ -60,7 +60,8 @@
 - **Nega:** service key — maxfiy kalit, u RLS ni chetlab o'tadi; brauzerga tushsa har kim cheksiz soxta voqea yozadi. Server tomonda validatsiya (zod) + keyin rate limiting (Stage 5) — himoya to'g'ri qatlamda; anon yozishi RLS bilan yopiq.
 - **Muqobil:** anon uchun INSERT siyosati — sodda, lekin ochiq endpointga to'g'ridan-to'g'ri yozish va spam; SECURITY DEFINER RPC — ishlaydi, lekin serverda bitta joyda validatsiya qulayroq.
 - **Tekshiruv savoli:** Nega analytics voqealarini brauzerdan emas, server Route Handler orqali service kaliti bilan yozamiz?
-- **Holat:** needs review
+- **Javob (2026-12-19):** to'g'ri: service key brauzerga chiqsa, u orqali ruxsatsiz buyruqlar/xavfli amallar bajarilishi mumkin — kalit RLS ni chetlab o'tadi, shuning uchun faqat server Route Handler + zod. To'ldirish: spamga qarshi rate limiting Stage 5 da.
+- **Holat:** understood
 
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)

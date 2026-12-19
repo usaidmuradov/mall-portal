@@ -11,6 +11,7 @@ type PanZoom = {
   zoomOut(): void;
   resetZoom(): void;
   center(): void;
+  resize(): void;
   destroy(): void;
 };
 
@@ -21,9 +22,14 @@ type FloorMapProps = {
 };
 
 /**
- * Inline SVG floor map with pan/zoom (svg-pan-zoom is imported only in the
- * browser). Zones with a store are links to /dokonlar/[slug]; a click after a
- * pan drag is ignored so dragging never opens a store by accident.
+ * Inline SVG floor map with pan/zoom. Two svg-pan-zoom details drive this markup
+ * (docs/decisions.md 2026-12-19):
+ * 1. All map content sits inside ONE `<g>` — svg-pan-zoom adopts a single
+ *    transform-less `<g>` child as its viewport and moves nothing, so React
+ *    keeps owning every node (no removeChild errors on a floor switch).
+ * 2. svg-pan-zoom REMOVES the svg `viewBox` attribute — the wrapper keeps the
+ *    height with `aspect-[8/5]` and the svg fills it (`h-full w-full`).
+ * The library itself is imported only in the browser.
  */
 export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -47,15 +53,20 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
         center: true,
         minZoom: 0.6,
         maxZoom: 6,
-        // Keep default browser behaviour for mouse events so the zone links
-        // still receive clicks; svg-pan-zoom's default would call preventDefault.
+        // Keep default browser behaviour so the zone links still receive clicks.
         preventMouseEventsDefault: false,
       }) as unknown as PanZoom;
       panZoomRef.current = instance;
     });
 
+    const handleResize = () => {
+      panZoomRef.current?.resize();
+    };
+    window.addEventListener("resize", handleResize);
+
     return () => {
       cancelled = true;
+      window.removeEventListener("resize", handleResize);
       try {
         instance?.destroy();
       } catch {
@@ -106,7 +117,7 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface">
+    <div className="relative aspect-[8/5] overflow-hidden rounded-2xl border border-border bg-surface">
       <div className="absolute right-3 top-3 z-10 flex flex-col gap-1">
         <button
           type="button"
@@ -136,52 +147,57 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
 
       <svg
         ref={svgRef}
+        width={800}
+        height={500}
         viewBox="0 0 800 500"
         role="img"
         aria-label={labels.mapLabel}
         onPointerDown={handlePointerDown}
-        className="block h-auto w-full touch-none select-none"
+        className="block h-full w-full touch-none select-none"
       >
-        <rect x="0" y="0" width="800" height="500" fill="#fafaf8" />
-        {zones.map((zone) => (
-          <g key={zone.code}>
-            {zone.href ? (
-              <Link href={zone.href} onClick={handleLinkClick}>
-                <title>{zone.name}</title>
+        {/* The single <g> is svg-pan-zoom's viewport — keep it as the only child. */}
+        <g>
+          <rect x="0" y="0" width="800" height="500" fill="#fafaf8" />
+          {zones.map((zone) => (
+            <g key={zone.code}>
+              {zone.href ? (
+                <Link href={zone.href} onClick={handleLinkClick}>
+                  <title>{zone.name}</title>
+                  <polygon
+                    points={zone.polygon}
+                    fill={zone.selected ? "#0b57d0" : "#ffffff"}
+                    stroke={zone.selected ? "#0a4ab0" : "#cfcfca"}
+                    strokeWidth={zone.selected ? 3.5 : 1.5}
+                    className={
+                      zone.selected
+                        ? "cursor-pointer"
+                        : "cursor-pointer transition-colors hover:fill-[#e8f0fe]"
+                    }
+                  />
+                </Link>
+              ) : (
                 <polygon
                   points={zone.polygon}
-                  fill={zone.selected ? "#0b57d0" : "#ffffff"}
-                  stroke={zone.selected ? "#0a4ab0" : "#c9c9c4"}
-                  strokeWidth={zone.selected ? 4 : 2}
-                  className={
-                    zone.selected
-                      ? "cursor-pointer"
-                      : "cursor-pointer transition-colors hover:fill-[#e8f0fe]"
-                  }
+                  fill="#f1f1ee"
+                  stroke="#d9d9d4"
+                  strokeWidth={1.5}
                 />
-              </Link>
-            ) : (
-              <polygon
-                points={zone.polygon}
-                fill="#f1f1ee"
-                stroke="#d9d9d4"
-                strokeWidth={2}
-              />
-            )}
-            <text
-              x={zone.centre.x}
-              y={zone.centre.y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize="13"
-              fontWeight={600}
-              fill={zone.selected ? "#ffffff" : "#111111"}
-              className="pointer-events-none select-none"
-            >
-              {zone.name}
-            </text>
-          </g>
-        ))}
+              )}
+              <text
+                x={zone.centre.x}
+                y={zone.centre.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize="15"
+                fontWeight={600}
+                fill={zone.selected ? "#ffffff" : "#111111"}
+                className="pointer-events-none select-none"
+              >
+                {zone.name}
+              </text>
+            </g>
+          ))}
+        </g>
       </svg>
     </div>
   );

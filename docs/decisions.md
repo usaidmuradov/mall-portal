@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Floor map: one `<g>` viewport + aspect-[8/5] wrapper for svg-pan-zoom
+Why: svg-pan-zoom reparents the svg children into a generated `<g>` and removes the `viewBox` attribute — together with React that raised `removeChild` NotFoundError on a floor switch and collapsed the map to 150 px height. A single `<g>` child is adopted as the viewport unchanged (svg-pan-zoom source lines 1618–1624), the wrapper's `aspect-[8/5]` + svg `h-full w-full` keeps the size after `viewBox` is removed, and `resize()` runs on window resize.
+Rejected: building the whole SVG imperatively in the effect (more code, loses declarative links); patching the library.
+Revisit when: svg-pan-zoom is swapped for a maintained React-friendly map library.
+
 ## 2026-12-19 — Stage 2: events via POST /api/events (zod + service-role); map helpers are pure functions
 Why: anon has no INSERT on `events` (RLS) and the service key must never reach the browser, so the Route Handler validates the body with zod (6 event types, optional `store_id`, payload ≤ 6 primitive keys) and inserts with the admin client; an unknown `store_id` (FK 23503) returns 400. Map: zones come from `zones.polygon`; `polygonCentre`/`buildMapZones` are pure and unit-tested; `svg-pan-zoom` is imported only in the browser with `preventMouseEventsDefault: false` so zone links stay clickable, plus a 6 px drag threshold so a pan never opens a store by accident.
 Rejected: an RLS INSERT policy for anon on `events` (spam/forgery risk; rate limiting is Stage 5); canvas/image map (TZ asks for SVG polygons linked to stores).
