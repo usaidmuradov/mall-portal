@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import PromoCard from "@/components/PromoCard";
 import { formatDate } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
 import { getActivePromos, getCategories, getStoresCount } from "@/lib/queries";
@@ -75,30 +76,35 @@ export default async function HomePage() {
       </section>
 
       <section className="mt-10" aria-labelledby="home-promos">
-        <h2 id="home-promos" className="text-xl font-semibold tracking-tight">
-          {t.home.promosTitle}
-        </h2>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="home-promos" className="text-xl font-semibold tracking-tight">
+            {t.home.promosTitle}
+          </h2>
+          <Link
+            href="/aksiyalar"
+            className="text-sm font-medium text-accent hover:text-accent-dark"
+          >
+            {t.home.allPromos} →
+          </Link>
+        </div>
         {promos.length === 0 ? (
           <p className="mt-4 text-sm text-muted">{t.promos.empty}</p>
         ) : (
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {promos.map((promo) => (
-              <li
+              <PromoCard
                 key={promo.id}
-                className="flex flex-col rounded-xl border border-border bg-surface p-5"
-              >
-                <span className="w-fit rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-dark">
-                  {format(t.promos.until, { date: formatDate(promo.endsAt, lang) })}
-                </span>
-                <h3 className="mt-3 font-semibold">{promo.title}</h3>
-                <p className="mt-1 flex-1 text-sm text-muted">{promo.description}</p>
-                <Link
-                  href={`/dokonlar/${promo.storeSlug}`}
-                  className="mt-4 text-sm font-medium text-accent hover:text-accent-dark"
-                >
-                  {promo.storeName} →
-                </Link>
-              </li>
+                promoId={promo.id}
+                storeId={promo.storeId}
+                storeSlug={promo.storeSlug}
+                storeName={promo.storeName}
+                title={promo.title}
+                description={promo.description}
+                endsAtLabel={format(t.promos.until, {
+                  date: formatDate(promo.endsAt, lang),
+                })}
+                viewStoreLabel={t.home.viewStore}
+              />
             ))}
           </ul>
         )}

@@ -1,4 +1,6 @@
 import type { Lang } from "@/lib/i18n";
+import type { MapZoneInput } from "@/lib/map";
+import { isPromoActive } from "@/lib/promos";
 import { searchTokens } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,6 +14,7 @@ export type CategoryOption = { id: number; slug: string; name: string };
 
 export type PromoCard = {
   id: number;
+  storeId: number;
   title: string;
   description: string;
   endsAt: string;
@@ -47,7 +50,7 @@ export async function getActivePromos(lang: Lang): Promise<PromoCard[]> {
   const { data, error } = await supabase
     .from("promos")
     .select(
-      "id, title_uz, title_ru, description_uz, description_ru, ends_at, stores(slug, name_uz, name_ru)",
+      "id, is_active, starts_at, ends_at, title_uz, title_ru, description_uz, description_ru, stores(id, slug, name_uz, name_ru)",
     )
     .eq("is_active", true)
     .lte("starts_at", nowIso)
@@ -61,9 +64,16 @@ export async function getActivePromos(lang: Lang): Promise<PromoCard[]> {
     const rawStore = row.stores;
     const store = Array.isArray(rawStore) ? rawStore[0] : rawStore;
     if (!store) return [];
+    const active = isPromoActive({
+      isActive: row.is_active as boolean,
+      startsAt: row.starts_at as string,
+      endsAt: row.ends_at as string,
+    });
+    if (!active) return [];
     return [
       {
         id: row.id as number,
+        storeId: store.id as number,
         title: pick(lang, row.title_uz, row.title_ru),
         description: pick(lang, row.description_uz, row.description_ru),
         endsAt: row.ends_at as string,
@@ -243,7 +253,9 @@ export async function getStoreBySlug(
       .order("name_uz"),
     supabase
       .from("promos")
-      .select("id, title_uz, title_ru, description_uz, description_ru, ends_at")
+      .select(
+        "id, is_active, starts_at, ends_at, title_uz, title_ru, description_uz, description_ru",
+      )
       .eq("store_id", storeRow.id)
       .eq("is_active", true)
       .lte("starts_at", nowIso)
@@ -276,11 +288,59 @@ export async function getStoreBySlug(
       currency: (product.currency as string) ?? "UZS",
       isAvailable: Boolean(product.is_available),
     })),
-    promos: (promosRes.data ?? []).map((promo) => ({
-      id: promo.id as number,
-      title: pick(lang, promo.title_uz, promo.title_ru),
-      description: pick(lang, promo.description_uz, promo.description_ru),
-      endsAt: promo.ends_at as string,
-    })),
+    promos: (promosRes.data ?? [])
+      .filter((promo) =>
+        isPromoActive({
+          isActive: promo.is_active as boolean,
+          startsAt: promo.starts_at as string,
+          endsAt: promo.ends_at as string,
+        }),
+      )
+      .map((promo) => ({
+        id: promo.id as number,
+        title: pick(lang, promo.title_uz, promo.title_ru),
+        description: pick(lang, promo.description_uz, promo.description_ru),
+        endsAt: promo.ends_at as string,
+      })),
   };
+}
+
+/** Zones of one floor with their active store (for the SVG map). */
+export async function getFloorZones(
+  lang: Lang,
+  floorNumber: number,
+): Promise<MapZoneInput[]> {
+  const supabase = await createClient();
+
+  const { data: floor, error: floorError } = await supabase
+    .from("floors")
+    .select("id")
+    .eq("number", floorNumber)
+    .maybeSingle();
+  if (floorError) throw new Error(`map floor: ${floorError.message}`);
+  if (!floor) return [];
+
+  const { data, error } = await supabase
+    .from("zones")
+    .select("code, polygon, stores(slug, name_uz, name_ru, is_active)")
+    .eq("floor_id", floor.id)
+    .order("code");
+  if (error) throw new Error(`map zones: ${error.message}`);
+
+  return (data ?? []).map((row) => {
+    const rawStore = row.stores;
+    const storeRow = Array.isArray(rawStore) ? rawStore[0] : rawStore;
+    const store =
+      storeRow && storeRow.is_active !== false
+        ? {
+            slug: storeRow.slug as string,
+            name: pick(lang, storeRow.name_uz, storeRow.name_ru),
+          }
+        : null;
+    return {
+      code: row.code as string,
+      polygon: row.polygon as string,
+      store,
+    };
+  });
 }

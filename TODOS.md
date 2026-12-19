@@ -1,5 +1,5 @@
 ## Now
-Stage 1 released as v0.1.0 (tag pushed to origin). Next: Stage 2 — `/xarita` (inline SVG + svg-pan-zoom) and `/aksiyalar`, then its release; waiting for the developer's go-ahead.
+Stage 2 (0.2.0) implemented and verified (tsc/lint/21 tests/build ✓; HTTP: `/xarita` floors + `?store` highlight, `/aksiyalar` 6 active promos, `/api/events` 204/400 + DB rows); awaiting developer browser check. Then release 0.2.0 (VERSION, CHANGELOG, tag, push).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

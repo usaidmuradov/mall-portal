@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Stage 2: events via POST /api/events (zod + service-role); map helpers are pure functions
+Why: anon has no INSERT on `events` (RLS) and the service key must never reach the browser, so the Route Handler validates the body with zod (6 event types, optional `store_id`, payload ≤ 6 primitive keys) and inserts with the admin client; an unknown `store_id` (FK 23503) returns 400. Map: zones come from `zones.polygon`; `polygonCentre`/`buildMapZones` are pure and unit-tested; `svg-pan-zoom` is imported only in the browser with `preventMouseEventsDefault: false` so zone links stay clickable, plus a 6 px drag threshold so a pan never opens a store by accident.
+Rejected: an RLS INSERT policy for anon on `events` (spam/forgery risk; rate limiting is Stage 5); canvas/image map (TZ asks for SVG polygons linked to stores).
+Revisit when: Stage 5 adds rate limiting to /api/events; or floor plans need caching.
+
 ## 2026-12-19 — Push at every stage boundary; commits stay small and frequent
 Why: Developer instruction (2026-12-19): a stage is not shared until it is pushed, so Stage 1 was released (v0.1.0 + tag) and pushed to origin; from now on each stage (phase part) ends with a push while commits stay small during the work.
 Rejected: Pushing after every commit (noisy) or only at the very end of the project (no remote backup during the deadline week).

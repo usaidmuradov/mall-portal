@@ -13,6 +13,8 @@ export const uz = {
     label: "Asosiy menyu",
     home: "Bosh sahifa",
     stores: "Do'konlar",
+    map: "Xarita",
+    promos: "Aksiyalar",
   },
   footer: {
     aboutTitle: "Biz haqimizda",
@@ -37,6 +39,7 @@ export const uz = {
     categoriesTitle: "Kategoriyalar",
     promosTitle: "Amaldagi aksiyalar",
     allStores: "Barcha do'konlar",
+    allPromos: "Barcha aksiyalar",
     viewStore: "Do'konni ko'rish",
   },
   catalog: {
@@ -70,8 +73,19 @@ export const uz = {
     notFoundText: "Bunday do'kon mavjud emas yoki faoliyatini to'xtatgan.",
   },
   promos: {
+    title: "Aksiyalar",
+    subtitle: "Hozir amalda bo'lgan barcha chegirma va takliflar.",
     empty: "Hozircha amaldagi aksiyalar yo'q.",
     until: "{date} gacha",
+  },
+  map: {
+    title: "Qavatlar xaritasi",
+    hint: "Qavatni tanlang va zonani bosing — do'kon kartochkasi ochiladi.",
+    floorNavLabel: "Qavat tanlash",
+    floorSuffix: "qavat",
+    zoomIn: "Kattalashtirish",
+    zoomOut: "Kichraytirish",
+    reset: "Boshlang'ich holat",
   },
   notFound: {
     title: "Sahifa topilmadi",

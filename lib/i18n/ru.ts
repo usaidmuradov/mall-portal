@@ -11,6 +11,8 @@ export const ru: Dictionary = {
     label: "Основное меню",
     home: "Главная",
     stores: "Магазины",
+    map: "Карта",
+    promos: "Акции",
   },
   footer: {
     aboutTitle: "О нас",
@@ -35,6 +37,7 @@ export const ru: Dictionary = {
     categoriesTitle: "Категории",
     promosTitle: "Действующие акции",
     allStores: "Все магазины",
+    allPromos: "Все акции",
     viewStore: "Открыть магазин",
   },
   catalog: {
@@ -68,8 +71,19 @@ export const ru: Dictionary = {
     notFoundText: "Такого магазина нет или он больше не работает.",
   },
   promos: {
+    title: "Акции",
+    subtitle: "Все действующие скидки и предложения.",
     empty: "Действующих акций пока нет.",
     until: "до {date}",
+  },
+  map: {
+    title: "Карта этажей",
+    hint: "Выберите этаж и нажмите на зону — откроется карточка магазина.",
+    floorNavLabel: "Выбор этажа",
+    floorSuffix: "этаж",
+    zoomIn: "Увеличить",
+    zoomOut: "Уменьшить",
+    reset: "Исходный вид",
   },
   notFound: {
     title: "Страница не найдена",

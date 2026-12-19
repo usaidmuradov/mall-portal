@@ -1,0 +1,76 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * POST /api/events — store one lightweight analytics event.
+ *
+ * `events` has no INSERT policy for anon (RLS blocks direct writes from the
+ * browser), so the insert runs here after zod validation, using the
+ * service-role client (server only). Rate limiting arrives in Stage 5.
+ */
+const EVENT_TYPES = [
+  "search",
+  "store_card_view",
+  "contact_click",
+  "promo_view",
+  "map_open",
+  "floor_switch",
+] as const;
+
+const payloadSchema = z
+  .record(
+    z.string().min(1).max(40),
+    z.union([z.string().max(200), z.number().finite(), z.boolean()]),
+  )
+  .refine((value) => Object.keys(value).length <= 6, {
+    message: "payload supports at most 6 keys",
+  });
+
+const eventSchema = z.object({
+  type: z.enum(EVENT_TYPES),
+  store_id: z.number().int().positive().optional(),
+  payload: payloadSchema.optional(),
+});
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = eventSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "invalid event",
+        issues: parsed.error.issues.map((issue) => issue.message),
+      },
+      { status: 400 },
+    );
+  }
+
+  const supabase = createAdminClient();
+  const { error } = await supabase.from("events").insert({
+    type: parsed.data.type,
+    store_id: parsed.data.store_id ?? null,
+    // payload is NOT NULL DEFAULT '{}' — omit the key instead of sending null.
+    ...(parsed.data.payload ? { payload: parsed.data.payload } : {}),
+  });
+
+  if (error) {
+    console.error("events insert error:", JSON.stringify(error));
+    if (error.code === "23503") {
+      return NextResponse.json({ error: "unknown store_id" }, { status: 400 });
+    }
+    return NextResponse.json(
+      { error: "could not store event" },
+      { status: 500 },
+    );
+  }
+
+  return new NextResponse(null, { status: 204 });
+}

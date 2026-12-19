@@ -54,6 +54,14 @@
 - **Javob (2026-12-19):** to'g'ri: 3.2.7 bizdagi Node 20.16 bilan mos (`engines ^18 || ^20 || >=22`); Node'ni yangilasak vitest 5 ham bo'ladi. Aniqlik: vitest 5 ERESOLVE berdi, chunki Vite 8 Node ≥20.19 talab qiladi va peer `@types/node ^22` (bizda `^20`).
 - **Holat:** understood
 
+## 2026-12-19 — Nega `events` ga brauzerdan emas, server Route Handler orqali yozamiz (RLS + service key)
+- **Faza / stage:** 4 (Stage 2)
+- **Qaror / vaziyat:** `/api/events` Route Handler zod bilan tekshiradi va `events` ga service-role admin client bilan yozadi; anon rolga INSERT siyosati berilmagan.
+- **Nega:** service key — maxfiy kalit, u RLS ni chetlab o'tadi; brauzerga tushsa har kim cheksiz soxta voqea yozadi. Server tomonda validatsiya (zod) + keyin rate limiting (Stage 5) — himoya to'g'ri qatlamda; anon yozishi RLS bilan yopiq.
+- **Muqobil:** anon uchun INSERT siyosati — sodda, lekin ochiq endpointga to'g'ridan-to'g'ri yozish va spam; SECURITY DEFINER RPC — ishlaydi, lekin serverda bitta joyda validatsiya qulayroq.
+- **Tekshiruv savoli:** Nega analytics voqealarini brauzerdan emas, server Route Handler orqali service kaliti bilan yozamiz?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**
