@@ -1,5 +1,5 @@
 ## Now
-Stage 1 (0.1.0): DB done (a7573b3). Next.js 16.5.3 skeleton + design tokens + i18n (uz/ru, `lang` cookie) + Header/Footer + real home page (categories, active promos, search → /dokonlar) verified (tsc/lint/build ✓, next start HTTP 200 in uz and ru) — committed. Next: developer reviews the site; then `/dokonlar` catalog (filters + search), `/dokonlar/[slug]` card, translit.ts + search.ts + Vitest.
+Stage 1 (0.1.0): all features built, verified and browser-checked by the developer (DB a7573b3, web 399b3ef, catalog+tests commit done). Next: Stage 1 release on approval — VERSION 0.1.0, CHANGELOG, TODOS Done, `git tag -a v0.1.0`; then Stage 2 (SVG map + /aksiyalar).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

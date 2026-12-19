@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import { searchTokens } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -80,4 +81,206 @@ export async function getStoresCount(): Promise<number> {
     .select("id", { count: "exact", head: true });
   if (error) throw new Error(`getStoresCount: ${error.message}`);
   return count ?? 0;
+}
+
+export type FloorOption = { id: number; number: number; name: string };
+
+export type CatalogFilters = { q: string; category: string; floor: string };
+
+export type StoreListItem = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  hours: string;
+  categoryName: string;
+  categorySlug: string;
+  floorNumber: number;
+};
+
+export type StoreProduct = {
+  id: number;
+  name: string;
+  price: number;
+  currency: string;
+  isAvailable: boolean;
+};
+
+export type StorePromo = {
+  id: number;
+  title: string;
+  description: string;
+  endsAt: string;
+};
+
+export type StoreDetail = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  hours: string;
+  phone: string;
+  telegramUrl: string;
+  categoryName: string;
+  categorySlug: string;
+  floorNumber: number;
+  zoneCode: string;
+  products: StoreProduct[];
+  promos: StorePromo[];
+};
+
+/** PostgREST returns a many-to-one join as an object; untyped supabase-js may infer an array. */
+function first<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
+
+/** Floors for the catalog filter (ordered 1–4). */
+export async function getFloors(lang: Lang): Promise<FloorOption[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("floors")
+    .select("id, number, name_uz, name_ru")
+    .order("number");
+  if (error) throw new Error(`getFloors: ${error.message}`);
+
+  return (data ?? []).map((row) => ({
+    id: row.id as number,
+    number: row.number as number,
+    name: pick(lang, row.name_uz, row.name_ru),
+  }));
+}
+
+/**
+ * Catalog search (ARCHITECTURE §4.1): every normalized query token must be in
+ * `stores.search_text` (ILIKE), optionally narrowed by category and floor.
+ */
+export async function getCatalogStores(
+  lang: Lang,
+  filters: CatalogFilters,
+): Promise<StoreListItem[]> {
+  const supabase = await createClient();
+  const tokens = searchTokens(filters.q);
+
+  // Resolve slug / floor number to ids first: index-friendly, no embedded filters.
+  let categoryId: number | null = null;
+  if (filters.category !== "") {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("id")
+      .eq("slug", filters.category)
+      .maybeSingle();
+    if (error) throw new Error(`catalog category: ${error.message}`);
+    categoryId = data ? (data.id as number) : -1; // unknown slug → empty result
+  }
+
+  let floorId: number | null = null;
+  const floorNumber = Number.parseInt(filters.floor, 10);
+  if (Number.isInteger(floorNumber)) {
+    const { data, error } = await supabase
+      .from("floors")
+      .select("id")
+      .eq("number", floorNumber)
+      .maybeSingle();
+    if (error) throw new Error(`catalog floor: ${error.message}`);
+    floorId = data ? (data.id as number) : -1;
+  }
+
+  let query = supabase
+    .from("stores")
+    .select(
+      "id, slug, name_uz, name_ru, description_uz, description_ru, hours, category:categories(slug, name_uz, name_ru), floor:floors(number)",
+    )
+    .eq("is_active", true)
+    .order("name_uz");
+
+  if (categoryId !== null) query = query.eq("category_id", categoryId);
+  if (floorId !== null) query = query.eq("floor_id", floorId);
+  for (const token of tokens) query = query.ilike("search_text", `%${token}%`);
+
+  const { data, error } = await query;
+  if (error) throw new Error(`getCatalogStores: ${error.message}`);
+
+  return (data ?? []).map((row) => {
+    const category = first(row.category);
+    const floor = first(row.floor);
+    return {
+      id: row.id as number,
+      slug: row.slug as string,
+      name: pick(lang, row.name_uz, row.name_ru),
+      description: pick(lang, row.description_uz, row.description_ru),
+      hours: (row.hours as string) ?? "",
+      categoryName: category ? pick(lang, category.name_uz, category.name_ru) : "",
+      categorySlug: category ? (category.slug as string) : "",
+      floorNumber: floor ? (floor.number as number) : 0,
+    };
+  });
+}
+
+/** One store card: store + category/floor/zone, its products and active promos. */
+export async function getStoreBySlug(
+  lang: Lang,
+  slug: string,
+): Promise<StoreDetail | null> {
+  const supabase = await createClient();
+  const { data: storeRow, error } = await supabase
+    .from("stores")
+    .select(
+      "id, slug, name_uz, name_ru, description_uz, description_ru, hours, phone, telegram_url, category:categories(slug, name_uz, name_ru), floor:floors(number), zone:zones(code)",
+    )
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (error) throw new Error(`getStoreBySlug: ${error.message}`);
+  if (!storeRow) return null;
+
+  const nowIso = new Date().toISOString();
+  const [productsRes, promosRes] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id, name_uz, name_ru, price, currency, is_available")
+      .eq("store_id", storeRow.id)
+      .order("name_uz"),
+    supabase
+      .from("promos")
+      .select("id, title_uz, title_ru, description_uz, description_ru, ends_at")
+      .eq("store_id", storeRow.id)
+      .eq("is_active", true)
+      .lte("starts_at", nowIso)
+      .gte("ends_at", nowIso)
+      .order("ends_at", { ascending: true }),
+  ]);
+  if (productsRes.error) throw new Error(`store products: ${productsRes.error.message}`);
+  if (promosRes.error) throw new Error(`store promos: ${promosRes.error.message}`);
+
+  const category = first(storeRow.category);
+  const floor = first(storeRow.floor);
+  const zone = first(storeRow.zone);
+
+  return {
+    id: storeRow.id as number,
+    slug: storeRow.slug as string,
+    name: pick(lang, storeRow.name_uz, storeRow.name_ru),
+    description: pick(lang, storeRow.description_uz, storeRow.description_ru),
+    hours: (storeRow.hours as string) ?? "",
+    phone: (storeRow.phone as string) ?? "",
+    telegramUrl: (storeRow.telegram_url as string) ?? "",
+    categoryName: category ? pick(lang, category.name_uz, category.name_ru) : "",
+    categorySlug: category ? (category.slug as string) : "",
+    floorNumber: floor ? (floor.number as number) : 0,
+    zoneCode: zone ? (zone.code as string) : "",
+    products: (productsRes.data ?? []).map((product) => ({
+      id: product.id as number,
+      name: pick(lang, product.name_uz, product.name_ru),
+      price: Number(product.price),
+      currency: (product.currency as string) ?? "UZS",
+      isAvailable: Boolean(product.is_available),
+    })),
+    promos: (promosRes.data ?? []).map((promo) => ({
+      id: promo.id as number,
+      title: pick(lang, promo.title_uz, promo.title_ru),
+      description: pick(lang, promo.description_uz, promo.description_ru),
+      endsAt: promo.ends_at as string,
+    })),
+  };
 }

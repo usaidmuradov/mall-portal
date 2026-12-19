@@ -39,6 +39,9 @@ export const ru: Dictionary = {
   },
   catalog: {
     title: "Магазины",
+    searchLabel: "Поиск",
+    categoryLabel: "Категория",
+    floorLabel: "Этаж",
     searchPlaceholder: "Название магазина или товар...",
     searchButton: "Найти",
     categoryAll: "Все категории",
@@ -67,6 +70,11 @@ export const ru: Dictionary = {
   promos: {
     empty: "Действующих акций пока нет.",
     until: "до {date}",
+  },
+  notFound: {
+    title: "Страница не найдена",
+    text: "Страница, которую вы ищете, не существует или адрес изменился.",
+    home: "На главную",
   },
   common: {
     currency: "сум",

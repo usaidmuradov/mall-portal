@@ -6,18 +6,18 @@
 ## Stage 1 — Poydevor va ommaviy sayt (o'qish rejimi) · 0.1.0 · 19–20 dek
 **Maqsad:** ishlaydigan ommaviy sayt (o'qish rejimi): DB sxemasi, seed, bosh sahifa, katalog, do'kon kartochkasi, 2 til, lotin/kirill qidiruv.
 **Vazifalar:**
-- [ ] Next.js 16 (App Router, TypeScript, Tailwind) loyihasi; `.env.example`; Supabase ulanish (`lib/supabase`)
-- [ ] Supabase migration: `profiles`, `floors`, `zones`, `categories`, `stores`, `store_tenants`, `products`, `promos`, `change_requests`, `events`, `audit_log` + RLS (anon faqat o'qiydi, yozish yopiq)
-- [ ] Seed: 4 qavat + zonalar (SVG polygonlar), 30 do'kon (o'zbekcha nomlar), 9 kategoriya (8 + «Boshqa»), mahsulot/narx namunalari, aksiyalar
-- [ ] Dizayn tokenlari: #F7F7F5 fon, #111111 matn, #0B57D0 aksent; Header/Footer (ish vaqti, manzil, aloqa)
-- [ ] Bosh sahifa: banner, qidiruv, kategoriya chiplari, amaldagi aksiyalar
-- [ ] `/dokonlar`: filtrlar (kategoriya, qavat) + qidiruv; `/dokonlar/[slug]`: do'kon kartochkasi (mahsulot/narx ro'yxati bilan)
-- [ ] Til: uz (standart) / ru almashtirish (`lib/i18n`, cookie)
-- [ ] `translit.ts` + `search.ts`: kirill→lotin, `search_text`; testlar (Vitest)
+- [x] Next.js 16 (App Router, TypeScript, Tailwind) loyihasi; `.env.example`; Supabase ulanish (`lib/supabase`)
+- [x] Supabase migration: `profiles`, `floors`, `zones`, `categories`, `stores`, `store_tenants`, `products`, `promos`, `change_requests`, `events`, `audit_log` + RLS (anon faqat o'qiydi, yozish yopiq)
+- [x] Seed: 4 qavat + zonalar (SVG polygonlar), 30 do'kon (o'zbekcha nomlar), 9 kategoriya (8 + «Boshqa»), mahsulot/narx namunalari, aksiyalar
+- [x] Dizayn tokenlari: #F7F7F5 fon, #111111 matn, #0B57D0 aksent; Header/Footer (ish vaqti, manzil, aloqa)
+- [x] Bosh sahifa: banner, qidiruv, kategoriya chiplari, amaldagi aksiyalar
+- [x] `/dokonlar`: filtrlar (kategoriya, qavat) + qidiruv; `/dokonlar/[slug]`: do'kon kartochkasi (mahsulot/narx ro'yxati bilan)
+- [x] Til: uz (standart) / ru almashtirish (`lib/i18n`, cookie)
+- [x] `translit.ts` + `search.ts`: kirill→lotin, `search_text`; testlar (Vitest)
 **Tayyor deb hisoblanadi (Definition of Done):**
 - [ ] ishlaydi va tekshirildi (telefon + kompyuter)
-- [ ] qidiruv lotin va kirillda bir xil natija (test o'tadi)
-- [ ] RLS tekshirildi: anon faqat o'qiydi, yoza olmaydi
+- [x] qidiruv lotin va kirillda bir xil natija (test o'tadi)
+- [x] RLS tekshirildi: anon faqat o'qiydi, yoza olmaydi
 - [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
 ## Stage 2 — Interaktiv xarita va aksiyalar · 0.2.0 · 21 dek

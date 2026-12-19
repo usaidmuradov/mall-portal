@@ -45,6 +45,15 @@
 - **Javob (2026-12-19):** to'g'ri: Cache Components yoqilganda keshsiz har bir o'qish Suspense ichida bo'lishi kerak edi; bizda har sahifa har so'rovda `lang` cookie va Supabase ma'lumotini o'qiydi → klassik dynamic rendering, har so'rovda qayta o'qilib sahifa dinamik shakllanadi. (Qo'shimcha aniqlik: Suspense bilan birga "use cache" direktivasi ham bor.)
 - **Holat:** understood
 
+## 2026-12-19 — Node 20.16 va Vitest: paket versiyasini `engines` talabiga qarab tanlash
+- **Faza / stage:** 4 (Stage 1)
+- **Qaror / vaziyat:** `npm i -D vitest` oxirgi (5.x) versiyani tanladi va ERESOLVE berdi: u Vite 8 (Node ≥20.19) va `@types/node ^22` talab qiladi. Yechim: `vitest@3.2.7` + rootga `vite@^6.3.5` (ikkalasi Node 20.16 bilan mos); config `vitest.config.mts` (CJS ogohlantirishisiz).
+- **Nega:** Har bir npm paketida `engines` (qaysi Node versiyalarida ishlaydi) va `peerDependencies` (mos hamkasb paketlar) bor; npm ularni tekshiradi. Eski Node'da yangi asbob o'rnatilmasligi yoki ishlamasligi mumkin — versiyani ongli tanlash yoki Node'ni yangilash kerak.
+- **Muqobil:** Node 22 LTS ga o'tish — keyin vitest 5 / vite 8 ga ko'tarish mumkin; `--legacy-peer-deps` bilan majburlash — yashirin nomuvofiqlikni yashiradi, xavfli.
+- **Tekshiruv savoli:** Nega biz vitest 5 emas, 3.2.7 ni o'rnatdik va bu qanday cheklovdan kelib chiqdi?
+- **Javob (2026-12-19):** to'g'ri: 3.2.7 bizdagi Node 20.16 bilan mos (`engines ^18 || ^20 || >=22`); Node'ni yangilasak vitest 5 ham bo'ladi. Aniqlik: vitest 5 ERESOLVE berdi, chunki Vite 8 Node ≥20.19 talab qiladi va peer `@types/node ^22` (bizda `^20`).
+- **Holat:** understood
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

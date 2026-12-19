@@ -41,6 +41,9 @@ export const uz = {
   },
   catalog: {
     title: "Do'konlar",
+    searchLabel: "Qidiruv",
+    categoryLabel: "Kategoriya",
+    floorLabel: "Qavat",
     searchPlaceholder: "Do'kon nomi yoki mahsulot...",
     searchButton: "Qidirish",
     categoryAll: "Barcha kategoriyalar",
@@ -69,6 +72,11 @@ export const uz = {
   promos: {
     empty: "Hozircha amaldagi aksiyalar yo'q.",
     until: "{date} gacha",
+  },
+  notFound: {
+    title: "Sahifa topilmadi",
+    text: "Siz izlagan sahifa mavjud emas yoki manzil o'zgargan.",
+    home: "Bosh sahifaga qaytish",
   },
   common: {
     currency: "so'm",
