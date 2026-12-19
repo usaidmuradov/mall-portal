@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — SQL migrations are applied by the developer in the Supabase Dashboard SQL Editor (option a)
+Why: Developer chose option a (2026-12-19): the migration and seed SQL files are copied into the dashboard SQL Editor and run there, so no database password or CLI has to be shared with the AI.
+Rejected: Supabase CLI / psql from the repo (needs the DB password and extra tooling); running DDL automatically from the app (unsafe).
+Revisit when: The number of migrations grows or CI needs automated deploys — then switch to the Supabase CLI.
+
 ## 2026-12-19 — Demo account credentials are shared only in the submission note; accounts are seeded from env (no passwords in the repo or UI)
 Why: Developer chose option 1 (2026-12-19) so the public site and repo look like a real product and follow secret hygiene; demo accounts (1 superadmin, 1 content manager, 2 tenants — one owning 2–3 shops) are demo data like the 30 demo shops, seeded from DEMO_* env vars.
 Rejected: Demo-login buttons on the login page (option 2 — public passwords, looks like a demo); a DEMO_MODE feature flag (option 3 — same result once enabled on the deploy, extra complexity); credentials in README (leaks into the public repo).
