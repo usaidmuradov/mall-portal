@@ -127,8 +127,8 @@ Batafsil: `ARCHITECTURE.md` (arxitektura, ma'lumot modeli, oqimlar, xavfsizlik),
 - ASSUMPTION-13: Rollar huquqi — superadmin: hammasi (foydalanuvchi/rollar faqat u); kontent-menejer: kontent + moderatsiya + analitika; ijarachi: faqat o'z do'koni; joylashuv (qavat/zona) faqat admin (dasturchi, 2026-12-19).
 - ASSUMPTION-14: Standart til — o'zbek (lotin); rus tiliga almashtirish (dasturchi, 2026-12-19).
 - ASSUMPTION-15: Analitika sahifasi superadmin va kontent-menejerga ko'rinadi (dasturchi, 2026-12-19).
-- ASSUMPTION-16: 2 demo ijarachi akkaunti (biri 2–3 do'konga ega); login/parollar README da yozilmaydi (dasturchi, 2026-12-19; joyi — OPEN_QUESTIONS #25).
-- ASSUMPTION-17: 2FA admin rollar (superadmin, kontent-menejer) uchun majburiy, ijarachilarga emas (OPEN_QUESTIONS #27).
+- ASSUMPTION-16: Demo hisoblar: 2 ijarachi akkaunti (biri 2–3 do'konga ega) + 1 superadmin + 1 kontent-menejer; login/parollar README da emas — faqat topshirish kanalida (SUBMISSION); hisoblar seed orqali env dan yaratiladi (dasturchi qarori, 2026-12-19; OPEN_QUESTIONS #25 hal qilindi).
+- ASSUMPTION-17: 2FA admin rollar (superadmin, kontent-menejer) uchun majburiy, ijarachilarga emas — tasdiqlandi (dasturchi, 2026-12-19).
 
 **Xavflar:**
 - 8 kunlik muddat (2026-12-27, 2026-12-19 dan) — scope ongli boshqariladi; Telegram bot keyingi bosqichga qoldirildi.

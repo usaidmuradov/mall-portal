@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Demo account credentials are shared only in the submission note; accounts are seeded from env (no passwords in the repo or UI)
+Why: Developer chose option 1 (2026-12-19) so the public site and repo look like a real product and follow secret hygiene; demo accounts (1 superadmin, 1 content manager, 2 tenants — one owning 2–3 shops) are demo data like the 30 demo shops, seeded from DEMO_* env vars.
+Rejected: Demo-login buttons on the login page (option 2 — public passwords, looks like a demo); a DEMO_MODE feature flag (option 3 — same result once enabled on the deploy, extra complexity); credentials in README (leaks into the public repo).
+Revisit when: A different demo channel is agreed with the client or a staging environment is added.
+
 ## 2026-12-19 — Stage plan: five stages 0.1.0–0.5.0, then deploy in Phase 5 as 1.0.0
 Why: Developer confirmed the proposed order (2026-12-19) with 8 days left to the 2026-12-27 deadline; every stage is 1–2 days and ends with VERSION + CHANGELOG + git tag (docs/STAGES.md).
 Rejected: Admin-first order (the buyer-facing site is the priority); fewer, bigger stages (harder rollback and review).
