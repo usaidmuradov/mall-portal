@@ -4,6 +4,16 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Mall contact details in the footer are demo values (confirmed)
+Why: Developer confirmed ASSUMPTION-18 (2026-12-19): demo address «Toshkent sh., Chilonzor tumani, Bunyodkor shoh ko'chasi 12», phone +998 71 200 00 00, Telegram @newmall_demo, hours daily 10:00–22:00 (matches `stores.hours`); OPEN_QUESTIONS #28 closed.
+Rejected: Leaving the footer empty until the client answers (Stage 1 needs a complete-looking page).
+Revisit when: The client sends the official address, phone number and channel list.
+
+## 2026-12-19 — Next.js 16 runs without Cache Components (classic dynamic rendering)
+Why: create-next-app 16.5.3 ships with `cacheComponents: true` and `partialPrefetching: true`; with them every uncached read (the `lang` cookie, `searchParams`, Supabase queries) must sit inside `<Suspense>`. Every public page reads the cookie and live DB data per request, and 30 shops need no caching layer yet, so classic dynamic rendering keeps Stage 1 simple. `next.config.ts` keeps only the Tailwind Turbopack loader rule.
+Rejected: keeping the 16.5 defaults (Suspense boilerplate on every page before anything works); a `web/` subfolder (Vercel would need a Root Directory setting; ARCHITECTURE §6 plans `app/`, `lib/`, `components/`, `tests/` at the repo root).
+Revisit when: Lighthouse TTFB asks for caching on `/aksiyalar` or the map — then adopt `use cache` per route.
+
 ## 2026-12-19 — SQL migrations are applied by the developer in the Supabase Dashboard SQL Editor (option a)
 Why: Developer chose option a (2026-12-19): the migration and seed SQL files are copied into the dashboard SQL Editor and run there, so no database password or CLI has to be shared with the AI.
 Rejected: Supabase CLI / psql from the repo (needs the DB password and extra tooling); running DDL automatically from the app (unsafe).

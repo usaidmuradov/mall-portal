@@ -36,6 +36,15 @@
 - **Tekshiruv savoli:** WCAG AA bo'yicha oddiy matn kontrasti kamida necha bo'lishi kerak va 60-30-10 nima?
 - **Holat:** needs review
 
+## 2026-12-19 — Next.js 16: Cache Components o'chirildi, klassik dynamic rendering
+- **Faza / stage:** 4 (Stage 1)
+- **Qaror / vaziyat:** create-next-app 16.5.3 `cacheComponents: true` va `partialPrefetching: true` bilan keldi; ikkalasi `next.config.ts` dan olib tashlandi.
+- **Nega:** Cache Components yoqilganda keshsiz har bir o'qish (cookies, searchParams, DB so'rov) `<Suspense>` ichida bo'lishi shart; bizning har bir sahifa `lang` cookie va tirik Supabase ma'lumotini har so'rovda o'qiydi — klassik dynamic rendering Stage 1 uchun sodda va tushunarli.
+- **Muqobil:** 16.5 standartini saqlash — har sahifaga Suspense chegaralari qo'shish kerak bo'lardi; keyinchalik `/aksiyalar` yoki xaritani "use cache" bilan statik qilish mumkin.
+- **Tekshiruv savoli:** Nega biz Cache Components ni o'chirdik va cookies o'qigan sahifa qanday render bo'ladi?
+- **Javob (2026-12-19):** to'g'ri: Cache Components yoqilganda keshsiz har bir o'qish Suspense ichida bo'lishi kerak edi; bizda har sahifa har so'rovda `lang` cookie va Supabase ma'lumotini o'qiydi → klassik dynamic rendering, har so'rovda qayta o'qilib sahifa dinamik shakllanadi. (Qo'shimcha aniqlik: Suspense bilan birga "use cache" direktivasi ham bor.)
+- **Holat:** understood
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

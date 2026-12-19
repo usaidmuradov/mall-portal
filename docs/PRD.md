@@ -129,6 +129,7 @@ Batafsil: `ARCHITECTURE.md` (arxitektura, ma'lumot modeli, oqimlar, xavfsizlik),
 - ASSUMPTION-15: Analitika sahifasi superadmin va kontent-menejerga ko'rinadi (dasturchi, 2026-12-19).
 - ASSUMPTION-16: Demo hisoblar: 2 ijarachi akkaunti (biri 2–3 do'konga ega) + 1 superadmin + 1 kontent-menejer; login/parollar README da emas — faqat topshirish kanalida (SUBMISSION); hisoblar seed orqali env dan yaratiladi (dasturchi qarori, 2026-12-19; OPEN_QUESTIONS #25 hal qilindi).
 - ASSUMPTION-17: 2FA admin rollar (superadmin, kontent-menejer) uchun majburiy, ijarachilarga emas — tasdiqlandi (dasturchi, 2026-12-19).
+- ASSUMPTION-18: Savdo markazining demo aloqa ma'lumotlari (footer va bosh sahifa uchun): manzil «Toshkent sh., Chilonzor tumani, Bunyodkor shoh ko'chasi 12», telefon +998 71 200 00 00, Telegram @newmall_demo, ish vaqti har kuni 10:00–22:00 (do'konlar `hours` maydoni bilan mos) — tasdiqlandi (dasturchi, 2026-12-19; OPEN_QUESTIONS #28 hal qilindi); haqiqiy ma'lumot buyurtmachidan kutilmoqda.
 
 **Xavflar:**
 - 8 kunlik muddat (2026-12-27, 2026-12-19 dan) — scope ongli boshqariladi; Telegram bot keyingi bosqichga qoldirildi.

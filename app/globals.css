@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — docs/PRD.md ASSUMPTION-11, docs/RESEARCH.md §2.5:
+ * 60% off-white background, 30% ink text on white surfaces, 10% blue accent.
+ * Contrast: #0B57D0 on #FFFFFF = 5.95:1; #5C5C5C on #F7F7F5 ≈ 6.2:1 (WCAG AA).
+ */
+@theme {
+  --color-background: #f7f7f5;
+  --color-foreground: #111111;
+  --color-surface: #ffffff;
+  --color-muted: #5c5c5c;
+  --color-border: #e4e4e0;
+  --color-accent: #0b57d0;
+  --color-accent-dark: #0a4ab0;
+  --color-accent-soft: #e8f0fe;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+}

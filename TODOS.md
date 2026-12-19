@@ -1,5 +1,5 @@
 ## Now
-Stage 1 (0.1.0): Supabase schema + seed + grants applied and verified via anon REST (RLS filters 6/8 promos, anon write blocked 401; service key sees all). Next: Next.js 16 project setup — waiting for developer's go-ahead; nothing committed yet.
+Stage 1 (0.1.0): DB done (a7573b3). Next.js 16.5.3 skeleton + design tokens + i18n (uz/ru, `lang` cookie) + Header/Footer + real home page (categories, active promos, search → /dokonlar) verified (tsc/lint/build ✓, next start HTTP 200 in uz and ru) — committed. Next: developer reviews the site; then `/dokonlar` catalog (filters + search), `/dokonlar/[slug]` card, translit.ts + search.ts + Vitest.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
