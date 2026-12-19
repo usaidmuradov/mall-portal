@@ -1,5 +1,5 @@
 ## Now
-Phase 3 is done and pushed; #26 accounts are ready (Supabase HTTP 200; Vercel deployed). Stage 1 decisions: SQL migrations are run by the developer in the Supabase SQL Editor (option a); .env.example is committed. Next step: developer's go-ahead → Stage 1 (0.1.0) starts.
+Stage 1 (0.1.0): Supabase schema + seed + grants applied and verified via anon REST (RLS filters 6/8 promos, anon write blocked 401; service key sees all). Next: Next.js 16 project setup — waiting for developer's go-ahead; nothing committed yet.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
