@@ -139,6 +139,37 @@ MVP doirasida AI funksiyalari yo'q (TZ da AI talabi yo'q) — bu bo'lim hozircha
 - **Q3 — ijarachi akkauntlari:** admin taklifnomasi (email) orqali — `RESEARCH.md` §2.6.
 - **Q4 — demo do'kon nomlari:** o'zbekcha o'ylab topilgan nomlar (dasturchi, 2026-12-18).
 
+## 6. UI/UX benchmark: savdo markazlari saytlari (2026-12-19)
+
+> Faza 3 da UI/UX yo'nalishi yetarlicha chuqur o'rganilmagan edi (faqat rang va kontrast, §2.5). Dizayn sayqali oldidan qayta izlanish: 5 ta yirik savdo markazi sayti + 1 ta xarita platformasi web-fetch orqali ko'rildi (2026-12-19). Sahifalarning matn qismi olindi; vizual qismini dasturchi brauzerda ko'radi (§6.3).
+
+### 6.1 Faktlar — sayt sayt
+
+- **Mall of America** (mallofamerica.com; /directory) — menyu vazifalar bo'yicha: Shop / Dine / Play / Things to Do / Plan Your Trip; «Find Your Way: Directory + Map» alohida band. Directory: qidiruv + tur tanlash (Shopping / Dining / Attractions), **A–Z indeks**, «Categories / List / Map» ko'rinish almashtirgichi; do'kon kartochkasida rasm/logo, kategoriya yorlig'i, joylashuv («346 South Avenue»), sevimlilar belgisi, nishonlar («MOA Ribbon», «Gift Cards»). «Today's Hours» + «Open» holati. Footer: manzil, telefon, katta menyu, «Back to top».
+- **Dubai Mall** (thedubaimall.com) — do'konlar uchun gorizontal kategoriya chiplari (Electronics, Fashion – Children, Beauty & Fragrances, Fashion – Men, Fashion – Women, Home, New Stores, Toys); «In the spotlight» / «Top picks» karusellari; qidiruv overlay'i bo'limlar bilan (All / Shop / Offers / Events + jonli sonlar); «Plan Your Visit»: Opening hours, Getting here, **Mall Map**, Parking; katta editorial bloklar («Fashion Avenue — Redefining luxury» + Explore more); til tanlash (AR/EN), newsletter.
+- **Westfield London** (westfield.com/united-kingdom/london) — yuqori menyu: Shops, Eat & Drink, Entertainment, Health & Wellness, Luxury, What's on, Offers, Opening hours, Getting here, Parking, **Map of the centre**, Services. Hero — editorial kartalar («Reasons to visit this Christmas»); do'konlar to'rida brend logotipi + **holat va qavat kartochkada** («Closed level 1»); filtrlar gorizontal matn-tab (Fashion, Bags & accessories, Footwear, Fitness); xizmatlar ikonka-kartalar (Parking 4 000 joy, Gift card, Guest Services, Wi-Fi).
+- **Meadowhall** (meadowhall.co.uk) — yuqori vazifalar: Shops, Restaurants, Offers, What's on, **Directions & Map**, Opening times; aksiya kartochkalari: «Offer» yorlig'i + sarlavha + qisqa shart; «Getting Here / Getting Around» bloklari.
+- **Mappedin** (mappedin.com; Simon Property, American Dream kabi tarmoqlar xaritalari) — xarita qobiliyatlari: joy qidirish, qavatlararo yo'l, kategoriya filtri, step-free (nogironlar aravasi uchun) yo'l, analytics.
+
+### 6.2 Xulosa — bizning saytga ko'chiriladigan naqshlar (fikr, fakt emas)
+
+1. Kartochkada uchta kontekst: **kategoriya + qavat/joylashuv + holat/ish vaqti** (Westfield uslubi).
+2. **Ro'yxat ↔ xarita** ikki ko'rinish; bizda `/dokonlar` va `/xarita` bor — o'zaro havolalar kuchaytiriladi.
+3. Aksiya kartasi: **muddat yorlig'i + sarlavha + qisqa shart + do'kon havolasi** (bizda bor; tipografik ajratish kerak).
+4. Hero: bitta katta sarlavha + 1–2 CTA; aksent faqat CTA/tanlovda (60-30-10 saqlanadi).
+5. Bosh sahifada **xizmat bloklari ikonkalar bilan**: ish vaqti, manzil, xarita, aloqa.
+6. Xarita sayqali: yo'lakcha foni/ramka, legenda, qavat nishoni, kattaroq yozuv.
+7. Foto yo'q (ASSUMPTION-3) → har do'kon uchun **deterministik muqova** (bosh harf + yumshoq gradient) real fotogacha.
+
+### 6.3 Dasturchi o'zi ko'radi (screenshot kutiladi)
+
+- https://www.mallofamerica.com/ va https://www.mallofamerica.com/directory — katalog/directory naqshlari
+- https://thedubaimall.com/ — premium hero va chiplar
+- https://www.westfield.com/united-kingdom/london — do'konlar to'ri, holat/qavat, xarita bandi
+- https://www.meadowhall.co.uk/ — aksiyalar va vazifa-menyu
+- https://www.mappedin.com/ — xarita vendor
+- Mahalliy (web-fetch ochilmadi — brauzerda oching): https://tashkentcitymall.uz/ , https://samarqanddarvoza.uz/
+
 ## Manbalar
 
 - Compass Mall (Toshkent) — https://compassmall.uz/ — tekshirildi 2026-12-18
@@ -170,3 +201,11 @@ MVP doirasida AI funksiyalari yo'q (TZ da AI talabi yo'q) — bu bo'lim hozircha
 - Supabase Auth — Password-based Auth — https://supabase.com/docs/guides/auth/passwords — tekshirildi 2026-12-18 (updated 2026-12-16)
 - Material Design sahifalari JS talab qildi (o'qilmadi): https://m3.material.io/styles/color/roles, https://m2.material.io/design/color/the-color-system.html — 2026-12-18
 - Ochilmadi (qo'lda tekshirish kerak): https://samarkanddarvoza.uz/, https://tashkentcitymall.uz/, https://tashkentcity.uz/, https://megaplanet.uz/ — 2026-12-18; https://rivieramall.uz/ — domen sotilmoqda.
+- Mall of America — https://www.mallofamerica.com/ , https://www.mallofamerica.com/directory — tekshirildi 2026-12-19 (web-fetch matni)
+- The Dubai Mall — https://thedubaimall.com/ — tekshirildi 2026-12-19 (web-fetch matni)
+- Westfield London — https://www.westfield.com/united-kingdom/london — tekshirildi 2026-12-19 (web-fetch matni)
+- Westfield (global) — https://www.westfield.com/ — tekshirildi 2026-12-19 (web-fetch matni)
+- Meadowhall — https://www.meadowhall.co.uk/ — tekshirildi 2026-12-19 (web-fetch matni)
+- American Dream — https://www.americandream.com/ — JS talab qildi (faqat title olindi) — 2026-12-19
+- Mappedin — https://www.mappedin.com/ — tekshirildi 2026-12-19 (web-fetch matni)
+- Mahalliy savdo markazlari (fetch failed, brauzerda tekshiriladi): https://tashkentcitymall.uz/ , https://samarqanddarvoza.uz/ — 2026-12-19

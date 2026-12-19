@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Design polish is a dedicated step now, before the v0.2.0 release; mall benchmark added
+Why: Developer instruction (2026-12-19): the UI read as a plain MVP and the design gap must be closed before moving on; Phase 2–3 research had only colour/contrast, so a UI/UX benchmark of real mall sites was done (docs/RESEARCH.md §6). The polish pass (radius/shadow/surface tokens, Header/Footer, hero, chips, StoreCard/PromoCard, map look, buttons/inputs/focus states, mobile) happens before Stage 2 is tagged, so v0.2.0 ships the polished public site.
+Rejected: tagging v0.2.0 first and polishing in Stage 5 (the public pages are the portfolio face and the reference for admin screens); a full redesign from scratch (tokens and structure are already fine — the gap is component-level styling).
+Revisit when: The developer's screenshots pick a different visual direction.
+
 ## 2026-12-19 — Floor map: one `<g>` viewport + aspect-[8/5] wrapper for svg-pan-zoom
 Why: svg-pan-zoom reparents the svg children into a generated `<g>` and removes the `viewBox` attribute — together with React that raised `removeChild` NotFoundError on a floor switch and collapsed the map to 150 px height. A single `<g>` child is adopted as the viewport unchanged (svg-pan-zoom source lines 1618–1624), the wrapper's `aspect-[8/5]` + svg `h-full w-full` keeps the size after `viewBox` is removed, and `resize()` runs on window resize.
 Rejected: building the whole SVG imperatively in the effect (more code, loses declarative links); patching the library.

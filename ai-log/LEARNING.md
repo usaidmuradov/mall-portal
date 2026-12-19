@@ -63,6 +63,14 @@
 - **Javob (2026-12-19):** to'g'ri: service key brauzerga chiqsa, u orqali ruxsatsiz buyruqlar/xavfli amallar bajarilishi mumkin — kalit RLS ni chetlab o'tadi, shuning uchun faqat server Route Handler + zod. To'ldirish: spamga qarshi rate limiting Stage 5 da.
 - **Holat:** understood
 
+## 2026-12-19 — UI/UX benchmark qanday o'tkaziladi: savdo markazi saytlarida nimalarga qarash
+- **Faza / stage:** 4 (Stage 2 / dizayn sayqali)
+- **Qaror / vaziyat:** 5 ta savdo markazi sayti (Mall of America, Dubai Mall, Westfield London, Meadowhall, Mappedin platformasi) ko'rildi; topilmalar `docs/RESEARCH.md` §6 da, havolalar ro'yxati bilan.
+- **Nega:** Savdo markazi saytida xaridor 3 savolga tez javob izlaydi: «qaysi do'kon bor?», «qayerda?», «nima foydali/aksiya?». Kuchli saytlar buni bir xil naqshda beradi: kartochkada kategoriya + qavat/joylashuv + holat; ro'yxat ↔ xarita o'zaro bog'langan; aksiyada muddat yorlig'i; hero'da bitta sarlavha + CTA.
+- **Muqobil:** Faqat o'z didimizga tayanish — sekin va "oddiy MVP" ko'rinishiga olib keldi (aynan shu yuz berdi).
+- **Tekshiruv savoli:** Savdo markazi saytining do'kon kartochkasida qaysi 3 ta kontekst foydalanuvchiga eng ko'p yordam beradi va nega?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**
