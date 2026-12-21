@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import PromoCard from "@/components/PromoCard";
 import Reveal from "@/components/Reveal";
+import SearchBox from "@/components/SearchBox";
 import { formatDate } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
 import {
@@ -46,12 +47,13 @@ export default async function HomePage() {
               <label htmlFor="home-q" className="sr-only">
                 {t.home.searchPlaceholder}
               </label>
-              <input
+              <SearchBox
                 id="home-q"
-                name="q"
-                type="search"
                 placeholder={t.home.searchPlaceholder}
-                className="h-11 min-w-0 flex-1 rounded-full bg-transparent px-4 text-sm outline-none placeholder:text-muted"
+                label={t.home.searchPlaceholder}
+                lang={lang}
+                wrapperClassName="relative min-w-0 flex-1"
+                inputClassName="h-11 w-full rounded-full bg-transparent px-4 text-sm outline-none placeholder:text-muted"
               />
               <button
                 type="submit"

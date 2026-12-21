@@ -82,8 +82,9 @@
   }
 }
 
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-accent);
+/* Monochrome keyboard focus ring; text fields use their border colour instead. */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 

@@ -158,8 +158,11 @@ export default async function StorePage({ params }: { params: StoreParams }) {
         {store.products.length === 0 ? (
           <p className="mt-5 text-sm text-muted">{t.store.noProducts}</p>
         ) : (
-          <Reveal delay={60}>
-            <ul className="mt-5 overflow-hidden rounded-2xl border border-border bg-surface">
+          <Reveal
+            as="ul"
+            delay={60}
+            className="reveal-list mt-5 overflow-hidden rounded-2xl border border-border bg-surface"
+          >
               {store.products.map((product) => (
                 <li
                   key={product.id}
@@ -188,7 +191,6 @@ export default async function StorePage({ params }: { params: StoreParams }) {
                   </p>
                 </li>
               ))}
-            </ul>
           </Reveal>
         )}
       </section>

@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-21 — Catalog: custom monochrome FilterSelect applies instantly; SearchBox suggestions; ink focus rings
+Why: Native `<select>` popups are OS-rendered (blue highlight, square corners, stuck to the trigger) and filters waited for «Qo'llash» (developer review, 2026-12-21). `FilterSelect` is a button + rounded-xl listbox 8px below the trigger, grey hover, and calls `router.push(…, { scroll: false })` on choice — no Apply click. `SearchBox` fetches `/api/suggest` (prefix on `name_uz` via transliterated Latin, prefix on `name_ru` via Cyrillic, max 6) while typing; Enter still submits the form (hidden inputs keep category/floor). Focus rings switched from accent blue to ink (inputs keep their border colour); the catalog grid gets a `key` per filter set so the reveal animation replays on every change.
+Rejected: styling native `<select>` (its popup cannot be styled); full live-results search (suggestions + Enter is enough for 30 stores).
+Revisit when: filters need multi-select or more than 30 stores make server-side suggestions slow.
+
 ## 2026-12-21 — Dark mode deferred; the site stays light-only for v0.2.0
 Why: Developer asked for a needs analysis (2026-12-21). NN/g: with normal vision, light mode gives better visual performance, including for small text; dark mode mainly helps some low-vision users and long reading sessions — a mall directory is a short, task-focused look-up. A proper dark mode would need token-ising the map/cover hex colors and a lighter accent on dark (#0B57D0 on near-black is ~3:1), while Stages 3–5 (auth, admin, 2FA, security review, deploy) are still open before the 27 Dec deadline. Full analysis and the future recipe: docs/RESEARCH.md §6.6.
 Rejected: a quick `prefers-color-scheme` override now (contrast/map/cover regressions for little benefit); dropping CSS tokens (they keep the future switch cheap).

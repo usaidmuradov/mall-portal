@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import FilterSelect from "@/components/FilterSelect";
 import Reveal from "@/components/Reveal";
+import SearchBox from "@/components/SearchBox";
 import StoreCard from "@/components/StoreCard";
 import { format, getDictionary } from "@/lib/i18n";
 import { getCatalogStores, getCategories, getFloors } from "@/lib/queries";
@@ -69,56 +71,47 @@ export default async function CatalogPage({
           <label htmlFor="catalog-q" className={labelClass}>
             {t.catalog.searchLabel}
           </label>
-          <input
+          <SearchBox
             id="catalog-q"
-            name="q"
-            type="search"
             defaultValue={filters.q}
             placeholder={t.catalog.searchPlaceholder}
-            className={fieldClass}
+            label={t.catalog.searchPlaceholder}
+            lang={lang}
+            wrapperClassName="relative"
+            inputClassName={fieldClass}
           />
         </div>
-        <div>
-          <label htmlFor="catalog-category" className={labelClass}>
-            {t.catalog.categoryLabel}
-          </label>
-          <select
-            id="catalog-category"
-            name="category"
-            defaultValue={filters.category}
-            className={fieldClass}
-          >
-            <option value="">{t.catalog.categoryAll}</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.slug}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="catalog-floor" className={labelClass}>
-            {t.catalog.floorLabel}
-          </label>
-          <select
-            id="catalog-floor"
-            name="floor"
-            defaultValue={filters.floor}
-            className={fieldClass}
-          >
-            <option value="">{t.catalog.floorAll}</option>
-            {floors.map((floor) => (
-              <option key={floor.id} value={String(floor.number)}>
-                {floor.number}-{t.catalog.floorSuffix}
-              </option>
-            ))}
-          </select>
-        </div>
+        <FilterSelect
+          id="catalog-category"
+          fieldLabel={t.catalog.categoryLabel}
+          allLabel={t.catalog.categoryAll}
+          options={categories.map((category) => ({
+            value: category.slug,
+            label: category.name,
+          }))}
+          value={filters.category}
+          param="category"
+          filters={filters}
+        />
+        <FilterSelect
+          id="catalog-floor"
+          fieldLabel={t.catalog.floorLabel}
+          allLabel={t.catalog.floorAll}
+          options={floors.map((floor) => ({
+            value: String(floor.number),
+            label: `${floor.number}-${t.catalog.floorSuffix}`,
+          }))}
+          value={filters.floor}
+          param="floor"
+          filters={filters}
+        />
+        <input type="hidden" name="category" value={filters.category} />
+        <input type="hidden" name="floor" value={filters.floor} />
         <button
           type="submit"
           className="h-11 rounded-xl bg-ink px-6 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
         >
-          {t.catalog.apply}
+          {t.catalog.searchButton}
         </button>
       </form>
 
@@ -145,6 +138,7 @@ export default async function CatalogPage({
         </p>
       ) : (
         <Reveal
+          key={`${filters.q}|${filters.category}|${filters.floor}`}
           as="ul"
           className="reveal-list mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
