@@ -53,7 +53,7 @@ export default async function CatalogPage({
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
       <Reveal>
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-          newmall<span className="text-accent">.</span> / {t.nav.stores}
+          newmall / {t.nav.stores}
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           {t.catalog.title}
@@ -132,7 +132,7 @@ export default async function CatalogPage({
         {hasFilters && (
           <Link
             href="/dokonlar"
-            className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent transition-colors hover:text-accent-dark"
+            className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] underline decoration-ink/20 underline-offset-4 transition-colors hover:text-muted"
           >
             {t.catalog.reset}
           </Link>

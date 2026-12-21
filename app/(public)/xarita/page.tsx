@@ -48,7 +48,7 @@ export default async function MapPage({
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
       <Reveal>
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-          newmall<span className="text-accent">.</span> / {t.nav.map}
+          newmall / {t.nav.map}
         </p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>

@@ -48,7 +48,7 @@ export default function StoreCard({
         <h2 className="mt-3 font-display text-lg font-semibold tracking-tight">
           <Link
             href={`/dokonlar/${store.slug}`}
-            className="transition-colors hover:text-accent"
+            className="transition-colors hover:text-muted"
           >
             {store.name}
           </Link>
@@ -60,7 +60,7 @@ export default function StoreCard({
           <span className="font-mono text-[11px] text-muted">{store.hours}</span>
           <Link
             href={`/dokonlar/${store.slug}`}
-            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors group-hover:text-accent"
+            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors group-hover:text-muted"
           >
             {t.home.viewStore} →
           </Link>

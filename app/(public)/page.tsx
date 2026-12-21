@@ -96,7 +96,7 @@ export default async function HomePage() {
           </h2>
           <Link
             href="/dokonlar"
-            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:text-accent"
+            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:text-muted"
           >
             {t.home.allStores} →
           </Link>
@@ -132,7 +132,7 @@ export default async function HomePage() {
           </h2>
           <Link
             href="/aksiyalar"
-            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:text-accent"
+            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:text-muted"
           >
             {t.home.allPromos} →
           </Link>

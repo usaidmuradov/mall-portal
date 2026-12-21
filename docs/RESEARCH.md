@@ -207,6 +207,22 @@ Sayt hozircha rasmsiz ishlaydi: do'kon kartochkasida monoxrom gradient + monogra
 
 **Tavsiya:** 1-bosqichda **(3) rasmsiz** boshlaymiz; agar hero/kategoriyalar uchun jonliroq ko'rinish kerak bo'lsa — hero uchun 1 ta keng kadr va 8 kategoriya uchun bir uslubdagi 8 rasm (1- yoki 2-variantdan). Do'kon kartochkasi fotolari — keyinroq ijarachilar tomonidan.
 
+### 6.6 Tungi rejim (dark mode) kerakmi? — izlanish (2026-12-21, dasturchi so'rovi)
+
+**Faktlar (manbalar bilan):**
+
+- **NN/g** (Raluca Budiu, 2020-02-02): ko'rish qobiliyati normal (yoki ko'zoynak bilan tuzatilgan) odamlarda **yorug' rejimda vizual unumdorlik yaxshiroq** (qora matn oq fonda; ayniqsa kichik matnda); katarakta kabi kasalliklari bor ayrim odamlarda qorong'i rejim yaxshiroq bo'lishi mumkin; uzoq o'qishda yorug' rejim miyopiya bilan bog'liq bo'lishi mumkin. Tavsiya: **tez-tez ishlatiladigan** ilovalar va uzoq o'qiladigan saytlar dark mode taklif qilsin; OS API (`prefers-color-scheme`) bo'lsa undan foydalansin. Dark mode kam yorug'lik chiqaradi (OLED batareya).
+- **web.dev** (Thomas Steiner, 2019-06-27): `prefers-color-scheme` media feature + `color-scheme` CSS/meta; naqsh — CSS o'zgaruvchilari (tokenlar) ikki to'plam, `@media (prefers-color-scheme: dark)` da almashtiriladi; qiyinchiliklar: rasmlar/ikonkalar, kontrastni qayta tekshirish, toza qora emas, foydalanuvchi tanlagichini saqlash.
+
+**Bizning holat (tahlil):**
+
+- Sayt — katalog/xarita/aksiya ma'lumotlari uchun qisqa, vazifaga yo'naltirilgan sessiyalar (xaridor uzoq o'qimaydi); TZ talabi yo'q; uslub — «minimalistik oq-qora».
+- Tokenlar CSS o'zgaruvchilarida, lekin **xarita ranglari (polygon fill/stroke)** va **kartochka muqova gradientlari** hozircha kodda hex — dark mode uchun ularni tokenlarga ko'chirish va aksentni qorong'i fonda almashtirish kerak (#0B57D0 qora fonda ~3:1 — kichik matnga yetmaydi); sayqalli qilish vaqt oladi (deadline 27 dek; Stage 3–5 qolgan).
+
+**Tavsiya: hozircha qo'shmaymiz (light-only).** Sabab: (1) NN/g — normal ko'rishda light mode unumdorligi yaxshiroq, sayt vazifaga yo'naltirilgan; (2) TZ va tanlangan oq-qora yo'nalish; (3) auth/admin/2FA/xavfsizlik/deploy bosqichlari ustuvor; (4) yarim qilingan dark mode kontrast/muammolar bilan foydadan ko'p zarar keltiradi.
+
+**Agar kelajakda qo'shilsa (retsept):** tokenlarni `@media (prefers-color-scheme: dark)` da almashtirish (bg `#0a0a0a`, surface `#141414`, text `#f5f5f2`, border `#2a2a2a`, accent ochroq ko'k); xarita va muqova hex'larini tokenlarga o'tkazish; `<meta name="color-scheme">`; avtomatik `prefers-color-scheme` + ixtiyoriy almashtirgich (tanlov cookie/localStorage'da); ikkala rejimni brauzerda kontrast bo'yicha tekshirish.
+
 ## Manbalar
 
 - Compass Mall (Toshkent) — https://compassmall.uz/ — tekshirildi 2026-12-18
@@ -247,3 +263,5 @@ Sayt hozircha rasmsiz ishlaydi: do'kon kartochkasida monoxrom gradient + monogra
 - Mappedin — https://www.mappedin.com/ — tekshirildi 2026-12-19 (web-fetch matni)
 - Mahalliy savdo markazlari (fetch failed, brauzerda tekshiriladi): https://tashkentcitymall.uz/ , https://samarqanddarvoza.uz/ — 2026-12-19
 - SQB AI Careers (dasturchi taklifi; xalqaro uslub referansi) — https://ai.sqb.uz/en/careers?vacancy=data-scientist — tekshirildi 2026-12-21 (HTML/CSS curl bilan tahlil qilindi)
+- Nielsen Norman Group — Dark Mode vs. Light Mode: Which Is Better? (Raluca Budiu, 2020-02-02) — https://www.nngroup.com/articles/dark-mode/ — tekshirildi 2026-12-21
+- web.dev — prefers-color-scheme: Hello darkness, my old friend (Thomas Steiner, 2019-06-27) — https://web.dev/articles/prefers-color-scheme — tekshirildi 2026-12-21

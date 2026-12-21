@@ -85,7 +85,7 @@ export default function PromoCard({
       <Link
         href={`/dokonlar/${storeSlug}`}
         aria-label={`${storeName} — ${viewStoreLabel}`}
-        className="mt-5 inline-flex items-center font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-accent"
+        className="mt-5 inline-flex items-center font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
       >
         {storeName} →
       </Link>

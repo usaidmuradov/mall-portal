@@ -79,7 +79,7 @@ export default async function StorePage({ params }: { params: StoreParams }) {
                 {store.phone !== "" ? (
                   <a
                     href={telHref}
-                    className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-accent"
+                    className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-muted"
                   >
                     {store.phone}
                   </a>
@@ -96,7 +96,7 @@ export default async function StorePage({ params }: { params: StoreParams }) {
                     href={store.telegramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-accent"
+                    className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-muted"
                   >
                     {t.footer.telegram}
                   </a>

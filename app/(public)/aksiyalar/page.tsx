@@ -19,7 +19,7 @@ export default async function PromosPage() {
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
       <Reveal>
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-          newmall<span className="text-accent">.</span> / {t.nav.promos}
+          newmall / {t.nav.promos}
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           {t.promos.title}

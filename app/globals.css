@@ -86,3 +86,9 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* Buttons do not get the pointer cursor from the browser default. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}

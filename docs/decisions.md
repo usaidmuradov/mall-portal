@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-21 — Dark mode deferred; the site stays light-only for v0.2.0
+Why: Developer asked for a needs analysis (2026-12-21). NN/g: with normal vision, light mode gives better visual performance, including for small text; dark mode mainly helps some low-vision users and long reading sessions — a mall directory is a short, task-focused look-up. A proper dark mode would need token-ising the map/cover hex colors and a lighter accent on dark (#0B57D0 on near-black is ~3:1), while Stages 3–5 (auth, admin, 2FA, security review, deploy) are still open before the 27 Dec deadline. Full analysis and the future recipe: docs/RESEARCH.md §6.6.
+Rejected: a quick `prefers-color-scheme` override now (contrast/map/cover regressions for little benefit); dropping CSS tokens (they keep the future switch cheap).
+Revisit when: after the 27 Dec ship, or if Stage 4 analytics show substantial evening usage — then follow the RESEARCH §6.6 recipe.
+
 ## 2026-12-21 — Design direction: «monochrome editorial» — black/white bands, restrained accent, scroll-reveal motion
 Why: Developer reviews (2026-12-21) picked Dubai Mall's white+black look as premium and Meadowhall's scroll animations; the SQB AI CSS analysis shows the same recipe: near-black (#0a0a0a/#262626) + light neutrals, Inter Tight / Inter + Geist Mono, `.reveal` → `revealRise` (translateY 36px, 1 s, cubic-bezier(.215,.61,.355,1)), tiny semantic accents only. The TZ (03-ovozli xabar) asks for «zamonaviy, minimalistik, premium — ko'zni chalg'itmaydigan», so the approved palette (#F7F7F5, #111111, #0B57D0) stays; we add contrast bands (black nav band + black footer), a typography scale (Inter Tight headings, Geist Mono labels), a `Reveal` component (IntersectionObserver + CSS, `prefers-reduced-motion`), monochrome card covers and map styling, and cut the accent down to primary CTAs / selection only.
 Supersedes: the accent-usage part of «2026-12-18 — Design palette… (60-30-10)» — the palette itself is unchanged; the accent is now used for primary CTAs / focus / selection only.

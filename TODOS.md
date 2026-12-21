@@ -1,10 +1,9 @@
 ## Now
-Stage 2 (0.2.0): features verified; DESIGN «monochrome editorial» polish implemented (tokens, Inter Tight/Inter/Geist Mono, Reveal motion, two-row header + black footer, new hero/cards/map, focus states) — tsc/lint/21 tests/build ✓, HTTP checks ✓. Awaiting developer browser check; then Stage 2 release (0.2.0, CHANGELOG, tag, push).
+Stage 2 (0.2.0): design polish + review fixes done (reveal bug fixed, eyebrow dots removed everywhere, text hover = grey, pointer cursor; dark mode analysed and deferred — RESEARCH §6.6). Developer: restart `npm run dev` (the old server was stale) and re-check; then Stage 2 release (0.2.0, CHANGELOG, tag, push).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Design polish (monochrome editorial): tokens level 2 (ink/paper/grey, radius, shadow), Inter Tight + Geist Mono, two-row header (white + black nav band), black footer, hero (mono eyebrow + big title + pill search + stats), section headers, mono labels, StoreCard cover (monochrome gradient + monogram) + hover, PromoCard, monochrome map (selected black + legend), buttons/inputs/focus, mobile
-- [ ] `Reveal` component (IntersectionObserver + CSS revealRise; prefers-reduced-motion) applied to sections/cards
+- [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Stage 2 (0.2.0): release after design polish — VERSION 0.2.0, CHANGELOG, git tag v0.2.0, push
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
