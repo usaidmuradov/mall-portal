@@ -170,7 +170,7 @@ MVP doirasida AI funksiyalari yo'q (TZ da AI talabi yo'q) — bu bo'lim hozircha
 - https://www.mappedin.com/ — xarita vendor
 - Mahalliy (web-fetch ochilmadi — brauzerda oching): https://tashkentcitymall.uz/ , https://samarqanddarvoza.uz/
 
-### 6.4 Dasturchi fikrlari va SQB AI tahlili (2026-12-19)
+### 6.4 Dasturchi fikrlari va SQB AI tahlili (2026-12-21)
 
 Dasturchi skrinshotlari bo'yicha baholar:
 - Mall of America — yoqmadi («eski zamon dizayni»);
@@ -180,13 +180,32 @@ Dasturchi skrinshotlari bo'yicha baholar:
 - Mappedin — bizga kerak emas (binolarni xaritalash platformasi);
 - Mahalliy 2 sayt dasturchida ham ochilmadi.
 
-**SQB AI (https://ai.sqb.uz/en/careers?vacancy=data-scientist) — HTML/CSS tahlili (2026-12-19, curl bilan):**
+**SQB AI (https://ai.sqb.uz/en/careers?vacancy=data-scientist) — HTML/CSS tahlili (2026-12-21, curl bilan):**
 - Ranglar: deyarli monoxrom — `#0a0a0a`, `#262626`, `#111827`, och neytral `#efeff1`, `#ebeaee`, `#9ca3af`; juda kam semantik ranglar (yashil `#10b981`, qizil `#be123c`, sariq, moviy);
 - Shriftlar: **Inter Tight** (sarlavhalar), **Inter** (matn), **General Sans** (brend), **Geist Mono** (yorliqlar);
 - Harakat: 24 `@keyframes`, 35 `animation`, 163 `transition`; scroll-reveal: `.reveal:not(.is-in){opacity:0}` → `.reveal.is-in{animation: 1s cubic-bezier(.215,.61,.355,1) backwards revealRise}`; `@keyframes revealRise{0%{opacity:0;transform:translateY(36px)} to{opacity:1;transform:none}}`;
 - Rasmlar `filter: saturate(.55)` bilan bir xil uslubga tushirilgan.
 
 **Xulosa:** premium hissi rangdan emas — kontrast ritmi (oq ↔ qora bandlar), tipografik ierarxiya (katta sarlavha + mono/uppercase yorliqlar), harakat (reveal/hover) va aksent intizomidan (bitta accent juda kam ishlatiladi) keladi.
+
+### 6.5 Rasmlar: variantlar va tavsiya (2026-12-21, dasturchi so'rovi)
+
+Sayt hozircha rasmsiz ishlaydi: do'kon kartochkasida monoxrom gradient + monogramma muqova (deterministik), xarita — SVG. Rasmlar majburiy emas; qo'shsak, variantlar:
+
+1. **Bepul stok — tavsiya (litsenziya aniq):** Unsplash (unsplash.com), Pexels (pexels.com) — bepul, tijorat uchun ruxsat; har rasm ostidagi litsenziyani tekshirish. Qidiruv iboralari: `minimalist clothing store interior`, `sneakers on shelf minimal`, `cosmetics shelf minimal`, `shopping mall interior black and white`, `coffee shop counter minimal`, `jewelry display minimal`, `sportswear store interior`. Qoida: brend logotipi ko'rinmasin, katta yuz bo'lmasin, keng kadr; saytda `filter: saturate(.55)` bilan bir xil ohangga keltiramiz (SQB AI uslubi).
+2. **Bepul AI generatorlar:** Google AI Studio / Gemini (gemini.google.com), Microsoft Designer / Bing Image Creator (designer.microsoft.com), Ideogram (ideogram.ai). Matn/logotip so'ramang; watermark va foydalanish shartlarini tekshiring.
+3. **Hozircha rasmsiz — tavsiya (1-bosqich):** monoxrom gradient muqovalar + monogramma dizaynning o'ziga yetadi; real fotolar keyin ijarachilardan (`stores.photo_url`).
+
+**AI prompt namunasi — hero fon (16:9):**
+`Black and white editorial photograph of a modern minimalist shopping mall interior, wide angle, soft daylight, clean lines, high ceilings, empty space, no people, no text, no logos, premium magazine style, subtle grain`
+
+**AI prompt namunasi — kategoriya muqovasi (4:3):**
+`Desaturated minimal still life of folded neutral-tone clothing on a plain background, soft studio light, editorial fashion photography, no text, no logos, lots of negative space`
+
+**AI prompt namunasi — aksiya banneri (16:9):**
+`Monochrome editorial photo of shopping bags on a clean concrete background, soft shadows, minimal composition, no text, no logos`
+
+**Tavsiya:** 1-bosqichda **(3) rasmsiz** boshlaymiz; agar hero/kategoriyalar uchun jonliroq ko'rinish kerak bo'lsa — hero uchun 1 ta keng kadr va 8 kategoriya uchun bir uslubdagi 8 rasm (1- yoki 2-variantdan). Do'kon kartochkasi fotolari — keyinroq ijarachilar tomonidan.
 
 ## Manbalar
 
@@ -227,4 +246,4 @@ Dasturchi skrinshotlari bo'yicha baholar:
 - American Dream — https://www.americandream.com/ — JS talab qildi (faqat title olindi) — 2026-12-19
 - Mappedin — https://www.mappedin.com/ — tekshirildi 2026-12-19 (web-fetch matni)
 - Mahalliy savdo markazlari (fetch failed, brauzerda tekshiriladi): https://tashkentcitymall.uz/ , https://samarqanddarvoza.uz/ — 2026-12-19
-- SQB AI Careers (dasturchi taklifi; xalqaro uslub referansi) — https://ai.sqb.uz/en/careers?vacancy=data-scientist — tekshirildi 2026-12-19 (HTML/CSS curl bilan tahlil qilindi)
+- SQB AI Careers (dasturchi taklifi; xalqaro uslub referansi) — https://ai.sqb.uz/en/careers?vacancy=data-scientist — tekshirildi 2026-12-21 (HTML/CSS curl bilan tahlil qilindi)

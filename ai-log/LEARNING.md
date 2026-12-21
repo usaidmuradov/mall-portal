@@ -71,13 +71,14 @@
 - **Tekshiruv savoli:** Savdo markazi saytining do'kon kartochkasida qaysi 3 ta kontekst foydalanuvchiga eng ko'p yordam beradi va nega?
 - **Holat:** needs review
 
-## 2026-12-19 — Premium ko'rinish rangdan emas: kontrast ritmi, tipografiya, harakat, aksent intizomi
+## 2026-12-21 — Premium ko'rinish rangdan emas: kontrast ritmi, tipografiya, harakat, aksent intizomi
 - **Faza / stage:** 4 (Stage 2 / dizayn sayqali)
 - **Qaror / vaziyat:** Dasturchi referanslari + SQB AI CSS tahlili asosida «monoxrom editorial» yo'nalishi tanlandi: oq/qora bandlar, Inter Tight + Inter + Geist Mono, `.reveal` scroll-animatsiya, accent faqat primary CTA/tanlovda.
 - **Nega:** SQB AI deyarli monoxrom (#0a0a0a/#262626 + och neytral) va juda kam semantik aksent ishlatadi; harakat esa `revealRise` (opacity 0→1, translateY 36px→0, 1s) bilan beriladi. Palitra o'zgarmagan holda «qimmat» hissini ritm, ierarxiya va harakat beradi.
 - **Muqobil:** Palitrani almashtirish yoki ko'p rangli bezaklar — TZ («minimalistik, ko'zni chalg'itmaydigan») ga zid; animatsiya kutubxonasi (framer-motion) — kichik loyihaga ortiqcha, CSS + IntersectionObserver yetarli.
 - **Tekshiruv savoli:** Bir xil palitra bilan sayt «premium» bo'lishi uchun qanday 4 narsa kerak (rangdan tashqari)?
-- **Holat:** needs review
+- **Javob (2026-12-21):** to'g'ri: kontrast ritmi yo'qligi, tipografik ierarxiya sayozligi, harakat yo'qligi, vizual material va detallar yo'qligi; qo'shimcha — aksent intizomi (ko'k juda ko'p ishlatilgan).
+- **Holat:** understood
 
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)

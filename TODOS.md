@@ -1,10 +1,11 @@
 ## Now
-Stage 2 (0.2.0): features verified and map OK. DESIGN direction chosen — «monochrome editorial» (black/white bands, Inter Tight + Geist Mono, scroll-reveal motion, accent only for CTAs; RESEARCH §6.4). Next: implement design polish, verify in browser, then Stage 2 release (0.2.0, tag, push).
+Stage 2 (0.2.0): features verified and map OK. DESIGN direction «monochrome editorial» chosen and docs updated (PRD ASSUMPTION-11, decisions, RESEARCH §6.4–6.5). Waiting for developer's go-ahead to start the design polish; then browser check and Stage 2 release (0.2.0, tag, push).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
 - [ ] Design polish (monochrome editorial): tokens level 2 (ink/paper/grey, radius, shadow), Inter Tight + Geist Mono, two-row header (white + black nav band), black footer, hero (mono eyebrow + big title + pill search + stats), section headers, mono labels, StoreCard cover (monochrome gradient + monogram) + hover, PromoCard, monochrome map (selected black + legend), buttons/inputs/focus, mobile
 - [ ] `Reveal` component (IntersectionObserver + CSS revealRise; prefers-reduced-motion) applied to sections/cards
+- [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Stage 2 (0.2.0): release after design polish — VERSION 0.2.0, CHANGELOG, git tag v0.2.0, push
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
 
