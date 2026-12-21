@@ -11,7 +11,7 @@ export default async function Footer() {
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <p className="font-display text-lg font-semibold uppercase tracking-[0.22em]">
-            newmall<span className="text-accent">.</span>
+            newmall
           </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
             {t.footer.about}

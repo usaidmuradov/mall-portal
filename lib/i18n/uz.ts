@@ -19,7 +19,7 @@ export const uz = {
   footer: {
     aboutTitle: "Biz haqimizda",
     about:
-      "newmall — 4 qavatli savdo markazi. Kiyim-kechak, poyabzal, kosmetika, sport va boshqa 30 ta do'kon bir joyda.",
+      "NEWMALL — 4 qavatli savdo markazi. Kiyim-kechak, poyabzal, kosmetika, sport va boshqa 30 ta do'kon bir joyda.",
     addressTitle: "Manzil",
     address: "Toshkent sh., Chilonzor tumani, Bunyodkor shoh ko'chasi 12",
     hoursTitle: "Ish vaqti",

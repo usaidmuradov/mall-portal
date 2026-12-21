@@ -21,7 +21,7 @@ export default async function Header() {
             href="/"
             className="font-display text-lg font-semibold uppercase tracking-[0.22em]"
           >
-            newmall<span className="text-accent">.</span>
+            newmall
           </Link>
 
           <LangSwitcher lang={lang} />
