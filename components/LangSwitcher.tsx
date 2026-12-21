@@ -9,7 +9,10 @@ const LABELS: Record<Lang, string> = { uz: "O'z", ru: "RU" };
  */
 export default function LangSwitcher({ lang }: { lang: Lang }) {
   return (
-    <form action={setLangAction} className="flex items-center gap-1">
+    <form
+      action={setLangAction}
+      className="flex items-center gap-0.5 rounded-full border border-ink/15 p-0.5"
+    >
       {LANGUAGES.map((code) => (
         <button
           key={code}
@@ -19,8 +22,8 @@ export default function LangSwitcher({ lang }: { lang: Lang }) {
           aria-current={code === lang ? "true" : undefined}
           className={
             code === lang
-              ? "rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white"
-              : "rounded-full px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:text-foreground"
+              ? "rounded-full bg-ink px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-white"
+              : "rounded-full px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted transition-colors hover:text-foreground"
           }
         >
           {LABELS[code]}

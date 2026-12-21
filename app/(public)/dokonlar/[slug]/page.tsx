@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import Reveal from "@/components/Reveal";
 import { formatDate, formatMoney } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
 import { getStoreBySlug } from "@/lib/queries";
@@ -20,6 +21,9 @@ export async function generateMetadata({
   return { title: `${store.name} — newmall`, description: store.description };
 }
 
+const labelClass =
+  "font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted";
+
 export default async function StorePage({ params }: { params: StoreParams }) {
   const { slug } = await params;
   const { lang, t } = await getDictionary();
@@ -30,133 +34,162 @@ export default async function StorePage({ params }: { params: StoreParams }) {
   const zoneLabel = store.zoneCode.toUpperCase();
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
       <Link
         href="/dokonlar"
-        className="mt-6 inline-block text-sm font-medium text-accent hover:text-accent-dark"
+        className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-foreground"
       >
         ← {t.store.back}
       </Link>
 
-      <header className="mt-4 rounded-2xl border border-border bg-surface p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent-dark">
-            {store.categoryName}
-          </span>
-          {zoneLabel !== "" && (
-            <span className="rounded-full border border-border px-2.5 py-0.5 font-medium text-muted">
-              {zoneLabel}
+      <Reveal>
+        <header className="mt-5 rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-10">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+              {store.categoryName}
             </span>
-          )}
-        </div>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-          {store.name}
-        </h1>
-        <p className="mt-2 max-w-2xl text-muted">{store.description}</p>
+            {zoneLabel !== "" && (
+              <span className="rounded-full border border-ink/15 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
+                {zoneLabel}
+              </span>
+            )}
+          </div>
+          <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-5xl">
+            {store.name}
+          </h1>
+          <p className="mt-3 max-w-2xl text-base text-muted">
+            {store.description}
+          </p>
 
-        <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <dt className="text-muted">{t.store.locationLabel}</dt>
-            <dd className="mt-1 font-medium">
-              {store.floorNumber}-{t.store.floorSuffix}
-              {zoneLabel !== "" ? `, ${zoneLabel}` : ""}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted">{t.store.hoursLabel}</dt>
-            <dd className="mt-1 font-medium">{store.hours}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">{t.store.phoneLabel}</dt>
-            <dd className="mt-1 font-medium">
-              {store.phone !== "" ? (
-                <a href={telHref} className="text-accent hover:text-accent-dark">
-                  {store.phone}
-                </a>
-              ) : (
-                "—"
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted">{t.store.telegramLabel}</dt>
-            <dd className="mt-1 font-medium">
-              {store.telegramUrl !== "" ? (
-                <a
-                  href={store.telegramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-accent hover:text-accent-dark"
-                >
-                  {t.footer.telegram}
-                </a>
-              ) : (
-                "—"
-              )}
-            </dd>
-          </div>
-        </dl>
-      </header>
+          <dl className="mt-8 grid gap-6 border-t border-border pt-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <dt className={labelClass}>{t.store.locationLabel}</dt>
+              <dd className="mt-1.5 font-medium">
+                {store.floorNumber}-{t.store.floorSuffix}
+                {zoneLabel !== "" ? `, ${zoneLabel}` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt className={labelClass}>{t.store.hoursLabel}</dt>
+              <dd className="mt-1.5 font-medium">{store.hours}</dd>
+            </div>
+            <div>
+              <dt className={labelClass}>{t.store.phoneLabel}</dt>
+              <dd className="mt-1.5 font-medium">
+                {store.phone !== "" ? (
+                  <a
+                    href={telHref}
+                    className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-accent"
+                  >
+                    {store.phone}
+                  </a>
+                ) : (
+                  "—"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className={labelClass}>{t.store.telegramLabel}</dt>
+              <dd className="mt-1.5 font-medium">
+                {store.telegramUrl !== "" ? (
+                  <a
+                    href={store.telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-accent"
+                  >
+                    {t.footer.telegram}
+                  </a>
+                ) : (
+                  "—"
+                )}
+              </dd>
+            </div>
+          </dl>
+        </header>
+      </Reveal>
 
       {store.promos.length > 0 && (
-        <section className="mt-8" aria-labelledby="store-promos">
-          <h2 id="store-promos" className="text-xl font-semibold tracking-tight">
-            {t.store.promosTitle}
-          </h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        <section className="mt-12" aria-labelledby="store-promos">
+          <Reveal>
+            <h2
+              id="store-promos"
+              className="font-display text-2xl font-semibold tracking-tight"
+            >
+              {t.store.promosTitle}
+            </h2>
+          </Reveal>
+          <Reveal
+            as="ul"
+            delay={60}
+            className="reveal-list mt-5 grid gap-4 sm:grid-cols-2"
+          >
             {store.promos.map((promo) => (
               <li
                 key={promo.id}
-                className="rounded-xl border border-border bg-surface p-5"
+                className="rounded-2xl border border-border bg-surface p-6"
               >
-                <span className="w-fit rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-dark">
-                  {format(t.promos.until, { date: formatDate(promo.endsAt, lang) })}
+                <span className="w-fit rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+                  {format(t.promos.until, {
+                    date: formatDate(promo.endsAt, lang),
+                  })}
                 </span>
-                <h3 className="mt-3 font-semibold">{promo.title}</h3>
-                <p className="mt-1 text-sm text-muted">{promo.description}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="mt-8" aria-labelledby="store-products">
-        <h2 id="store-products" className="text-xl font-semibold tracking-tight">
-          {t.store.productsTitle}
-        </h2>
-        {store.products.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">{t.store.noProducts}</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
-            {store.products.map((product) => (
-              <li
-                key={product.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
-              >
-                <div>
-                  <p className="font-medium">{product.name}</p>
-                  <p
-                    className={
-                      product.isAvailable
-                        ? "text-xs font-medium text-accent"
-                        : "text-xs text-muted"
-                    }
-                  >
-                    {product.isAvailable ? t.store.inStock : t.store.outOfStock}
-                  </p>
-                </div>
-                <p
-                  className={
-                    product.isAvailable
-                      ? "font-semibold"
-                      : "font-semibold text-muted line-through"
-                  }
-                >
-                  {formatMoney(product.price, t.common.currency)}
+                <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">
+                  {promo.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {promo.description}
                 </p>
               </li>
             ))}
-          </ul>
+          </Reveal>
+        </section>
+      )}
+
+      <section className="mt-12" aria-labelledby="store-products">
+        <Reveal>
+          <h2
+            id="store-products"
+            className="font-display text-2xl font-semibold tracking-tight"
+          >
+            {t.store.productsTitle}
+          </h2>
+        </Reveal>
+        {store.products.length === 0 ? (
+          <p className="mt-5 text-sm text-muted">{t.store.noProducts}</p>
+        ) : (
+          <Reveal delay={60}>
+            <ul className="mt-5 overflow-hidden rounded-2xl border border-border bg-surface">
+              {store.products.map((product) => (
+                <li
+                  key={product.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 last:border-b-0"
+                >
+                  <div>
+                    <p className="font-medium">{product.name}</p>
+                    <p
+                      className={
+                        product.isAvailable
+                          ? "mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-success"
+                          : "mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted"
+                      }
+                    >
+                      {product.isAvailable ? t.store.inStock : t.store.outOfStock}
+                    </p>
+                  </div>
+                  <p
+                    className={
+                      product.isAvailable
+                        ? "font-display text-lg font-semibold tracking-tight"
+                        : "font-display text-lg font-semibold tracking-tight text-muted line-through"
+                    }
+                  >
+                    {formatMoney(product.price, t.common.currency)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         )}
       </section>
     </div>

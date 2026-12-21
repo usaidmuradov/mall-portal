@@ -29,7 +29,8 @@ type FloorMapProps = {
  *    keeps owning every node (no removeChild errors on a floor switch).
  * 2. svg-pan-zoom REMOVES the svg `viewBox` attribute — the wrapper keeps the
  *    height with `aspect-[8/5]` and the svg fills it (`h-full w-full`).
- * The library itself is imported only in the browser.
+ * Styling follows the monochrome editorial direction: white zones, ink
+ * strokes, the selected store fills ink-black.
  */
 export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -117,13 +118,13 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
   };
 
   return (
-    <div className="relative aspect-[8/5] overflow-hidden rounded-2xl border border-border bg-surface">
+    <div className="relative aspect-[8/5] overflow-hidden rounded-2xl border border-border bg-[#fafaf8]">
       <div className="absolute right-3 top-3 z-10 flex flex-col gap-1">
         <button
           type="button"
           onClick={() => zoom("in")}
           aria-label={labels.zoomIn}
-          className="grid size-9 place-items-center rounded-lg border border-border bg-surface text-lg font-medium leading-none hover:border-accent hover:text-accent"
+          className="grid size-9 place-items-center rounded-full border border-ink/15 bg-surface text-lg font-medium leading-none transition-colors hover:border-ink"
         >
           +
         </button>
@@ -131,7 +132,7 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
           type="button"
           onClick={() => zoom("out")}
           aria-label={labels.zoomOut}
-          className="grid size-9 place-items-center rounded-lg border border-border bg-surface text-lg font-medium leading-none hover:border-accent hover:text-accent"
+          className="grid size-9 place-items-center rounded-full border border-ink/15 bg-surface text-lg font-medium leading-none transition-colors hover:border-ink"
         >
           −
         </button>
@@ -139,7 +140,7 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
           type="button"
           onClick={() => zoom("reset")}
           aria-label={labels.reset}
-          className="grid size-9 place-items-center rounded-lg border border-border bg-surface text-xs font-medium hover:border-accent hover:text-accent"
+          className="grid size-9 place-items-center rounded-full border border-ink/15 bg-surface text-xs font-medium transition-colors hover:border-ink"
         >
           ⟲
         </button>
@@ -157,7 +158,29 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
       >
         {/* The single <g> is svg-pan-zoom's viewport — keep it as the only child. */}
         <g>
+          <defs>
+            <pattern
+              id="newmall-map-grid"
+              width="40"
+              height="40"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M 40 0 L 0 0 0 40"
+                fill="none"
+                stroke="#e9e9e3"
+                strokeWidth="1"
+              />
+            </pattern>
+          </defs>
           <rect x="0" y="0" width="800" height="500" fill="#fafaf8" />
+          <rect
+            x="0"
+            y="0"
+            width="800"
+            height="500"
+            fill="url(#newmall-map-grid)"
+          />
           {zones.map((zone) => (
             <g key={zone.code}>
               {zone.href ? (
@@ -165,21 +188,21 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
                   <title>{zone.name}</title>
                   <polygon
                     points={zone.polygon}
-                    fill={zone.selected ? "#0b57d0" : "#ffffff"}
-                    stroke={zone.selected ? "#0a4ab0" : "#cfcfca"}
-                    strokeWidth={zone.selected ? 3.5 : 1.5}
+                    fill={zone.selected ? "#0a0a0a" : "#ffffff"}
+                    stroke={zone.selected ? "#0a0a0a" : "#d6d6d0"}
+                    strokeWidth={zone.selected ? 3 : 1.5}
                     className={
                       zone.selected
                         ? "cursor-pointer"
-                        : "cursor-pointer transition-colors hover:fill-[#e8f0fe]"
+                        : "cursor-pointer transition-colors hover:fill-[#efefec]"
                     }
                   />
                 </Link>
               ) : (
                 <polygon
                   points={zone.polygon}
-                  fill="#f1f1ee"
-                  stroke="#d9d9d4"
+                  fill="#efefec"
+                  stroke="#d6d6d0"
                   strokeWidth={1.5}
                 />
               )}
@@ -191,7 +214,7 @@ export default function FloorMap({ zones, floorNumber, labels }: FloorMapProps) 
                 fontSize="15"
                 fontWeight={600}
                 fill={zone.selected ? "#ffffff" : "#111111"}
-                className="pointer-events-none select-none"
+                className="pointer-events-none select-none font-display"
               >
                 {zone.name}
               </text>

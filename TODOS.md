@@ -1,5 +1,5 @@
 ## Now
-Stage 2 (0.2.0): features verified and map OK. DESIGN direction «monochrome editorial» chosen and docs updated (PRD ASSUMPTION-11, decisions, RESEARCH §6.4–6.5). Waiting for developer's go-ahead to start the design polish; then browser check and Stage 2 release (0.2.0, tag, push).
+Stage 2 (0.2.0): features verified; DESIGN «monochrome editorial» polish implemented (tokens, Inter Tight/Inter/Geist Mono, Reveal motion, two-row header + black footer, new hero/cards/map, focus states) — tsc/lint/21 tests/build ✓, HTTP checks ✓. Awaiting developer browser check; then Stage 2 release (0.2.0, CHANGELOG, tag, push).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

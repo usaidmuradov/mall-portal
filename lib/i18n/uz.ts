@@ -41,6 +41,11 @@ export const uz = {
     allStores: "Barcha do'konlar",
     allPromos: "Barcha aksiyalar",
     viewStore: "Do'konni ko'rish",
+    statsStores: "Do'konlar",
+    statsFloors: "Qavatlar",
+    statsCategories: "Kategoriyalar",
+    mapCtaTitle: "Qavatlar xaritasida do'konni toping",
+    mapCtaButton: "Xaritani ochish",
   },
   catalog: {
     title: "Do'konlar",
@@ -86,6 +91,9 @@ export const uz = {
     zoomIn: "Kattalashtirish",
     zoomOut: "Kichraytirish",
     reset: "Boshlang'ich holat",
+    floorInfo: "{count} ta do'kon",
+    legendStore: "Do'kon zonasi",
+    legendSelected: "Tanlangan do'kon",
   },
   notFound: {
     title: "Sahifa topilmadi",

@@ -39,6 +39,11 @@ export const ru: Dictionary = {
     allStores: "Все магазины",
     allPromos: "Все акции",
     viewStore: "Открыть магазин",
+    statsStores: "Магазины",
+    statsFloors: "Этажи",
+    statsCategories: "Категории",
+    mapCtaTitle: "Найдите магазин на карте этажей",
+    mapCtaButton: "Открыть карту",
   },
   catalog: {
     title: "Магазины",
@@ -84,6 +89,9 @@ export const ru: Dictionary = {
     zoomIn: "Увеличить",
     zoomOut: "Уменьшить",
     reset: "Исходный вид",
+    floorInfo: "Магазинов: {count}",
+    legendStore: "Зона магазина",
+    legendSelected: "Выбранный магазин",
   },
   notFound: {
     title: "Страница не найдена",

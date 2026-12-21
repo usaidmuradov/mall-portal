@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import PromoCard from "@/components/PromoCard";
+import Reveal from "@/components/Reveal";
 import { formatDate } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
 import { getActivePromos } from "@/lib/queries";
@@ -15,18 +16,27 @@ export default async function PromosPage() {
   const promos = await getActivePromos(lang);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4">
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">
-        {t.promos.title}
-      </h1>
-      <p className="mt-2 text-muted">{t.promos.subtitle}</p>
+    <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
+      <Reveal>
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+          newmall<span className="text-accent">.</span> / {t.nav.promos}
+        </p>
+        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          {t.promos.title}
+        </h1>
+        <p className="mt-3 max-w-xl text-muted">{t.promos.subtitle}</p>
+      </Reveal>
 
       {promos.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-border bg-surface p-8 text-center text-sm text-muted">
+        <p className="mt-8 rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-muted">
           {t.promos.empty}
         </p>
       ) : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Reveal
+          as="ul"
+          delay={80}
+          className="reveal-list mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {promos.map((promo) => (
             <PromoCard
               key={promo.id}
@@ -42,7 +52,7 @@ export default async function PromosPage() {
               viewStoreLabel={t.home.viewStore}
             />
           ))}
-        </ul>
+        </Reveal>
       )}
     </div>
   );

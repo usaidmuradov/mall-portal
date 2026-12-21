@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import Reveal from "@/components/Reveal";
 import StoreCard from "@/components/StoreCard";
 import { format, getDictionary } from "@/lib/i18n";
 import { getCatalogStores, getCategories, getFloors } from "@/lib/queries";
@@ -44,24 +45,28 @@ export default async function CatalogPage({
     filters.q !== "" || filters.category !== "" || filters.floor !== "";
 
   const fieldClass =
-    "mt-1 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent-soft";
+    "mt-1.5 h-11 w-full rounded-xl border border-ink/15 bg-surface px-3.5 text-sm outline-none transition-colors focus:border-ink";
+  const labelClass =
+    "block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted";
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4">
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">
-        {t.catalog.title}
-      </h1>
+    <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
+      <Reveal>
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+          newmall<span className="text-accent">.</span> / {t.nav.stores}
+        </p>
+        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          {t.catalog.title}
+        </h1>
+      </Reveal>
 
       <form
         method="get"
         role="search"
-        className="mt-6 grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-end"
+        className="mt-8 grid gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-end sm:p-5"
       >
         <div className="min-w-0">
-          <label
-            htmlFor="catalog-q"
-            className="block text-xs font-medium text-muted"
-          >
+          <label htmlFor="catalog-q" className={labelClass}>
             {t.catalog.searchLabel}
           </label>
           <input
@@ -74,10 +79,7 @@ export default async function CatalogPage({
           />
         </div>
         <div>
-          <label
-            htmlFor="catalog-category"
-            className="block text-xs font-medium text-muted"
-          >
+          <label htmlFor="catalog-category" className={labelClass}>
             {t.catalog.categoryLabel}
           </label>
           <select
@@ -95,10 +97,7 @@ export default async function CatalogPage({
           </select>
         </div>
         <div>
-          <label
-            htmlFor="catalog-floor"
-            className="block text-xs font-medium text-muted"
-          >
+          <label htmlFor="catalog-floor" className={labelClass}>
             {t.catalog.floorLabel}
           </label>
           <select
@@ -117,20 +116,23 @@ export default async function CatalogPage({
         </div>
         <button
           type="submit"
-          className="h-10 rounded-lg bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-accent-dark"
+          className="h-11 rounded-xl bg-ink px-6 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
         >
           {t.catalog.apply}
         </button>
       </form>
 
       <div className="mt-6 flex items-center justify-between gap-4">
-        <p className="text-sm text-muted" role="status">
+        <p
+          role="status"
+          className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted"
+        >
           {format(t.catalog.found, { count: stores.length })}
         </p>
         {hasFilters && (
           <Link
             href="/dokonlar"
-            className="text-sm font-medium text-accent hover:text-accent-dark"
+            className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent transition-colors hover:text-accent-dark"
           >
             {t.catalog.reset}
           </Link>
@@ -138,15 +140,18 @@ export default async function CatalogPage({
       </div>
 
       {stores.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-dashed border-border bg-surface p-8 text-center text-sm text-muted">
+        <p className="mt-4 rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-muted">
           {t.catalog.empty}
         </p>
       ) : (
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Reveal
+          as="ul"
+          className="reveal-list mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {stores.map((store) => (
             <StoreCard key={store.id} store={store} t={t} />
           ))}
-        </ul>
+        </Reveal>
       )}
     </div>
   );

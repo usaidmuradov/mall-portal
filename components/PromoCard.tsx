@@ -71,17 +71,21 @@ export default function PromoCard({
   return (
     <li
       ref={cardRef}
-      className="flex flex-col rounded-xl border border-border bg-surface p-5"
+      className="flex flex-col rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift"
     >
-      <span className="w-fit rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-dark">
+      <span className="w-fit rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
         {endsAtLabel}
       </span>
-      <h3 className="mt-3 font-semibold">{title}</h3>
-      <p className="mt-1 flex-1 text-sm text-muted">{description}</p>
+      <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">
+        {title}
+      </h3>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
+        {description}
+      </p>
       <Link
         href={`/dokonlar/${storeSlug}`}
         aria-label={`${storeName} — ${viewStoreLabel}`}
-        className="mt-4 text-sm font-medium text-accent hover:text-accent-dark"
+        className="mt-5 inline-flex items-center font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-accent"
       >
         {storeName} →
       </Link>

@@ -14,40 +14,33 @@ export default async function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:h-14 sm:flex-nowrap sm:py-0">
-        <Link
-          href="/"
-          className="order-1 flex items-center gap-2 font-semibold tracking-tight"
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-7 place-items-center rounded-md bg-accent text-sm font-bold text-white"
+    <header className="sticky top-0 z-30">
+      <div className="border-b border-border bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link
+            href="/"
+            className="font-display text-lg font-semibold uppercase tracking-[0.22em]"
           >
-            n
-          </span>
-          <span className="text-sm sm:text-base">newmall</span>
-        </Link>
+            newmall<span className="text-accent">.</span>
+          </Link>
 
-        <nav
-          aria-label={t.nav.label}
-          className="order-3 flex w-full items-center gap-4 overflow-x-auto text-sm sm:order-2 sm:w-auto sm:gap-6"
-        >
+          <LangSwitcher lang={lang} />
+        </div>
+      </div>
+
+      <nav aria-label={t.nav.label} className="bg-ink text-white">
+        <div className="mx-auto flex h-11 w-full max-w-6xl items-center gap-6 overflow-x-auto px-4 sm:gap-8 sm:px-6">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="shrink-0 py-1 hover:text-accent"
+              className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-white/75 transition-colors hover:text-white"
             >
               {link.label}
             </Link>
           ))}
-        </nav>
-
-        <div className="order-2 sm:order-3">
-          <LangSwitcher lang={lang} />
         </div>
-      </div>
+      </nav>
     </header>
   );
 }

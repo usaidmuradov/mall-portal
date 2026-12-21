@@ -45,8 +45,8 @@ export default function MapFloorSwitch({
             }}
             className={
               active
-                ? "rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white"
-                : "rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-muted transition-colors hover:border-accent hover:text-accent"
+                ? "inline-flex h-10 items-center rounded-full bg-ink px-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white"
+                : "inline-flex h-10 items-center rounded-full border border-ink/15 bg-surface px-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:border-ink hover:text-foreground"
             }
           >
             {floor.label}

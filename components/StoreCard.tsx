@@ -3,6 +3,21 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { StoreListItem } from "@/lib/queries";
 
+/** Deterministic monochrome cover (no photos yet — ASSUMPTION-3 in docs/PRD.md). */
+const COVERS = [
+  ["#f4f4f1", "#e3e3dd"],
+  ["#efefec", "#d8d8d1"],
+  ["#f7f7f5", "#e7e7e1"],
+  ["#ecece8", "#ddddd6"],
+];
+
+function coverFor(seed: string): string {
+  let hash = 0;
+  for (const char of seed) hash = (hash + char.charCodeAt(0)) % 997;
+  const [from, to] = COVERS[hash % COVERS.length];
+  return `linear-gradient(135deg, ${from} 0%, ${to} 100%)`;
+}
+
 export default function StoreCard({
   store,
   t,
@@ -11,29 +26,45 @@ export default function StoreCard({
   t: Dictionary;
 }) {
   return (
-    <li className="flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent-dark">
-          {store.categoryName}
-        </span>
-        <span className="text-muted">
-          {store.floorNumber}-{t.store.floorSuffix}
+    <li className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift">
+      <div
+        aria-hidden="true"
+        className="flex h-28 items-center justify-center"
+        style={{ backgroundImage: coverFor(store.slug) }}
+      >
+        <span className="font-display text-4xl font-semibold text-ink/60">
+          {store.name.charAt(0).toUpperCase()}
         </span>
       </div>
-      <h2 className="mt-3 text-lg font-semibold tracking-tight">
-        <Link href={`/dokonlar/${store.slug}`} className="hover:text-accent">
-          {store.name}
-        </Link>
-      </h2>
-      <p className="mt-1 flex-1 text-sm text-muted">{store.description}</p>
-      <div className="mt-4 flex items-center justify-between gap-2 text-sm">
-        <span className="text-muted">{store.hours}</span>
-        <Link
-          href={`/dokonlar/${store.slug}`}
-          className="shrink-0 font-medium text-accent hover:text-accent-dark"
-        >
-          {t.home.viewStore} →
-        </Link>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
+            {store.categoryName}
+          </span>
+          <span className="shrink-0 rounded-full border border-ink/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+            {store.floorNumber}-{t.store.floorSuffix}
+          </span>
+        </div>
+        <h2 className="mt-3 font-display text-lg font-semibold tracking-tight">
+          <Link
+            href={`/dokonlar/${store.slug}`}
+            className="transition-colors hover:text-accent"
+          >
+            {store.name}
+          </Link>
+        </h2>
+        <p className="mt-1 line-clamp-2 flex-1 text-sm leading-relaxed text-muted">
+          {store.description}
+        </p>
+        <div className="mt-4 flex items-center justify-between gap-2 text-sm">
+          <span className="font-mono text-[11px] text-muted">{store.hours}</span>
+          <Link
+            href={`/dokonlar/${store.slug}`}
+            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors group-hover:text-accent"
+          >
+            {t.home.viewStore} →
+          </Link>
+        </div>
       </div>
     </li>
   );
