@@ -23,11 +23,11 @@
 ## Stage 2 — Interaktiv xarita va aksiyalar · 0.2.0 · 21 dek
 **Maqsad:** `/xarita` (SVG + svg-pan-zoom) va `/aksiyalar`.
 **Vazifalar:**
-- [ ] `/xarita`: qavat tanlash (1–4), `zones.polygon` dan inline SVG, `svg-pan-zoom`
-- [ ] Zona bosilganda do'kon kartochkasiga o'tish; `?store=slug` — zona rang bilan ajraladi
-- [ ] `/aksiyalar`: faqat amaldagi (`starts_at <= now <= ends_at`); bosh sahifada aksiya bloklari
-- [ ] `map_open`, `floor_switch`, `promo_view` voqealari yozilishi (events)
-- [ ] Testlar: xarita↔do'kon bog'lanishi, aksiya muddati filtri
+- [x] `/xarita`: qavat tanlash (1–4), `zones.polygon` dan inline SVG, `svg-pan-zoom`
+- [x] Zona bosilganda do'kon kartochkasiga o'tish; `?store=slug` — zona rang bilan ajraladi
+- [x] `/aksiyalar`: faqat amaldagi (`starts_at <= now <= ends_at`); bosh sahifada aksiya bloklari
+- [x] `map_open`, `floor_switch`, `promo_view` voqealari yozilishi (events)
+- [x] Testlar: xarita↔do'kon bog'lanishi, aksiya muddati filtri
 **DoD:** xarita mobil va kompyuterda ishlaydi; muddati o'tgan aksiya ko'rinmaydi; VERSION 0.2.0 + CHANGELOG + tag.
 
 ## Stage 3 — Auth, rollar va admin panel · 0.3.0 · 22–23 dek

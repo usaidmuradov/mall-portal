@@ -2,7 +2,7 @@
 
 <p align="center">
   Savdo markazi uchun onlayn portal: do'kon katalogi, interaktiv qavat xaritasi, aksiyalar, admin panel va ijarachi kabineti.<br>
-  <sub>Version 0.0.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
+  <sub>Version 0.2.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
 </p>
 
 <p align="center"><b>Live demo:</b> Faza 5 da qo'shiladi · <a href="#part-2-for-engineers">For engineers</a></p>
@@ -17,13 +17,12 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 **newmall** — savdo markazining raqamli vitrinasi va navigatsiyasi: xaridor do'konni 3 ta bosishdan ko'p bo'lmagan qadamda topadi, qavat xaritasida joylashuvini ko'radi, aksiyalardan xabardor bo'ladi; ijarachi kabinetdan kontentni yangilaydi; admin moderatsiya qiladi va statistikani ko'radi.
 
-## Holat: Faza 3 (Planning) — hujjatlar tayyor, ilova Stage 1 da boshlanadi
+## Holat: Faza 4 (Build) — Stage 1 (0.1.0) va Stage 2 (0.2.0) tayyor
 
-Ilova hali qurilmagan. Hozircha tayyor:
-- `docs/PRD.md` (v0.2) — talablar
-- `docs/RESEARCH.md` (v0.2) — bozor tadqiqoti (manbalar bilan)
-- `docs/ARCHITECTURE.md` — arxitektura, ma'lumot modeli, oqimlar, xavfsizlik
-- `docs/STAGES.md` — 5 bosqich: 0.1.0 → 0.5.0, keyin 1.0.0 deploy (Faza 5)
+Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Keyingi bosqichlar: auth va admin panel (0.3.0), ijarachi kabineti va analitika (0.4.0), xavfsizlik (0.5.0), deploy (1.0.0).
+
+- Bosqichlar rejasi: `docs/STAGES.md` · Qarorlar: `docs/decisions.md` · O'zgarishlar: `CHANGELOG.md`
+- Talablar: `docs/PRD.md` · Arxitektura: `docs/ARCHITECTURE.md` · Tadqiqot: `docs/RESEARCH.md`
 
 ## Nima qila oladi (docs/PRD.md §5)
 
@@ -42,14 +41,22 @@ Ilova hali qurilmagan. Hozircha tayyor:
 
 ## How it fits together
 
-- `app/` — Next.js 16 App Router: ommaviy sahifalar, `/admin`, `/kabinet`, `/api/events` (Stage 1–4 da to'ldiriladi)
-- `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `validation.ts`
-- `supabase/migrations/` — sxema + RLS; `supabase/seed.sql` — demo ma'lumot
+- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`), `/api/events`, `/api/suggest`; `/admin` va `/kabinet` Stage 3–4 da qo'shiladi
+- `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `map.ts`, `promos.ts`
+- `supabase/migrations/` — sxema + RLS; `supabase/seed.sql` + `supabase/seed_more.sql` — demo ma'lumot
 - Batafsil: `docs/ARCHITECTURE.md`
 
 ## Run it locally
 
-Ilova Stage 1 da yaratiladi (Faza 4). Hozircha `.env.example` ni `.env` ga ko'chirib, qiymatlarni to'ldirish kifoya.
+```bash
+npm install
+cp .env.example .env   # NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+npm run dev            # http://localhost:3000
+```
+
+Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql` ni ketma-ket ishga tushiring.
+
+Tekshiruvlar: `npm test` (Vitest) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
 ## Deploy
 

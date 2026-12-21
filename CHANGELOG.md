@@ -17,6 +17,30 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Stage 2: interactive map, promos and monochrome design polish (0.2.0)
+Source: developer, 2026-12-21 (map, promos and design reviewed in the browser; limit home promos to 6; release and push)
+
+### Added
+- `/xarita`: floor switch (1–4), inline SVG zones from `zones.polygon`, pan/zoom with `svg-pan-zoom`; tapping a zone opens the store card and `?store=slug` highlights the zone.
+- `/aksiyalar`: every promo that is active now (`starts_at <= now <= ends_at`); promo cards rise one by one on scroll.
+- `POST /api/events`: `map_open`, `floor_switch` and `promo_view` events — validated with zod in a Route Handler, written with the service-role client (one `promo_view` per promo per browser session).
+- `GET /api/suggest` + `SearchBox`: type-ahead store suggestions by prefix — Latin input is transliterated and matched on `name_uz`, Cyrillic on `name_ru`.
+- `FilterSelect`: custom monochrome listbox (rounded panel, 8px gap, grey hover, keyboard/ARIA) that applies a filter immediately via `router.push(…, { scroll: false })`.
+- `Reveal` component: CSS `revealRise` motion via IntersectionObserver, plus an `immediate` mount mode; `prefers-reduced-motion` respected.
+- `supabase/seed_more.sql`: 103 more demo products and 8 more active promos, applied to the demo project (118 products, 14 active promos).
+- Product list on the store card animates in; Vitest suite extended to 21 tests (map, promos, search, translit).
+
+### Changed
+- Design direction «monochrome editorial»: white paper + near-black bands, Inter Tight / Inter / Geist Mono, accent kept for primary CTAs only, monochrome cover art and map styling.
+- Catalog grid replays the staggered rise on every filter/search change (keyed by the filter set); home page shows the 6 nearest promos with «Barcha aksiyalar →».
+- Search fields list suggestions while typing and still submit on Enter; «Qo'llash» is now «Qidirish» — category/floor filters apply without it.
+- Docs: RESEARCH §6.4 and §6.6, decisions (design direction, filter/search UX, reveal motion, seed apply, dark mode deferred), lessons.
+
+### Fixed
+- Revealed content vanished after the animation (base opacity rule + `backwards` fill) — hidden only via `:not(.is-in)`.
+- Hover lift on revealed cards was blocked by `animation-fill-mode: both`; switched to `backwards`.
+- Blue system `<select>` popups and blue focus rings removed (ink focus ring, custom listbox); stray accent dots and accent hover colours removed.
+
 ## 2026-12-19 — Stage 1: public site with catalog and search (0.1.0)
 Source: developer, 2026-12-19 (Stage 1 finished and checked in the browser; release, then push)
 
