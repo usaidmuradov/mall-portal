@@ -16,7 +16,7 @@ export default async function HomePage() {
   const { lang, t } = await getDictionary();
   const [categories, promos, storesCount, floors] = await Promise.all([
     getCategories(lang),
-    getActivePromos(lang),
+    getActivePromos(lang, 6),
     getStoresCount(),
     getFloors(lang),
   ]);

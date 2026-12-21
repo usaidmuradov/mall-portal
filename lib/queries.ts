@@ -42,12 +42,19 @@ export async function getCategories(lang: Lang): Promise<CategoryOption[]> {
   }));
 }
 
-/** Promos that are running right now: is_active AND starts_at <= now <= ends_at. */
-export async function getActivePromos(lang: Lang): Promise<PromoCard[]> {
+/**
+ * Promos that are running right now: is_active AND starts_at <= now <= ends_at.
+ * `limit` caps the list (the home page shows the 6 nearest ones; `/aksiyalar`
+ * passes nothing and lists them all).
+ */
+export async function getActivePromos(
+  lang: Lang,
+  limit?: number,
+): Promise<PromoCard[]> {
   const supabase = await createClient();
   const nowIso = new Date().toISOString();
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("promos")
     .select(
       "id, is_active, starts_at, ends_at, title_uz, title_ru, description_uz, description_ru, stores(id, slug, name_uz, name_ru)",
@@ -56,6 +63,8 @@ export async function getActivePromos(lang: Lang): Promise<PromoCard[]> {
     .lte("starts_at", nowIso)
     .gte("ends_at", nowIso)
     .order("ends_at", { ascending: true });
+  if (limit !== undefined) query = query.limit(limit);
+  const { data, error } = await query;
   if (error) throw new Error(`getActivePromos: ${error.message}`);
 
   return (data ?? []).flatMap((row) => {
