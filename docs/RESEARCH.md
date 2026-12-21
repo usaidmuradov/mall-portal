@@ -170,6 +170,24 @@ MVP doirasida AI funksiyalari yo'q (TZ da AI talabi yo'q) — bu bo'lim hozircha
 - https://www.mappedin.com/ — xarita vendor
 - Mahalliy (web-fetch ochilmadi — brauzerda oching): https://tashkentcitymall.uz/ , https://samarqanddarvoza.uz/
 
+### 6.4 Dasturchi fikrlari va SQB AI tahlili (2026-12-19)
+
+Dasturchi skrinshotlari bo'yicha baholar:
+- Mall of America — yoqmadi («eski zamon dizayni»);
+- **Dubai Mall — ma'qul: oq + qora kombinatsiya yoqdi** (TZ: «zamonaviy, minimalistik, premium — ko'zni chalg'itmaydigan»; ASSUMPTION-11 palitrasi shunga mos);
+- Westfield — yoqmadi;
+- Meadowhall — eski ko'rinish, lekin **animatsiyalar yoqdi** (skroll bo'yicha chiqadigan effektlar);
+- Mappedin — bizga kerak emas (binolarni xaritalash platformasi);
+- Mahalliy 2 sayt dasturchida ham ochilmadi.
+
+**SQB AI (https://ai.sqb.uz/en/careers?vacancy=data-scientist) — HTML/CSS tahlili (2026-12-19, curl bilan):**
+- Ranglar: deyarli monoxrom — `#0a0a0a`, `#262626`, `#111827`, och neytral `#efeff1`, `#ebeaee`, `#9ca3af`; juda kam semantik ranglar (yashil `#10b981`, qizil `#be123c`, sariq, moviy);
+- Shriftlar: **Inter Tight** (sarlavhalar), **Inter** (matn), **General Sans** (brend), **Geist Mono** (yorliqlar);
+- Harakat: 24 `@keyframes`, 35 `animation`, 163 `transition`; scroll-reveal: `.reveal:not(.is-in){opacity:0}` → `.reveal.is-in{animation: 1s cubic-bezier(.215,.61,.355,1) backwards revealRise}`; `@keyframes revealRise{0%{opacity:0;transform:translateY(36px)} to{opacity:1;transform:none}}`;
+- Rasmlar `filter: saturate(.55)` bilan bir xil uslubga tushirilgan.
+
+**Xulosa:** premium hissi rangdan emas — kontrast ritmi (oq ↔ qora bandlar), tipografik ierarxiya (katta sarlavha + mono/uppercase yorliqlar), harakat (reveal/hover) va aksent intizomidan (bitta accent juda kam ishlatiladi) keladi.
+
 ## Manbalar
 
 - Compass Mall (Toshkent) — https://compassmall.uz/ — tekshirildi 2026-12-18
@@ -209,3 +227,4 @@ MVP doirasida AI funksiyalari yo'q (TZ da AI talabi yo'q) — bu bo'lim hozircha
 - American Dream — https://www.americandream.com/ — JS talab qildi (faqat title olindi) — 2026-12-19
 - Mappedin — https://www.mappedin.com/ — tekshirildi 2026-12-19 (web-fetch matni)
 - Mahalliy savdo markazlari (fetch failed, brauzerda tekshiriladi): https://tashkentcitymall.uz/ , https://samarqanddarvoza.uz/ — 2026-12-19
+- SQB AI Careers (dasturchi taklifi; xalqaro uslub referansi) — https://ai.sqb.uz/en/careers?vacancy=data-scientist — tekshirildi 2026-12-19 (HTML/CSS curl bilan tahlil qilindi)

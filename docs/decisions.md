@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-19 — Design direction: «monochrome editorial» — black/white bands, restrained accent, scroll-reveal motion
+Why: Developer reviews (2026-12-19) picked Dubai Mall's white+black look as premium and Meadowhall's scroll animations; the SQB AI CSS analysis shows the same recipe: near-black (#0a0a0a/#262626) + light neutrals, Inter Tight / Inter + Geist Mono, `.reveal` → `revealRise` (translateY 36px, 1 s, cubic-bezier(.215,.61,.355,1)), tiny semantic accents only. The TZ (03-ovozli xabar) asks for «zamonaviy, minimalistik, premium — ko'zni chalg'itmaydigan», so the approved palette (#F7F7F5, #111111, #0B57D0) stays; we add contrast bands (black nav band + black footer), a typography scale (Inter Tight headings, Geist Mono labels), a `Reveal` component (IntersectionObserver + CSS, `prefers-reduced-motion`), monochrome card covers and map styling, and cut the accent down to primary CTAs / selection only.
+Rejected: keeping the plain all-white MVP look until Stage 5 (developer rejected); colourful mall templates (contradict the TZ); a JS animation library like framer-motion (CSS keyframes + IntersectionObserver suffice at this size).
+Revisit when: The design pass is reviewed in the browser — if the black bands feel heavy, keep only the footer band.
+
 ## 2026-12-19 — Design polish is a dedicated step now, before the v0.2.0 release; mall benchmark added
 Why: Developer instruction (2026-12-19): the UI read as a plain MVP and the design gap must be closed before moving on; Phase 2–3 research had only colour/contrast, so a UI/UX benchmark of real mall sites was done (docs/RESEARCH.md §6). The polish pass (radius/shadow/surface tokens, Header/Footer, hero, chips, StoreCard/PromoCard, map look, buttons/inputs/focus states, mobile) happens before Stage 2 is tagged, so v0.2.0 ships the polished public site.
 Rejected: tagging v0.2.0 first and polishing in Stage 5 (the public pages are the portfolio face and the reference for admin screens); a full redesign from scratch (tokens and structure are already fine — the gap is component-level styling).
