@@ -140,6 +140,7 @@ export default async function CatalogPage({
         <Reveal
           key={`${filters.q}|${filters.category}|${filters.floor}`}
           as="ul"
+          immediate
           className="reveal-list mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {stores.map((store) => (

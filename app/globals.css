@@ -41,17 +41,20 @@
 }
 
 /*
- * Hidden ONLY before `.is-in` is added (SQB AI pattern) and the animation uses
- * fill-mode `both`: with a plain `.reveal { opacity: 0 }` + `backwards` the
- * element goes back to opacity 0 after the animation ends (content vanished —
- * docs/lessons.md 2026-12-21).
+ * Hidden ONLY before `.is-in` is added (SQB AI pattern), fill-mode `backwards`:
+ * during the delay the `from` keyframe holds the element hidden; after the
+ * animation ends the base styles apply again, so `hover:-translate-y` and the
+ * card shadow work (fill-mode `both`/`forwards` would keep `transform: none`
+ * forever and block hover — docs/lessons.md 2026-12-21). Do NOT add a plain
+ * `.reveal { opacity: 0 }` rule: with `backwards` the element would fall back
+ * to opacity 0 after the animation (content vanished — docs/lessons.md 2026-12-21).
  */
 .reveal:not(.is-in) {
   opacity: 0;
 }
 
 .reveal.is-in {
-  animation: revealRise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  animation: revealRise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
 }
 
 .reveal-list:not(.is-in) > * {
@@ -59,7 +62,7 @@
 }
 
 .reveal-list.is-in > * {
-  animation: revealRise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  animation: revealRise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
 }
 
 .reveal-list.is-in > *:nth-child(2) { animation-delay: 60ms; }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type PromoCardProps = {
   promoId: number;
@@ -15,9 +15,9 @@ export type PromoCardProps = {
 };
 
 /**
- * Promo card + one "promo_view" event when the card becomes visible
- * (IntersectionObserver; at most once per browser session per promo —
- * ASSUMPTION-19 in docs/PRD.md).
+ * Promo card: rises on scroll (own IntersectionObserver → `.reveal.is-in`) and
+ * sends one "promo_view" event when the card becomes visible (at most once per
+ * browser session per promo — ASSUMPTION-19 in docs/PRD.md).
  */
 export default function PromoCard({
   promoId,
@@ -30,10 +30,15 @@ export default function PromoCard({
   viewStoreLabel,
 }: PromoCardProps) {
   const cardRef = useRef<HTMLLIElement | null>(null);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const node = cardRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = requestAnimationFrame(() => setInView(true));
+      return () => cancelAnimationFrame(raf);
+    }
 
     const storageKey = `promo_view:${promoId}`;
     const observer = new IntersectionObserver(
@@ -41,6 +46,7 @@ export default function PromoCard({
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           observer.disconnect();
+          setInView(true);
 
           try {
             if (sessionStorage.getItem(storageKey)) return;
@@ -61,7 +67,7 @@ export default function PromoCard({
           }).catch(() => {});
         }
       },
-      { threshold: 0.5 },
+      { threshold: 0.2 },
     );
 
     observer.observe(node);
@@ -71,7 +77,7 @@ export default function PromoCard({
   return (
     <li
       ref={cardRef}
-      className="flex flex-col rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift"
+      className={`reveal${inView ? " is-in" : ""} flex flex-col rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift`}
     >
       <span className="w-fit rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
         {endsAtLabel}

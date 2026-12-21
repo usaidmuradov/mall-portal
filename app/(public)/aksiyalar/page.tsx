@@ -32,11 +32,7 @@ export default async function PromosPage() {
           {t.promos.empty}
         </p>
       ) : (
-        <Reveal
-          as="ul"
-          delay={80}
-          className="reveal-list mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {promos.map((promo) => (
             <PromoCard
               key={promo.id}
@@ -52,7 +48,7 @@ export default async function PromosPage() {
               viewStoreLabel={t.home.viewStore}
             />
           ))}
-        </Reveal>
+        </ul>
       )}
     </div>
   );

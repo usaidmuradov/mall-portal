@@ -144,11 +144,7 @@ export default async function HomePage() {
             {t.promos.empty}
           </p>
         ) : (
-          <Reveal
-            as="ul"
-            delay={80}
-            className="reveal-list mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          >
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {promos.map((promo) => (
               <PromoCard
                 key={promo.id}
@@ -164,7 +160,7 @@ export default async function HomePage() {
                 viewStoreLabel={t.home.viewStore}
               />
             ))}
-          </Reveal>
+          </ul>
         )}
       </section>
 

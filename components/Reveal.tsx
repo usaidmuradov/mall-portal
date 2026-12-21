@@ -10,23 +10,36 @@ type RevealProps = {
   className?: string;
   delay?: number;
   as?: RevealTag;
+  /**
+   * Play the rise as soon as the element mounts (list updates — e.g. the catalog
+   * filter) instead of waiting for the element to scroll into the viewport.
+   */
+  immediate?: boolean;
 };
 
 /**
- * Scroll-reveal wrapper: adds `.is-in` when the element enters the viewport
- * (CSS plays `revealRise`; `delay` shifts the start; `reveal-list` staggers the
- * children through nth-child delays). `prefers-reduced-motion` disables it.
+ * Reveal wrapper: adds `.is-in` when the element enters the viewport (or on
+ * mount in `immediate` mode). CSS plays `revealRise`; `delay` shifts the start;
+ * `reveal-list` staggers the children through nth-child delays.
+ * `prefers-reduced-motion` disables it.
  */
 export default function Reveal({
   children,
   className = "",
   delay = 0,
   as = "div",
+  immediate = false,
 }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
+    if (immediate) {
+      // Next frame, so the first paint is the hidden state and the rise runs.
+      const raf = requestAnimationFrame(() => setInView(true));
+      return () => cancelAnimationFrame(raf);
+    }
+
     const node = ref.current;
     if (!node) return;
     if (typeof IntersectionObserver === "undefined") {
@@ -48,7 +61,7 @@ export default function Reveal({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [immediate]);
 
   const Tag = as;
 
