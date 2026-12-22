@@ -9,6 +9,10 @@ export function adminErrorText(t: Dictionary, code: string | undefined): string 
       return t.admin.errSlugTaken;
     case "zone_taken":
       return t.admin.errZoneTaken;
+    case "zone_floor":
+      return t.admin.errZoneFloor;
+    case "self":
+      return t.admin.errSelf;
     case "in_use":
       return t.admin.errInUse;
     case "delete":

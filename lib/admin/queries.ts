@@ -1,5 +1,6 @@
 import type { Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -281,4 +282,60 @@ export async function getAdminPromo(
     .maybeSingle();
   if (error) throw new Error(`getAdminPromo: ${error.message}`);
   return data ? mapPromo(lang, data) : null;
+}
+
+/* ---------------------------- users (Stage 3.4) ---------------------------- */
+
+export type AdminUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: string;
+  createdAt: string;
+  storeIds: number[];
+};
+
+/**
+ * All users with email (the Auth admin API — `profiles` has no email column)
+ * and their store links. Used only by the superadmin-only users page.
+ */
+export async function getAdminUsers(): Promise<AdminUser[]> {
+  const supabase = await createClient();
+  const [profilesRes, linksRes, authUsers] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, role, full_name, created_at")
+      .order("created_at"),
+    supabase.from("store_tenants").select("user_id, store_id"),
+    createAdminClient().auth.admin.listUsers({ page: 1, perPage: 200 }),
+  ]);
+  if (profilesRes.error) {
+    throw new Error(`getAdminUsers: ${profilesRes.error.message}`);
+  }
+  if (linksRes.error) {
+    throw new Error(`getAdminUsers links: ${linksRes.error.message}`);
+  }
+
+  const emailById = new Map<string, string>(
+    (authUsers.data?.users ?? []).map((authUser) => [
+      authUser.id,
+      authUser.email ?? "",
+    ]),
+  );
+  const linksByUser = new Map<string, number[]>();
+  for (const row of linksRes.data ?? []) {
+    const userId = row.user_id as string;
+    const list = linksByUser.get(userId) ?? [];
+    list.push(row.store_id as number);
+    linksByUser.set(userId, list);
+  }
+
+  return (profilesRes.data ?? []).map((profile) => ({
+    id: profile.id as string,
+    email: emailById.get(profile.id as string) ?? "",
+    fullName: (profile.full_name as string | null) ?? "",
+    role: profile.role as string,
+    createdAt: profile.created_at as string,
+    storeIds: linksByUser.get(profile.id as string) ?? [],
+  }));
 }

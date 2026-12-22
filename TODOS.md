@@ -1,9 +1,8 @@
 ## Now
-Stage 3.3 done: admin CRUD — stores (create/edit/delete, search_text rebuilt), categories (inline edit), promos (status live/pending/expired/off), floors/zones edit, every change logged to audit_log; verified end-to-end over HTTP. Next: 3.4 — superadmin-only `/admin/foydalanuvchilar` (roles + store links); awaiting the developer's OK.
+Stage 3.4 done: store floor and zone are linked (UI + server guard, demo row fixed); superadmin-only `/admin/foydalanuvchilar` manages roles and tenant store links (audit-logged, self-role change blocked). Next: 3.5 — final RLS checks, tests, release 0.3.0 (CHANGELOG, tag, push); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Stage 3 (0.3.0): user/role management UI (superadmin only) — 4 demo accounts already seeded
 - [ ] Stage 3 (0.3.0): RLS policies complete; tests for permission checks (tenant cannot see another store)
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { isAdminRole } from "@/lib/auth";
+import { isAdminRole, isSuperadminRole } from "@/lib/auth";
 import { requireUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
 import {
@@ -41,6 +41,9 @@ export default async function AdminHomePage() {
     { href: "/admin/kategoriyalar", label: t.admin.navCategories },
     { href: "/admin/aksiyalar", label: t.admin.navPromos },
     { href: "/admin/qavatlar", label: t.admin.navFloors },
+    ...(isSuperadminRole(user.role)
+      ? [{ href: "/admin/foydalanuvchilar", label: t.admin.navUsers }]
+      : []),
   ];
 
   return (

@@ -6,6 +6,8 @@ import {
   promoSchema,
   storeSchema,
   toLocalInput,
+  userRoleSchema,
+  userStoresSchema,
   zoneSchema,
 } from "@/lib/admin/validation";
 
@@ -114,5 +116,33 @@ describe("toLocalInput", () => {
     expect(toLocalInput(new Date(2026, 0, 5, 9, 7).toISOString())).toBe(
       "2026-01-05T09:07",
     );
+  });
+});
+
+describe("user management schemas", () => {
+  const id = "2f1f0d5e-3c3a-4a7e-9d5b-1a2b3c4d5e6f";
+
+  it("accepts a known role and rejects an unknown one", () => {
+    expect(userRoleSchema.safeParse({ user_id: id, role: "tenant" }).success).toBe(
+      true,
+    );
+    expect(
+      userRoleSchema.safeParse({ user_id: id, role: "owner" }).success,
+    ).toBe(false);
+    expect(
+      userRoleSchema.safeParse({ user_id: "not-a-uuid", role: "tenant" }).success,
+    ).toBe(false);
+  });
+
+  it("coerces store ids and rejects bad ones", () => {
+    const parsed = userStoresSchema.safeParse({
+      user_id: id,
+      store_ids: ["1", "5", 9],
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.store_ids).toEqual([1, 5, 9]);
+    expect(
+      userStoresSchema.safeParse({ user_id: id, store_ids: ["abc"] }).success,
+    ).toBe(false);
   });
 });

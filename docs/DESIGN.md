@@ -43,9 +43,14 @@ are static; hover lift is allowed on cards.
 
 ## 6. Data rules worth knowing
 
-- A store appears on the floor map only when it has a zone (`stores.zone_id`); one zone = one store.
-  The store form offers only free zones plus the store's own zone and says so under the field.
+- A store appears on the floor map only when it has a zone (`stores.zone_id`); one zone = one store
+  and one zone belongs to one floor. The store form links floor + zone (`StoreLocationFields`):
+  choosing a zone selects its floor, the zone list shows only free/own zones of that floor, and the
+  Server Action rejects a mismatch (`?xato=zone_floor`). To free a zone, clear «Zona yo'q» on the
+  occupying store or delete that store (deactivating it keeps the zone occupied in the DB).
 - Telegram accepts `@name`, `name` or a full `t.me` URL; display it through `telegramLink()`
   (lib/format.ts) — never a hardcoded handle.
+- User/role management is superadmin-only (`/admin/foydalanuvchilar`); a superadmin cannot change
+  their own role (lockout guard) and every change writes an `audit_log` row.
 
 **Before shipping new UI:** search the diff for `<select` and `window.confirm` — both must be absent.

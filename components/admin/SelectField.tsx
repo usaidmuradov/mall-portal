@@ -9,6 +9,9 @@ type SelectFieldProps = {
   name: string;
   options: SelectOption[];
   defaultValue?: string;
+  /** Controlled mode: pass `value` + `onChange` (e.g. linked fields). */
+  value?: string;
+  onChange?: (value: string) => void;
   placeholder?: string;
   ariaLabel?: string;
 };
@@ -24,12 +27,21 @@ export default function SelectField({
   name,
   options,
   defaultValue = "",
+  value,
+  onChange,
   placeholder = "",
   ariaLabel,
 }: SelectFieldProps) {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(defaultValue);
+  const [internal, setInternal] = useState(defaultValue);
   const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const current = value !== undefined ? value : internal;
+  const select = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onChange?.(next);
+    setOpen(false);
+  };
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -41,12 +53,12 @@ export default function SelectField({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, []);
 
-  const selected = options.find((option) => option.value === value);
+  const selected = options.find((option) => option.value === current);
   const label = selected ? selected.label : placeholder;
 
   return (
     <div ref={rootRef} className="relative">
-      <input type="hidden" name={name} value={value} />
+      <input type="hidden" name={name} value={current} />
       <button
         type="button"
         id={id}
@@ -79,22 +91,21 @@ export default function SelectField({
             <li
               key={option.value}
               role="option"
-              aria-selected={option.value === value}
+              aria-selected={option.value === current}
             >
               <button
                 type="button"
-                onClick={() => {
-                  setValue(option.value);
-                  setOpen(false);
-                }}
+                onClick={() => select(option.value)}
                 className={
-                  option.value === value
+                  option.value === current
                     ? "flex w-full items-center justify-between gap-2 rounded-lg bg-surface-muted px-3 py-2.5 text-left text-sm font-medium"
                     : "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-muted"
                 }
               >
                 {option.label}
-                {option.value === value && <span aria-hidden="true">✓</span>}
+                {option.value === current && (
+                  <span aria-hidden="true">✓</span>
+                )}
               </button>
             </li>
           ))}

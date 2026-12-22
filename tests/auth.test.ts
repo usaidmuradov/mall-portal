@@ -5,6 +5,7 @@ import {
   homePathForRole,
   isAdminRole,
   isRole,
+  isSuperadminRole,
   loginSchema,
 } from "@/lib/auth";
 
@@ -25,6 +26,12 @@ describe("auth roles", () => {
     expect(canAccessCabinet("tenant")).toBe(true);
     expect(canAccessCabinet("superadmin")).toBe(false);
     expect(canAccessCabinet("content_manager")).toBe(false);
+  });
+
+  it("gives user management only to superadmin", () => {
+    expect(isSuperadminRole("superadmin")).toBe(true);
+    expect(isSuperadminRole("content_manager")).toBe(false);
+    expect(isSuperadminRole("tenant")).toBe(false);
   });
 
   it("rejects unknown role strings", () => {

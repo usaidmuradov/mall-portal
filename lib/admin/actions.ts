@@ -8,9 +8,11 @@ import {
   floorSchema,
   promoSchema,
   storeSchema,
+  userRoleSchema,
+  userStoresSchema,
   zoneSchema,
 } from "@/lib/admin/validation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireAdmin, requireSuperadmin } from "@/lib/auth/session";
 import { buildSearchText } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
@@ -71,6 +73,18 @@ export async function saveStoreAction(formData: FormData): Promise<void> {
   };
 
   const supabase = await createClient();
+  // A zone belongs to one floor: the store's floor must match its zone's floor
+  // (the form links the two dropdowns; this is the server-side guard).
+  if (d.zone_id !== null) {
+    const { data: zone } = await supabase
+      .from("zones")
+      .select("floor_id")
+      .eq("id", d.zone_id)
+      .maybeSingle();
+    if (!zone || (zone.floor_id as number) !== d.floor_id) {
+      redirect(`${back}?xato=zone_floor`);
+    }
+  }
   if (id > 0) {
     const { error } = await supabase
       .from("stores")
@@ -324,4 +338,64 @@ export async function saveZoneAction(formData: FormData): Promise<void> {
     details: { code: before?.code ?? "" },
   });
   redirect("/admin/qavatlar");
+}
+
+/* --------------------------- users (Stage 3.4) --------------------------- */
+
+/** Superadmin changes another user's role (never their own — lockout guard). */
+export async function updateUserRoleAction(formData: FormData): Promise<void> {
+  const actor = await requireSuperadmin();
+  const parsed = userRoleSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/admin/foydalanuvchilar?xato=input");
+  const { user_id: userId, role } = parsed.data;
+  if (userId === actor.id) redirect("/admin/foydalanuvchilar?xato=self");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ role })
+    .eq("id", userId);
+  if (error) redirect("/admin/foydalanuvchilar?xato=save");
+
+  await logAudit({
+    actorId: actor.id,
+    action: "user.role_update",
+    entity: "profile",
+    entityId: userId,
+    details: { role },
+  });
+  redirect("/admin/foydalanuvchilar");
+}
+
+/** Superadmin replaces a tenant's store links (`store_tenants`). */
+export async function updateUserStoresAction(formData: FormData): Promise<void> {
+  const actor = await requireSuperadmin();
+  const parsed = userStoresSchema.safeParse({
+    user_id: formData.get("user_id"),
+    store_ids: formData.getAll("store_ids"),
+  });
+  if (!parsed.success) redirect("/admin/foydalanuvchilar?xato=input");
+  const { user_id: userId, store_ids: storeIds } = parsed.data;
+
+  const supabase = await createClient();
+  const removed = await supabase
+    .from("store_tenants")
+    .delete()
+    .eq("user_id", userId);
+  if (removed.error) redirect("/admin/foydalanuvchilar?xato=save");
+  if (storeIds.length > 0) {
+    const inserted = await supabase
+      .from("store_tenants")
+      .insert(storeIds.map((storeId) => ({ store_id: storeId, user_id: userId })));
+    if (inserted.error) redirect("/admin/foydalanuvchilar?xato=save");
+  }
+
+  await logAudit({
+    actorId: actor.id,
+    action: "user.stores_update",
+    entity: "profile",
+    entityId: userId,
+    details: { stores: storeIds },
+  });
+  redirect("/admin/foydalanuvchilar");
 }

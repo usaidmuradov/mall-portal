@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ROLES } from "@/lib/auth";
+
 /** Checkbox from FormData: present ("on") → true, absent → false. */
 const checkbox = z.preprocess(
   (value) => value === "on" || value === "true" || value === true,
@@ -84,6 +86,20 @@ export const zoneSchema = z.object({
   polygon: z.string().trim().min(1).max(4000).refine(polygonOk),
 });
 export type ZoneInput = z.infer<typeof zoneSchema>;
+
+/* ---------------------- users / roles (Stage 3.4) ---------------------- */
+
+export const userRoleSchema = z.object({
+  user_id: z.string().uuid(),
+  role: z.enum(ROLES),
+});
+export type UserRoleInput = z.infer<typeof userRoleSchema>;
+
+export const userStoresSchema = z.object({
+  user_id: z.string().uuid(),
+  store_ids: z.array(z.coerce.number().int().positive()).max(50),
+});
+export type UserStoresInput = z.infer<typeof userStoresSchema>;
 
 /** ISO timestamp → value for <input type="datetime-local"> (server local time). */
 export function toLocalInput(iso: string): string {

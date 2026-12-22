@@ -11,6 +11,7 @@ import type { Dictionary } from "@/lib/i18n";
 
 import { adminErrorText } from "./error-text";
 import SelectField from "./SelectField";
+import StoreLocationFields from "./StoreLocationFields";
 import {
   adminBtn,
   adminBtnGhost,
@@ -42,14 +43,6 @@ export default function StoreEditor({
   store,
   errorCode,
 }: StoreEditorProps) {
-  // A zone belongs to one store only: offer free zones plus this store's own.
-  const zoneOptions = zones
-    .filter((zone) => !zone.storeSlug || zone.storeSlug === store?.slug)
-    .map((zone) => ({
-      value: String(zone.id),
-      label: `${zone.code} · ${zone.floorNumber}-${t.catalog.floorSuffix}`,
-    }));
-
   return (
     <form action={saveStoreAction} className={adminCard}>
       <input type="hidden" name="id" value={store?.id ?? 0} />
@@ -131,40 +124,32 @@ export default function StoreEditor({
             }))}
           />
         </div>
-        <div>
-          <label htmlFor="store-floor" className={adminLabel}>
-            {t.admin.fFloor}
-          </label>
-          <SelectField
-            id="store-floor"
-            name="floor_id"
-            ariaLabel={t.admin.fFloor}
-            placeholder={t.admin.fChoose}
-            defaultValue={store ? String(store.floor_id) : ""}
-            options={floors.map((floor) => ({
+        <div className="sm:col-span-2">
+          <StoreLocationFields
+            floorLabel={t.admin.fFloor}
+            zoneLabel={t.admin.fZone}
+            chooseLabel={t.admin.fChoose}
+            zoneNoneLabel={t.admin.fZoneNone}
+            zoneNoFreeLabel={t.admin.zoneNoFree}
+            zoneMapHint={t.admin.zoneMapHint}
+            floors={floors.map((floor) => ({
               value: String(floor.id),
               label: `${floor.number}-${t.catalog.floorSuffix}`,
             }))}
-          />
-        </div>
-        <div>
-          <label htmlFor="store-zone" className={adminLabel}>
-            {t.admin.fZone}
-          </label>
-          <SelectField
-            id="store-zone"
-            name="zone_id"
-            ariaLabel={t.admin.fZone}
-            defaultValue={store?.zone_id ? String(store.zone_id) : ""}
-            options={[{ value: "", label: t.admin.fZoneNone }, ...zoneOptions]}
+            zones={zones
+              .filter(
+                (zone) => !zone.storeSlug || zone.storeSlug === store?.slug,
+              )
+              .map((zone) => ({
+                value: String(zone.id),
+                label: `${zone.code} · ${zone.floorNumber}-${t.catalog.floorSuffix}`,
+                floor: String(zone.floor_id),
+              }))}
+            floorDefault={store ? String(store.floor_id) : ""}
+            zoneDefault={store?.zone_id ? String(store.zone_id) : ""}
           />
         </div>
       </div>
-      <p className="mt-2 text-sm text-muted">
-        {zoneOptions.length === 0
-          ? `${t.admin.zoneNoFree} ${t.admin.zoneMapHint}`
-          : t.admin.zoneMapHint}
-      </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>

@@ -20,6 +20,11 @@ export function canAccessCabinet(role: Role): boolean {
   return role === "tenant";
 }
 
+/** User and role management (Stage 3.4) is superadmin-only. */
+export function isSuperadminRole(role: Role): boolean {
+  return role === "superadmin";
+}
+
 /** Landing page per role: admins → /admin, tenants → /kabinet. */
 export function homePathForRole(role: Role): string {
   return isAdminRole(role) ? "/admin" : "/kabinet";

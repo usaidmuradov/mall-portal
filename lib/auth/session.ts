@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { isAdminRole, isRole, type Role } from "@/lib/auth";
+import { isAdminRole, isRole, isSuperadminRole, type Role } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthUser = {
@@ -50,5 +50,15 @@ export async function requireUser(): Promise<AuthUser> {
 export async function requireAdmin(): Promise<AuthUser> {
   const user = await getAuthUser();
   if (!user || !isAdminRole(user.role)) redirect("/login");
+  return user;
+}
+
+/**
+ * Guard for user/role management actions: superadmin only. Anonymous →
+ * /login, other admins → /admin.
+ */
+export async function requireSuperadmin(): Promise<AuthUser> {
+  const user = await requireUser();
+  if (!isSuperadminRole(user.role)) redirect("/admin");
   return user;
 }
