@@ -307,11 +307,22 @@ export type AdminRequest = {
   submitterName: string;
   /** Current product row for a `product_update` (before the proposal). */
   product: { id: number; name_uz: string; name_ru: string; price: number } | null;
+  /** Current store card fields — the «before» side of a `store_update` diff. */
+  storeFields: Record<string, string>;
 };
 
 function mapRequest(lang: Lang, row: Record<string, unknown>): AdminRequest {
   const store = first(
-    row.store as { slug?: string; name_uz?: string; name_ru?: string } | null,
+    row.store as {
+      slug?: string;
+      name_uz?: string;
+      name_ru?: string;
+      description_uz?: string | null;
+      description_ru?: string | null;
+      phone?: string | null;
+      telegram_url?: string | null;
+      hours?: string | null;
+    } | null,
   );
   const submitter = first(row.submitter as { full_name?: string | null } | null);
   return {
@@ -327,6 +338,15 @@ function mapRequest(lang: Lang, row: Record<string, unknown>): AdminRequest {
     storeSlug: store?.slug ?? "",
     submitterName: submitter?.full_name ?? "",
     product: null,
+    storeFields: {
+      name_uz: store?.name_uz ?? "",
+      name_ru: store?.name_ru ?? "",
+      description_uz: store?.description_uz ?? "",
+      description_ru: store?.description_ru ?? "",
+      phone: store?.phone ?? "",
+      telegram_url: store?.telegram_url ?? "",
+      hours: store?.hours ?? "",
+    },
   };
 }
 
@@ -341,7 +361,7 @@ export async function getAdminRequests(
   const { data, error } = await supabase
     .from("change_requests")
     .select(
-      "id, kind, status, payload, review_note, created_at, reviewed_at, store_id, store:stores(slug, name_uz, name_ru), submitter:profiles!submitted_by(full_name)",
+      "id, kind, status, payload, review_note, created_at, reviewed_at, store_id, store:stores(slug, name_uz, name_ru, description_uz, description_ru, phone, telegram_url, hours), submitter:profiles!submitted_by(full_name)",
     )
     .order("created_at", { ascending: false })
     .limit(200);

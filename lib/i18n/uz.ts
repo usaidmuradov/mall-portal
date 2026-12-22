@@ -67,6 +67,8 @@ export const uz = {
     modErrInput: "Sababni yozing (1–300 belgi).",
     modErrApply: "Taklifni qo'llab bo'lmadi (payload noto'g'ri yoki eskirgan).",
     modErrNotPending: "Bu taklif allaqachon ko'rib chiqilgan.",
+    modChangedTitle: "O'zgargan maydonlar",
+    modNoChanges: "O'zgarish yo'q — qiymatlar amaldagi bilan bir xil.",
     storesTitle: "Do'konlar",
     newStore: "Yangi do'kon",
     edit: "Tahrirlash",

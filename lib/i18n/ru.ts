@@ -65,6 +65,8 @@ export const ru: Dictionary = {
     modErrInput: "Укажите причину (1–300 символов).",
     modErrApply: "Не удалось применить заявку (payload неверный или устарел).",
     modErrNotPending: "Эта заявка уже рассмотрена.",
+    modChangedTitle: "Изменённые поля",
+    modNoChanges: "Изменений нет — значения совпадают с текущими.",
     storesTitle: "Магазины",
     newStore: "Новый магазин",
     edit: "Редактировать",

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { storeFieldChanges } from "@/lib/admin/diff";
 import {
   categorySchema,
   moderationRejectSchema,
@@ -118,6 +119,48 @@ describe("toLocalInput", () => {
     expect(toLocalInput(new Date(2026, 0, 5, 9, 7).toISOString())).toBe(
       "2026-01-05T09:07",
     );
+  });
+});
+
+describe("storeFieldChanges (moderation diff)", () => {
+  const current = {
+    name_uz: "Nur Moda",
+    name_ru: "Нур Мода",
+    description_uz: "Eski tavsif",
+    description_ru: "Старое описание",
+    phone: "+998 71 200 00 01",
+    telegram_url: "https://t.me/newmall_demo",
+    hours: "10:00-22:00",
+  };
+
+  it("lists only the fields that actually changed, before → after", () => {
+    const changes = storeFieldChanges(
+      {
+        ...current,
+        hours: "07:00-22:00",
+        telegram_url: "https://t.me/xyzumar",
+      },
+      current,
+    );
+    expect(changes).toEqual([
+      {
+        key: "telegram_url",
+        before: "https://t.me/newmall_demo",
+        after: "https://t.me/xyzumar",
+      },
+      { key: "hours", before: "10:00-22:00", after: "07:00-22:00" },
+    ]);
+  });
+
+  it("returns nothing when the proposal equals the current store", () => {
+    expect(storeFieldChanges({ ...current }, current)).toEqual([]);
+  });
+
+  it("flags a field cleared to an empty value", () => {
+    const changes = storeFieldChanges({ ...current, phone: "" }, current);
+    expect(changes).toEqual([
+      { key: "phone", before: "+998 71 200 00 01", after: "" },
+    ]);
   });
 });
 
