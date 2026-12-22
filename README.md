@@ -19,7 +19,7 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 ## Holat: Faza 4 (Build) — Stage 1 (0.1.0), Stage 2 (0.2.0) va Stage 3 (0.3.0) tayyor
 
-Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) tayyor: auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 22 ta RLS tekshiruvi. Keyingi bosqich: ijarachi kabineti, moderatsiya va analitika (0.4.0); keyin xavfsizlik (0.5.0), deploy (1.0.0).
+Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) tayyor: auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 22 ta RLS tekshiruvi. Stage 4 (0.4.0) boshlandi: ijarachi kabinetida do'kon ma'lumotlari, mahsulot/narx va aksiya takliflari `change_requests` ga yuboriladi (holati ko'rinadi); keyingi qadamlar — moderatsiya, analitika. Keyin xavfsizlik (0.5.0), deploy (1.0.0).
 
 ### Demo akkauntlar (Stage 3)
 

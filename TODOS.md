@@ -1,8 +1,12 @@
 ## Now
-Stage 3 complete and pushed: v0.3.0 on origin (main + tag v0.3.0, 2026-12-22); RLS checks 22/22 via `scripts/check_rls.mjs`. Next: Stage 4 — tenant cabinet, moderation queue, analytics (0.4.0); awaiting the developer's OK.
+Stage 4.1 done: tenant cabinet store page submits change_requests (store fields, product add/edit, promo proposal) and lists own proposals with status; v0.3.0 is on origin. Next: 4.2 — `/admin/moderatsiya` (approve/reject with reason, apply to base tables, audit_log); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
+- [ ] Stage 4 (0.4.0): `/admin/moderatsiya` — approve/reject change_requests with reason; apply payload to stores/products/promos; audit_log
+- [ ] Stage 4 (0.4.0): events — verify all 6 event types are emitted from the UI (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`)
+- [ ] Stage 4 (0.4.0): `/admin/analitika` — day/week/month reports from `events` (superadmin + content_manager)
+- [ ] Stage 4 (0.4.0): tests + release 0.4.0 (CHANGELOG, tag, push)
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md

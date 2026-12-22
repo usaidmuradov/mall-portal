@@ -96,6 +96,14 @@
 - **Tekshiruv savoli:** Nega CRUD yozuvlarini service key bilan emas, adminning o'z sessiyasi bilan qilamiz va `audit_log` nega boshqacha?
 - **Holat:** needs review
 
+## 2026-12-22 — Ijarachi bazaga to'g'ridan-to'g'ri yozmaydi: faqat `change_requests` (pending) + zod allowlist
+- **Faza / stage:** 4 (Stage 4.1 / ijarachi kabineti)
+- **Qaror / vaziyat:** `/kabinet/dokonlar/[id]` dagi 4 ta forma (do'kon maydonlari, mahsulot qo'shish/tahrirlash, aksiya taklifi) bazaga emas, `change_requests` ga `pending` yozadi. Zod sxemasi — payload uchun **allowlist**: `slug`, `category_id`, `floor_id`, `zone_id`, `is_active` kabi admin maydonlari formaga qo'shilsa ham kesib tashlanadi. Egalik `store_tenants` orqali tekshiriladi (begona do'kon → 404). RLS `change_requests_insert_own` yana: o'z do'koni + `submitted_by = auth.uid()` + `status = 'pending'`.
+- **Nega:** TZ §5 — ijarachi kontenti admin tasdig'idan keyin ommaga chiqadi; ijarachi asosiy jadvallarga yozolmasligi kerak. Ikki qatlam: Server Action tekshiruvi + RLS. Payload keyinchalik moderator tomonidan qayta tekshiriladi (u foydalanuvchi yuborgan JSON).
+- **Muqobil:** Ijarachiga `stores`/`products` ga to'g'ridan-to'g'ri UPDATE (RLS bilan) — moderatsiya yo'qoladi, noto'g'ri kontent darhol ommaga chiqadi.
+- **Tekshiruv savoli:** Nega ijarachi taklifi `payload` ida `floor_id` yoki `slug` bo'lishi mumkin emas va buni nechta qatlam ta'minlaydi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

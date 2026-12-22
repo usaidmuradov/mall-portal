@@ -44,21 +44,26 @@ export default async function KabinetPage() {
               <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 {store.isActive ? t.cabinet.active : t.cabinet.inactive}
               </p>
-              {store.isActive && (
+              <div className="mt-4 flex flex-wrap items-center gap-4">
                 <Link
-                  href={`/dokonlar/${store.slug}`}
-                  className="mt-4 inline-flex font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
+                  href={`/kabinet/dokonlar/${store.id}`}
+                  className="inline-flex font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
                 >
-                  {t.cabinet.viewStore} →
+                  {t.cabinet.manage} →
                 </Link>
-              )}
+                {store.isActive && (
+                  <Link
+                    href={`/dokonlar/${store.slug}`}
+                    className="inline-flex font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
+                  >
+                    {t.cabinet.viewStore} →
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-8 rounded-2xl border border-dashed border-border bg-surface p-6 text-sm text-muted">
-        {t.cabinet.soon}
-      </p>
     </section>
   );
 }

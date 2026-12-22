@@ -1,6 +1,13 @@
 import { redirect } from "next/navigation";
 
-import { isAdminRole, isRole, isSuperadminRole, type Role } from "@/lib/auth";
+import {
+  canAccessCabinet,
+  homePathForRole,
+  isAdminRole,
+  isRole,
+  isSuperadminRole,
+  type Role,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthUser = {
@@ -60,5 +67,15 @@ export async function requireAdmin(): Promise<AuthUser> {
 export async function requireSuperadmin(): Promise<AuthUser> {
   const user = await requireUser();
   if (!isSuperadminRole(user.role)) redirect("/admin");
+  return user;
+}
+
+/**
+ * Guard for tenant cabinet pages/actions: signed-in tenant only. Anonymous →
+ * /login, other roles → their own area.
+ */
+export async function requireTenant(): Promise<AuthUser> {
+  const user = await requireUser();
+  if (!canAccessCabinet(user.role)) redirect(homePathForRole(user.role));
   return user;
 }
