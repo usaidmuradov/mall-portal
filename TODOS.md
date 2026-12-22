@@ -1,5 +1,5 @@
 ## Now
-Stage 3 complete: RLS checks passed (22/22 via `scripts/check_rls.mjs`), release 0.3.0 is committed and tagged **locally** (push held — the developer asked not to push yet). Next: Stage 4 — tenant cabinet, moderation queue, analytics (0.4.0); awaiting the developer's OK.
+Stage 3 complete and pushed: v0.3.0 on origin (main + tag v0.3.0, 2026-12-22); RLS checks 22/22 via `scripts/check_rls.mjs`. Next: Stage 4 — tenant cabinet, moderation queue, analytics (0.4.0); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
