@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   categorySchema,
+  moderationRejectSchema,
   polygonOk,
   promoSchema,
+  requestIdSchema,
   storeSchema,
   toLocalInput,
   userRoleSchema,
@@ -115,6 +117,32 @@ describe("toLocalInput", () => {
   it("formats a local date as YYYY-MM-DDTHH:mm", () => {
     expect(toLocalInput(new Date(2026, 0, 5, 9, 7).toISOString())).toBe(
       "2026-01-05T09:07",
+    );
+  });
+});
+
+describe("moderation schemas", () => {
+  it("requires a non-empty reason when rejecting", () => {
+    expect(
+      moderationRejectSchema.safeParse({ request_id: "5", review_note: "  " })
+        .success,
+    ).toBe(false);
+    const ok = moderationRejectSchema.safeParse({
+      request_id: "5",
+      review_note: " Narx noto'g'ri ",
+    });
+    expect(ok.success).toBe(true);
+    if (ok.success) {
+      expect(ok.data.request_id).toBe(5);
+      expect(ok.data.review_note).toBe("Narx noto'g'ri");
+    }
+  });
+
+  it("accepts only positive integer request ids", () => {
+    expect(requestIdSchema.safeParse({ request_id: "12" }).success).toBe(true);
+    expect(requestIdSchema.safeParse({ request_id: "0" }).success).toBe(false);
+    expect(requestIdSchema.safeParse({ request_id: "abc" }).success).toBe(
+      false,
     );
   });
 });

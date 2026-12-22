@@ -6,7 +6,9 @@ import { logAudit } from "@/lib/admin/audit";
 import {
   categorySchema,
   floorSchema,
+  moderationRejectSchema,
   promoSchema,
+  requestIdSchema,
   storeSchema,
   userRoleSchema,
   userStoresSchema,
@@ -15,6 +17,12 @@ import {
 import { requireAdmin, requireSuperadmin } from "@/lib/auth/session";
 import { buildSearchText } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
+import {
+  productAddSchema,
+  productUpdateSchema,
+  promoCreateSchema,
+  storeFieldsSchema,
+} from "@/lib/tenant/validation";
 
 /*
  * Admin CRUD Server Actions (Stage 3.3).
@@ -398,4 +406,180 @@ export async function updateUserStoresAction(formData: FormData): Promise<void> 
     details: { stores: storeIds },
   });
   redirect("/admin/foydalanuvchilar");
+}
+
+/* --------------------------- moderation (Stage 4.2) --------------------------- */
+
+/**
+ * Approve a pending tenant proposal: the stored payload is user-supplied
+ * JSON, so it is validated AGAIN with the tenant schemas before it is applied
+ * to the base tables; then the request is marked approved (reviewed_by/at)
+ * and an audit row is written. Any failure leaves the request pending.
+ */
+export async function approveRequestAction(formData: FormData): Promise<void> {
+  const actor = await requireAdmin();
+  const parsed = requestIdSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/admin/moderatsiya?xato=input");
+  const requestId = parsed.data.request_id;
+
+  const supabase = await createClient();
+  const { data: request, error: loadError } = await supabase
+    .from("change_requests")
+    .select("id, store_id, kind, status, payload")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (loadError || !request) redirect("/admin/moderatsiya?xato=input");
+  if (request.status !== "pending") {
+    redirect("/admin/moderatsiya?xato=not_pending");
+  }
+
+  const storeId = request.store_id as number;
+  const kind = request.kind as string;
+  const payload = (request.payload as Record<string, unknown> | null) ?? {};
+  let applyError: "payload" | "apply" | null = null;
+
+  if (kind === "store_update") {
+    const d = storeFieldsSchema.safeParse(payload);
+    if (!d.success) {
+      applyError = "payload";
+    } else {
+      const { error } = await supabase
+        .from("stores")
+        .update({
+          name_uz: d.data.name_uz,
+          name_ru: d.data.name_ru,
+          description_uz: nullable(d.data.description_uz),
+          description_ru: nullable(d.data.description_ru),
+          phone: nullable(d.data.phone),
+          telegram_url: nullable(d.data.telegram_url),
+          hours: nullable(d.data.hours),
+          search_text: buildSearchText(
+            d.data.name_uz,
+            d.data.name_ru,
+            d.data.description_uz,
+            d.data.description_ru,
+          ),
+        })
+        .eq("id", storeId);
+      if (error) applyError = "apply";
+    }
+  } else if (kind === "product_add") {
+    const d = productAddSchema.safeParse(payload);
+    if (!d.success) {
+      applyError = "payload";
+    } else {
+      const { error } = await supabase.from("products").insert({
+        store_id: storeId,
+        name_uz: d.data.name_uz,
+        name_ru: d.data.name_ru,
+        price: d.data.price,
+      });
+      if (error) applyError = "apply";
+    }
+  } else if (kind === "product_update") {
+    const d = productUpdateSchema.safeParse(payload);
+    if (!d.success) {
+      applyError = "payload";
+    } else {
+      const { data: product } = await supabase
+        .from("products")
+        .select("id")
+        .eq("id", d.data.product_id)
+        .eq("store_id", storeId)
+        .maybeSingle();
+      if (!product) {
+        applyError = "payload";
+      } else {
+        const { error } = await supabase
+          .from("products")
+          .update({
+            name_uz: d.data.name_uz,
+            name_ru: d.data.name_ru,
+            price: d.data.price,
+            is_available: d.data.is_available,
+          })
+          .eq("id", d.data.product_id);
+        if (error) applyError = "apply";
+      }
+    }
+  } else if (kind === "promo_create") {
+    const d = promoCreateSchema.safeParse(payload);
+    if (!d.success) {
+      applyError = "payload";
+    } else {
+      const { error } = await supabase.from("promos").insert({
+        store_id: storeId,
+        title_uz: d.data.title_uz,
+        title_ru: d.data.title_ru,
+        description_uz: nullable(d.data.description_uz),
+        description_ru: nullable(d.data.description_ru),
+        starts_at: d.data.starts_at,
+        ends_at: d.data.ends_at,
+        is_active: true,
+      });
+      if (error) applyError = "apply";
+    }
+  } else {
+    applyError = "payload";
+  }
+
+  if (applyError) redirect(`/admin/moderatsiya?xato=${applyError}`);
+
+  const { error: markError } = await supabase
+    .from("change_requests")
+    .update({
+      status: "approved",
+      reviewed_by: actor.id,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", requestId);
+  if (markError) redirect("/admin/moderatsiya?xato=apply");
+
+  await logAudit({
+    actorId: actor.id,
+    action: "request.approve",
+    entity: "change_request",
+    entityId: requestId,
+    details: { kind, store_id: storeId },
+  });
+  redirect("/admin/moderatsiya?ok=approved");
+}
+
+/** Reject a pending proposal with a mandatory reason (`review_note`). */
+export async function rejectRequestAction(formData: FormData): Promise<void> {
+  const actor = await requireAdmin();
+  const parsed = moderationRejectSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/admin/moderatsiya?xato=input");
+  const { request_id: requestId, review_note: reviewNote } = parsed.data;
+
+  const supabase = await createClient();
+  const { data: request } = await supabase
+    .from("change_requests")
+    .select("id, kind, status")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (!request) redirect("/admin/moderatsiya?xato=input");
+  if (request.status !== "pending") {
+    redirect("/admin/moderatsiya?xato=not_pending");
+  }
+
+  const { error } = await supabase
+    .from("change_requests")
+    .update({
+      status: "rejected",
+      review_note: reviewNote,
+      reviewed_by: actor.id,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", requestId);
+  if (error) redirect("/admin/moderatsiya?xato=apply");
+
+  await logAudit({
+    actorId: actor.id,
+    action: "request.reject",
+    entity: "change_request",
+    entityId: requestId,
+    details: { kind: request.kind as string },
+  });
+  redirect("/admin/moderatsiya?ok=rejected");
 }

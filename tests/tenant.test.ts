@@ -106,4 +106,14 @@ describe("promoCreateSchema", () => {
         .success,
     ).toBe(false);
   });
+
+  it("re-validates a stored ISO payload (moderation round-trip)", () => {
+    const first = promoCreateSchema.safeParse(base);
+    expect(first.success).toBe(true);
+    if (first.success) {
+      const second = promoCreateSchema.safeParse(first.data);
+      expect(second.success).toBe(true);
+      if (second.success) expect(second.data).toEqual(first.data);
+    }
+  });
 });

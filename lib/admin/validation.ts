@@ -87,6 +87,19 @@ export const zoneSchema = z.object({
 });
 export type ZoneInput = z.infer<typeof zoneSchema>;
 
+/* ------------------------ moderation (Stage 4.2) ------------------------ */
+
+export const requestIdSchema = z.object({
+  request_id: z.coerce.number().int().positive(),
+});
+export type RequestIdInput = z.infer<typeof requestIdSchema>;
+
+export const moderationRejectSchema = z.object({
+  request_id: z.coerce.number().int().positive(),
+  review_note: z.string().trim().min(1).max(300),
+});
+export type ModerationRejectInput = z.infer<typeof moderationRejectSchema>;
+
 /* ---------------------- users / roles (Stage 3.4) ---------------------- */
 
 export const userRoleSchema = z.object({

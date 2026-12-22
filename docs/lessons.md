@@ -20,6 +20,7 @@ that prevents it next time. Newest first.
 - 2026-12-22 — Native `<select>` popups and `window.confirm` slipped into the admin forms even though the catalog had already solved the same look; the developer caught it in review → Rule: no native `<select>` or browser dialogs anywhere — use `FilterSelect` / `SelectField` and the centred `DeleteForm` modal; the rules live in docs/DESIGN.md and every UI diff is grepped for `<select` and `window.confirm`.
 - 2026-12-22 — A store could be saved with floor 1 and a zone of floor 3: the map drew the zone on floor 3 while the card said «1-qavat» → Rule: when two fields must agree, derive one from the other in the UI (linked selects) AND re-check the relation in the Server Action (`zone.floor_id === floor_id`); fix inconsistent demo rows with a one-off script and report them.
 - 2026-12-22 — Back / manage / edit / reset links were written as bare mono text with arrows, so users read them as body text, not buttons; the developer flagged it twice → Rule: action links use the pill buttons from `components/pill.ts` (admin rows: `adminBtnGhostSm`); recorded in docs/DESIGN.md §3b.
+- 2026-12-22 — `/admin/moderatsiya` returned 500: PostgREST could not embed `profiles` into `change_requests` because two FKs point to profiles (`submitted_by` and `reviewed_by`) → Rule: disambiguate with the column hint (`submitter:profiles!submitted_by(full_name)`); when an embed 500s, check the FK count first.
 
 <!--
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>

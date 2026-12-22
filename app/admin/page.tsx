@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { getPendingRequestsCount } from "@/lib/admin/queries";
 import { isAdminRole, isSuperadminRole } from "@/lib/auth";
 import { requireUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
@@ -22,11 +23,12 @@ export default async function AdminHomePage() {
   // The layout renders the 403 notice for a wrong role — skip the queries.
   if (!isAdminRole(user.role)) return null;
 
-  const [stores, promos, categories, floors] = await Promise.all([
+  const [stores, promos, categories, floors, pendingCount] = await Promise.all([
     getStoresCount(),
     getActivePromos(lang),
     getCategories(lang),
     getFloors(lang),
+    getPendingRequestsCount(),
   ]);
 
   const stats = [
@@ -41,6 +43,10 @@ export default async function AdminHomePage() {
     { href: "/admin/kategoriyalar", label: t.admin.navCategories },
     { href: "/admin/aksiyalar", label: t.admin.navPromos },
     { href: "/admin/qavatlar", label: t.admin.navFloors },
+    {
+      href: "/admin/moderatsiya",
+      label: `${t.admin.navModeration} (${pendingCount})`,
+    },
     ...(isSuperadminRole(user.role)
       ? [{ href: "/admin/foydalanuvchilar", label: t.admin.navUsers }]
       : []),

@@ -1,9 +1,8 @@
 ## Now
-Stage 4.1 polish done: cabinet split into details / products / promos pages (proposal forms on top, active promos list), action links are pill buttons site-wide, allowedDevOrigins set for LAN dev; v0.3.0 is on origin. Next: 4.2 — `/admin/moderatsiya` (approve/reject with reason, apply to base tables, audit_log); awaiting the developer's OK.
+Stage 4.2 done: `/admin/moderatsiya` — approve (payload re-validated and applied to stores/products/promos, audit) or reject with a required reason; history list; dashboard pending count; RLS checks extended to 25. Next: 4.3 — events (verify all 6 types are emitted from the UI); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Stage 4 (0.4.0): `/admin/moderatsiya` — approve/reject change_requests with reason; apply payload to stores/products/promos; audit_log
 - [ ] Stage 4 (0.4.0): events — verify all 6 event types are emitted from the UI (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`)
 - [ ] Stage 4 (0.4.0): `/admin/analitika` — day/week/month reports from `events` (superadmin + content_manager)
 - [ ] Stage 4 (0.4.0): tests + release 0.4.0 (CHANGELOG, tag, push)

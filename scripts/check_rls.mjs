@@ -156,6 +156,63 @@ const adminUpdate = await rest(`profiles?id=eq.${uid["tenant2@newmall.uz"]}`, { 
 check("superadmin updates profiles", adminUpdate.ok && Array.isArray(adminUpdate.data) && adminUpdate.data.length === 1);
 check(`superadmin reads all store links (${totalLinks})`, count(await rest("store_tenants?select=store_id", { token: superadmin })) === totalLinks);
 
+/* ---------------------------- moderation (4.2) ---------------------------- */
+const testRequest = await rest("change_requests", {
+  method: "POST",
+  service: true,
+  headers: { Prefer: "return=representation" },
+  body: {
+    store_id: sid["nur-moda"],
+    submitted_by: uid["tenant1@newmall.uz"],
+    kind: "store_update",
+    payload: {},
+  },
+});
+const testRequestId = testRequest.data?.[0]?.id;
+check(
+  "tenant cannot update change_requests",
+  blocked(
+    await rest(`change_requests?id=eq.${testRequestId}`, {
+      method: "PATCH",
+      token: tenant1,
+      headers: { Prefer: "return=representation" },
+      body: { status: "approved" },
+    }),
+  ),
+);
+check(
+  "anon cannot insert change_requests",
+  !(
+    await rest("change_requests", {
+      method: "POST",
+      body: {
+        store_id: sid["nur-moda"],
+        submitted_by: uid["tenant1@newmall.uz"],
+        kind: "store_update",
+        payload: {},
+      },
+    })
+  ).ok,
+);
+const managerReview = await rest(`change_requests?id=eq.${testRequestId}`, {
+  method: "PATCH",
+  token: manager,
+  headers: { Prefer: "return=representation" },
+  body: { status: "approved", review_note: "rls check" },
+});
+check(
+  "manager can review change_requests",
+  managerReview.ok &&
+    Array.isArray(managerReview.data) &&
+    managerReview.data.length === 1,
+);
+if (testRequestId) {
+  await rest(`change_requests?id=eq.${testRequestId}`, {
+    method: "DELETE",
+    service: true,
+  });
+}
+
 console.log(failures === 0 ? "\nRLS check: all checks passed" : `\nRLS check: ${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);
 

@@ -284,6 +284,116 @@ export async function getAdminPromo(
   return data ? mapPromo(lang, data) : null;
 }
 
+/* ------------------------- moderation (Stage 4.2) ------------------------- */
+
+export type ModerationKind =
+  | "store_update"
+  | "product_add"
+  | "product_update"
+  | "promo_create";
+export type ModerationStatus = "pending" | "approved" | "rejected";
+
+export type AdminRequest = {
+  id: number;
+  kind: ModerationKind;
+  status: ModerationStatus;
+  payload: Record<string, unknown>;
+  reviewNote: string;
+  createdAt: string;
+  reviewedAt: string;
+  storeId: number;
+  storeName: string;
+  storeSlug: string;
+  submitterName: string;
+  /** Current product row for a `product_update` (before the proposal). */
+  product: { id: number; name_uz: string; name_ru: string; price: number } | null;
+};
+
+function mapRequest(lang: Lang, row: Record<string, unknown>): AdminRequest {
+  const store = first(
+    row.store as { slug?: string; name_uz?: string; name_ru?: string } | null,
+  );
+  const submitter = first(row.submitter as { full_name?: string | null } | null);
+  return {
+    id: row.id as number,
+    kind: row.kind as ModerationKind,
+    status: row.status as ModerationStatus,
+    payload: (row.payload as Record<string, unknown> | null) ?? {},
+    reviewNote: (row.review_note as string | null) ?? "",
+    createdAt: row.created_at as string,
+    reviewedAt: (row.reviewed_at as string | null) ?? "",
+    storeId: row.store_id as number,
+    storeName: store ? pick(lang, store.name_uz ?? "", store.name_ru ?? "") : "",
+    storeSlug: store?.slug ?? "",
+    submitterName: submitter?.full_name ?? "",
+    product: null,
+  };
+}
+
+/**
+ * Moderation queue: pending requests plus the recent review history.
+ * Admins read every row through RLS (`change_requests_admin_all`).
+ */
+export async function getAdminRequests(
+  lang: Lang,
+): Promise<{ pending: AdminRequest[]; history: AdminRequest[] }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("change_requests")
+    .select(
+      "id, kind, status, payload, review_note, created_at, reviewed_at, store_id, store:stores(slug, name_uz, name_ru), submitter:profiles!submitted_by(full_name)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(`getAdminRequests: ${error.message}`);
+
+  const all = (data ?? []).map((row) => mapRequest(lang, row));
+  const pending = all.filter((request) => request.status === "pending");
+  const history = all
+    .filter((request) => request.status !== "pending")
+    .slice(0, 20);
+
+  const productIds = pending
+    .filter((request) => request.kind === "product_update")
+    .map((request) => Number(request.payload.product_id))
+    .filter((id) => Number.isInteger(id) && id > 0);
+  if (productIds.length > 0) {
+    const { data: products } = await supabase
+      .from("products")
+      .select("id, name_uz, name_ru, price")
+      .in("id", productIds);
+    const byId = new Map(
+      (products ?? []).map((product) => [
+        product.id as number,
+        {
+          id: product.id as number,
+          name_uz: product.name_uz as string,
+          name_ru: product.name_ru as string,
+          price: Number(product.price),
+        },
+      ]),
+    );
+    for (const request of pending) {
+      if (request.kind === "product_update") {
+        request.product =
+          byId.get(Number(request.payload.product_id)) ?? null;
+      }
+    }
+  }
+
+  return { pending, history };
+}
+
+export async function getPendingRequestsCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("change_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending");
+  if (error) throw new Error(`getPendingRequestsCount: ${error.message}`);
+  return count ?? 0;
+}
+
 /* ---------------------------- users (Stage 3.4) ---------------------------- */
 
 export type AdminUser = {

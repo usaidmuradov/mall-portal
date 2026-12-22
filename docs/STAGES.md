@@ -44,8 +44,8 @@
 **Maqsad:** `/kabinet`, moderatsiya navbati, analitika hisobotlari.
 **Vazifalar:**
 - [ ] Kabinet: o'z do'koni(lari), do'kon maydonlari, mahsulot/narx, aksiya tahriri → `change_requests` (pending)
-- [ ] `/admin/moderatsiya`: tasdiq/rad (sabab bilan); tasdiqlanganda o'zgarish asosiy jadvalga yoziladi; `audit_log`
-- [ ] Ijarachi taklif holatini ko'radi (tasdiqda / tasdiqlangan / rad etilgan)
+- [x] `/admin/moderatsiya`: tasdiq/rad (sabab bilan); tasdiqlanganda o'zgarish asosiy jadvalga yoziladi; `audit_log`
+- [x] Ijarachi taklif holatini ko'radi (tasdiqda / tasdiqlangan / rad etilgan)
 - [ ] `events` yig'ish (6 voqea): `POST /api/events` + server tomonda tekshirish
 - [ ] `/admin/analitika`: kun/hafta/oy kesimida (superadmin + content_manager)
 - [ ] Testlar: moderatsiya oqimi, huquqlar, hisobot so'rovlari
