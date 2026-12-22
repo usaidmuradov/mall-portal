@@ -1,0 +1,93 @@
+import { z } from "zod";
+
+/** Checkbox from FormData: present ("on") → true, absent → false. */
+const checkbox = z.preprocess(
+  (value) => value === "on" || value === "true" || value === true,
+  z.boolean(),
+);
+
+/** URL-safe slug: lowercase Latin letters, digits and single hyphens. */
+export const slugField = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(60);
+
+export const storeSchema = z.object({
+  slug: slugField,
+  name_uz: z.string().trim().min(1).max(80),
+  name_ru: z.string().trim().min(1).max(80),
+  category_id: z.coerce.number().int().positive(),
+  floor_id: z.coerce.number().int().positive(),
+  zone_id: z.preprocess(
+    (value) =>
+      value === "" || value === null || value === undefined
+        ? null
+        : Number(value),
+    z.number().int().positive().nullable(),
+  ),
+  description_uz: z.string().trim().max(400).optional().default(""),
+  description_ru: z.string().trim().max(400).optional().default(""),
+  phone: z.string().trim().max(40).optional().default(""),
+  telegram_url: z.string().trim().max(120).optional().default(""),
+  hours: z.string().trim().max(60).optional().default(""),
+  is_active: checkbox,
+});
+export type StoreInput = z.infer<typeof storeSchema>;
+
+export const categorySchema = z.object({
+  slug: slugField,
+  name_uz: z.string().trim().min(1).max(60),
+  name_ru: z.string().trim().min(1).max(60),
+  sort_order: z.coerce.number().int().min(0).max(999),
+});
+export type CategoryInput = z.infer<typeof categorySchema>;
+
+/** datetime-local value ("YYYY-MM-DDTHH:mm") → ISO string. */
+const dateTimeInput = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((value) => !Number.isNaN(Date.parse(value)))
+  .transform((value) => new Date(value).toISOString());
+
+export const promoSchema = z
+  .object({
+    store_id: z.coerce.number().int().positive(),
+    title_uz: z.string().trim().min(1).max(80),
+    title_ru: z.string().trim().min(1).max(80),
+    description_uz: z.string().trim().max(300).optional().default(""),
+    description_ru: z.string().trim().max(300).optional().default(""),
+    starts_at: dateTimeInput,
+    ends_at: dateTimeInput,
+    is_active: checkbox,
+  })
+  .refine((value) => value.ends_at >= value.starts_at, { path: ["ends_at"] });
+export type PromoInput = z.infer<typeof promoSchema>;
+
+export const floorSchema = z.object({
+  name_uz: z.string().trim().min(1).max(40),
+  name_ru: z.string().trim().min(1).max(40),
+});
+export type FloorInput = z.infer<typeof floorSchema>;
+
+/** SVG polygon points: at least 3 "x,y" pairs separated by spaces. */
+export function polygonOk(value: string): boolean {
+  const points = value.trim().split(/\s+/);
+  if (points.length < 3) return false;
+  return points.every((point) => /^\d+(\.\d+)?,\d+(\.\d+)?$/.test(point));
+}
+
+export const zoneSchema = z.object({
+  label: z.string().trim().max(40).optional().default(""),
+  polygon: z.string().trim().min(1).max(4000).refine(polygonOk),
+});
+export type ZoneInput = z.infer<typeof zoneSchema>;
+
+/** ISO timestamp → value for <input type="datetime-local"> (server local time). */
+export function toLocalInput(iso: string): string {
+  const date = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}

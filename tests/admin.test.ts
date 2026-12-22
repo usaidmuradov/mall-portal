@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  categorySchema,
+  polygonOk,
+  promoSchema,
+  storeSchema,
+  toLocalInput,
+  zoneSchema,
+} from "@/lib/admin/validation";
+
+const store = {
+  slug: "Test-Dokon",
+  name_uz: "Test Do'kon",
+  name_ru: "Тест Дўкон",
+  category_id: "2",
+  floor_id: "1",
+  zone_id: "",
+  description_uz: "Tavsif",
+  description_ru: "",
+  phone: "",
+  telegram_url: "",
+  hours: "10:00-22:00",
+  is_active: "on",
+};
+
+describe("storeSchema", () => {
+  it("accepts a valid store and normalises slug, numbers and checkbox", () => {
+    const parsed = storeSchema.safeParse(store);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.slug).toBe("test-dokon");
+      expect(parsed.data.category_id).toBe(2);
+      expect(parsed.data.zone_id).toBeNull();
+      expect(parsed.data.is_active).toBe(true);
+    }
+  });
+
+  it("treats a missing checkbox as inactive", () => {
+    const withoutActive: Record<string, string> = { ...store };
+    delete withoutActive.is_active;
+    const parsed = storeSchema.safeParse(withoutActive);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.is_active).toBe(false);
+  });
+
+  it("rejects a bad slug or a missing category", () => {
+    expect(storeSchema.safeParse({ ...store, slug: "Bad Slug!" }).success).toBe(
+      false,
+    );
+    expect(
+      storeSchema.safeParse({ ...store, category_id: "" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("categorySchema, zoneSchema, polygonOk", () => {
+  it("validates a category", () => {
+    const ok = categorySchema.safeParse({
+      slug: "yangi-kategoriya",
+      name_uz: "Yangi",
+      name_ru: "Новая",
+      sort_order: "10",
+    });
+    expect(ok.success).toBe(true);
+    if (ok.success) expect(ok.data.sort_order).toBe(10);
+  });
+
+  it("checks polygon points", () => {
+    expect(polygonOk("40,40 210,40 210,170 40,170")).toBe(true);
+    expect(polygonOk("40,40 210,40")).toBe(false);
+    expect(polygonOk("hello world, again")).toBe(false);
+    expect(
+      zoneSchema.safeParse({ label: "Do'kon A", polygon: "0,0 10,0 10,10" })
+        .success,
+    ).toBe(true);
+    expect(zoneSchema.safeParse({ label: "", polygon: "bad" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("promoSchema", () => {
+  const base = {
+    store_id: "3",
+    title_uz: "Chegirma",
+    title_ru: "Скидка",
+    description_uz: "",
+    description_ru: "",
+    starts_at: "2026-12-22T09:00",
+    ends_at: "2026-12-29T09:00",
+    is_active: "on",
+  };
+
+  it("converts datetime-local values to ISO strings", () => {
+    const parsed = promoSchema.safeParse(base);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.starts_at).toBe(
+        new Date("2026-12-22T09:00").toISOString(),
+      );
+    }
+  });
+
+  it("requires ends_at >= starts_at", () => {
+    expect(
+      promoSchema.safeParse({ ...base, ends_at: "2026-12-01T09:00" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("toLocalInput", () => {
+  it("formats a local date as YYYY-MM-DDTHH:mm", () => {
+    expect(toLocalInput(new Date(2026, 0, 5, 9, 7).toISOString())).toBe(
+      "2026-01-05T09:07",
+    );
+  });
+});

@@ -1,0 +1,284 @@
+import type { Lang } from "@/lib/i18n";
+import { pick } from "@/lib/queries";
+import { createClient } from "@/lib/supabase/server";
+
+/*
+ * Admin read queries (Server Components under /admin). They run with the
+ * signed-in admin's session, so RLS (`*_admin_all`, `is_admin()`) decides
+ * what is visible — no service key here.
+ */
+
+function first<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
+
+export type AdminStoreListItem = {
+  id: number;
+  slug: string;
+  name: string;
+  categoryName: string;
+  floorNumber: number;
+  isActive: boolean;
+};
+
+export async function getAdminStores(
+  lang: Lang,
+): Promise<AdminStoreListItem[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("stores")
+    .select(
+      "id, slug, name_uz, name_ru, is_active, category:categories(name_uz, name_ru), floor:floors(number)",
+    )
+    .order("id");
+  if (error) throw new Error(`getAdminStores: ${error.message}`);
+
+  return (data ?? []).map((row) => {
+    const category = first(row.category);
+    const floor = first(row.floor);
+    return {
+      id: row.id as number,
+      slug: row.slug as string,
+      name: pick(lang, row.name_uz as string, row.name_ru as string),
+      categoryName: category
+        ? pick(lang, category.name_uz as string, category.name_ru as string)
+        : "",
+      floorNumber: floor ? (floor.number as number) : 0,
+      isActive: Boolean(row.is_active),
+    };
+  });
+}
+
+export type AdminStore = {
+  id: number;
+  slug: string;
+  name_uz: string;
+  name_ru: string;
+  category_id: number;
+  floor_id: number;
+  zone_id: number | null;
+  description_uz: string;
+  description_ru: string;
+  phone: string;
+  telegram_url: string;
+  hours: string;
+  is_active: boolean;
+};
+
+export async function getAdminStore(id: number): Promise<AdminStore | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("stores")
+    .select(
+      "id, slug, name_uz, name_ru, category_id, floor_id, zone_id, description_uz, description_ru, phone, telegram_url, hours, is_active",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`getAdminStore: ${error.message}`);
+  if (!data) return null;
+
+  return {
+    id: data.id as number,
+    slug: data.slug as string,
+    name_uz: data.name_uz as string,
+    name_ru: data.name_ru as string,
+    category_id: data.category_id as number,
+    floor_id: data.floor_id as number,
+    zone_id: (data.zone_id as number | null) ?? null,
+    description_uz: (data.description_uz as string | null) ?? "",
+    description_ru: (data.description_ru as string | null) ?? "",
+    phone: (data.phone as string | null) ?? "",
+    telegram_url: (data.telegram_url as string | null) ?? "",
+    hours: (data.hours as string | null) ?? "",
+    is_active: Boolean(data.is_active),
+  };
+}
+
+export type AdminCategory = {
+  id: number;
+  slug: string;
+  name_uz: string;
+  name_ru: string;
+  sort_order: number;
+};
+
+export async function getAdminCategories(): Promise<AdminCategory[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, slug, name_uz, name_ru, sort_order")
+    .order("sort_order")
+    .order("id");
+  if (error) throw new Error(`getAdminCategories: ${error.message}`);
+
+  return (data ?? []).map((row) => ({
+    id: row.id as number,
+    slug: row.slug as string,
+    name_uz: row.name_uz as string,
+    name_ru: row.name_ru as string,
+    sort_order: row.sort_order as number,
+  }));
+}
+
+export type AdminFloor = {
+  id: number;
+  number: number;
+  name_uz: string;
+  name_ru: string;
+};
+
+export async function getAdminFloors(): Promise<AdminFloor[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("floors")
+    .select("id, number, name_uz, name_ru")
+    .order("number");
+  if (error) throw new Error(`getAdminFloors: ${error.message}`);
+
+  return (data ?? []).map((row) => ({
+    id: row.id as number,
+    number: row.number as number,
+    name_uz: row.name_uz as string,
+    name_ru: row.name_ru as string,
+  }));
+}
+
+export type AdminZone = {
+  id: number;
+  floor_id: number;
+  code: string;
+  label: string;
+  polygon: string;
+  floorNumber: number;
+  storeSlug: string | null;
+};
+
+function mapZone(row: {
+  id: unknown;
+  floor_id: unknown;
+  code: unknown;
+  label: unknown;
+  polygon: unknown;
+  floor?: unknown;
+  store?: unknown;
+}): AdminZone {
+  const floor = first(row.floor as { number?: number } | null);
+  const store = first(row.store as { slug?: string } | null);
+  return {
+    id: row.id as number,
+    floor_id: row.floor_id as number,
+    code: row.code as string,
+    label: (row.label as string | null) ?? "",
+    polygon: row.polygon as string,
+    floorNumber: floor?.number ?? 0,
+    storeSlug: store?.slug ?? null,
+  };
+}
+
+export async function getAdminZones(): Promise<AdminZone[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("zones")
+    .select(
+      "id, floor_id, code, label, polygon, floor:floors(number), store:stores(slug)",
+    )
+    .order("code");
+  if (error) throw new Error(`getAdminZones: ${error.message}`);
+  return (data ?? []).map(mapZone);
+}
+
+export async function getAdminZone(id: number): Promise<AdminZone | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("zones")
+    .select(
+      "id, floor_id, code, label, polygon, floor:floors(number), store:stores(slug)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`getAdminZone: ${error.message}`);
+  return data ? mapZone(data) : null;
+}
+
+export type PromoStatus = "off" | "pending" | "live" | "expired";
+
+export type AdminPromo = {
+  id: number;
+  store_id: number;
+  title_uz: string;
+  title_ru: string;
+  description_uz: string;
+  description_ru: string;
+  starts_at: string;
+  ends_at: string;
+  is_active: boolean;
+  status: PromoStatus;
+  storeSlug: string;
+  storeName: string;
+};
+
+function promoStatus(
+  isActive: boolean,
+  startsAt: string,
+  endsAt: string,
+): PromoStatus {
+  if (!isActive) return "off";
+  const now = Date.now();
+  if (new Date(startsAt).getTime() > now) return "pending";
+  if (new Date(endsAt).getTime() < now) return "expired";
+  return "live";
+}
+
+function mapPromo(lang: Lang, row: Record<string, unknown>): AdminPromo {
+  const store = first(
+    row.store as { slug?: string; name_uz?: string; name_ru?: string } | null,
+  );
+  const isActive = Boolean(row.is_active);
+  const startsAt = row.starts_at as string;
+  const endsAt = row.ends_at as string;
+  return {
+    id: row.id as number,
+    store_id: row.store_id as number,
+    title_uz: row.title_uz as string,
+    title_ru: row.title_ru as string,
+    description_uz: (row.description_uz as string | null) ?? "",
+    description_ru: (row.description_ru as string | null) ?? "",
+    starts_at: startsAt,
+    ends_at: endsAt,
+    is_active: isActive,
+    status: promoStatus(isActive, startsAt, endsAt),
+    storeSlug: store?.slug ?? "",
+    storeName: store
+      ? pick(lang, store.name_uz ?? "", store.name_ru ?? "")
+      : "",
+  };
+}
+
+export async function getAdminPromos(lang: Lang): Promise<AdminPromo[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("promos")
+    .select(
+      "id, store_id, title_uz, title_ru, description_uz, description_ru, starts_at, ends_at, is_active, store:stores(slug, name_uz, name_ru)",
+    )
+    .order("ends_at", { ascending: false });
+  if (error) throw new Error(`getAdminPromos: ${error.message}`);
+  return (data ?? []).map((row) => mapPromo(lang, row));
+}
+
+export async function getAdminPromo(
+  lang: Lang,
+  id: number,
+): Promise<AdminPromo | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("promos")
+    .select(
+      "id, store_id, title_uz, title_ru, description_uz, description_ru, starts_at, ends_at, is_active, store:stores(slug, name_uz, name_ru)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`getAdminPromo: ${error.message}`);
+  return data ? mapPromo(lang, data) : null;
+}

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { isRole, type Role } from "@/lib/auth";
+import { isAdminRole, isRole, type Role } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthUser = {
@@ -40,5 +40,15 @@ export async function getAuthUser(): Promise<AuthUser | null> {
 export async function requireUser(): Promise<AuthUser> {
   const user = await getAuthUser();
   if (!user) redirect("/login");
+  return user;
+}
+
+/**
+ * Guard for admin Server Actions: only superadmin / content_manager. Anyone
+ * else is sent to /login. RLS stays the second layer for the actual write.
+ */
+export async function requireAdmin(): Promise<AuthUser> {
+  const user = await getAuthUser();
+  if (!user || !isAdminRole(user.role)) redirect("/login");
   return user;
 }

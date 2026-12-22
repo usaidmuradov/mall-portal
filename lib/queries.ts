@@ -22,7 +22,7 @@ export type PromoCard = {
   storeName: string;
 };
 
-function pick(lang: Lang, uz: string | null, ru: string | null): string {
+export function pick(lang: Lang, uz: string | null, ru: string | null): string {
   return (lang === "ru" ? ru : uz) ?? uz ?? ru ?? "";
 }
 

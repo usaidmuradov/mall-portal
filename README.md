@@ -19,7 +19,7 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 ## Holat: Faza 4 (Build) — Stage 1 (0.1.0) va Stage 2 (0.2.0) tayyor
 
-Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) boshlangan: auth poydevori (login/logout, sessiya, demo akkauntlar) tayyor; keyingi qadamlar — rol darvozalari, admin panel va ijarachi kabineti. Keyin: analitika (0.4.0), xavfsizlik (0.5.0), deploy (1.0.0).
+Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) davom etmoqda: auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali) tayyor; keyingi qadam — foydalanuvchilar/rollar boshqaruvi (superadmin). Keyin: ijarachi kabineti va analitika (0.4.0), xavfsizlik (0.5.0), deploy (1.0.0).
 
 ### Demo akkauntlar (Stage 3)
 

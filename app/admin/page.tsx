@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { isAdminRole } from "@/lib/auth";
 import { requireUser } from "@/lib/auth/session";
@@ -35,6 +36,13 @@ export default async function AdminHomePage() {
     { label: t.admin.statsFloors, value: floors.length },
   ];
 
+  const sections = [
+    { href: "/admin/dokonlar", label: t.admin.navStores },
+    { href: "/admin/kategoriyalar", label: t.admin.navCategories },
+    { href: "/admin/aksiyalar", label: t.admin.navPromos },
+    { href: "/admin/qavatlar", label: t.admin.navFloors },
+  ];
+
   return (
     <>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -52,9 +60,22 @@ export default async function AdminHomePage() {
           </div>
         ))}
       </dl>
-      <p className="mt-8 rounded-2xl border border-dashed border-border bg-surface p-6 text-sm text-muted">
-        {t.admin.soon}
-      </p>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {sections.map((section) => (
+          <Link
+            key={section.href}
+            href={section.href}
+            className="rounded-2xl border border-border bg-surface p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift"
+          >
+            <p className="font-display text-lg font-semibold tracking-tight">
+              {section.label}
+            </p>
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              {t.admin.navOpen} →
+            </p>
+          </Link>
+        ))}
+      </div>
     </>
   );
 }

@@ -88,6 +88,14 @@
 - **Tekshiruv savoli:** Nega serverda `getSession()` emas, `auth.getUser()` ishlatamiz va Next 16 da `proxy.ts` qanday vazifani bajaradi?
 - **Holat:** needs review
 
+## 2026-12-22 — Admin CRUD: `<form action={serverAction}>` + `?xato=`; yozuv admin sessiyasi bilan (RLS), audit — service key bilan
+- **Faza / stage:** 4 (Stage 3.3 / Admin CRUD)
+- **Qaror / vaziyat:** Barcha admin formalari oddiy server-rendered `<form action={serverAction}>` — JS talab qilmaydi; zod tekshiruvi serverda; xatolar `?xato=<kod>` bilan qaytadi. Yozishlar adminning o'z sessiyasi bilan ketadi (RLS `*_admin_all` → `is_admin()` ikkinchi qatlam); `audit_log` ga yozuv esa service-role client bilan (chunki unga INSERT siyosati yo'q, faqat admin o'qiy oladi). `stores.search_text` har saqlashda `buildSearchText(...)` bilan qayta hisoblanadi.
+- **Nega:** Kam kod, progressive enhancement (forma JS o'chsa ham ishlaydi), validatsiya faqat bitta joyda (server), huquq ikki qatlamda (action `requireAdmin()` + RLS). Audit yozuvi muvaffaqiyatli amaldan keyin ketadi.
+- **Muqobil:** Har entity uchun client `useActionState` formalari — ko'proq kod, bir xil natija; to'g'ridan-to'g'ri service key bilan yozish — RLS ni chetlab o'tadi, xavfsizlik qatlami yo'qoladi.
+- **Tekshiruv savoli:** Nega CRUD yozuvlarini service key bilan emas, adminning o'z sessiyasi bilan qilamiz va `audit_log` nega boshqacha?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**
