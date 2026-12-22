@@ -1,9 +1,8 @@
 ## Now
-Stage 4.2 done: `/admin/moderatsiya` — approve (payload re-validated and applied to stores/products/promos, audit) or reject with a required reason; history list; dashboard pending count; RLS checks extended to 25. Next: 4.3 — events (verify all 6 types are emitted from the UI); awaiting the developer's OK.
+Stage 4.3 done: moderation shows a before → after diff for store updates; all 6 analytics events are now emitted from the UI (search, store_card_view, contact_click added; map_open, floor_switch, promo_view already existed). Next: 4.4 — `/admin/analitika` (day/week/month reports); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Stage 4 (0.4.0): events — verify all 6 event types are emitted from the UI (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`)
 - [ ] Stage 4 (0.4.0): `/admin/analitika` — day/week/month reports from `events` (superadmin + content_manager)
 - [ ] Stage 4 (0.4.0): tests + release 0.4.0 (CHANGELOG, tag, push)
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21

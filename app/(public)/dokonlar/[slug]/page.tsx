@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import ContactLink from "@/components/ContactLink";
 import Reveal from "@/components/Reveal";
+import StoreViewTracker from "@/components/StoreViewTracker";
 import { pillGhost } from "@/components/pill";
 import { formatDate, formatMoney, telegramLink } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
@@ -37,6 +39,7 @@ export default async function StorePage({ params }: { params: StoreParams }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
+      <StoreViewTracker storeId={store.id} />
       <Link href="/dokonlar" className={pillGhost}>
         ← {t.store.back}
       </Link>
@@ -76,12 +79,14 @@ export default async function StorePage({ params }: { params: StoreParams }) {
               <dt className={labelClass}>{t.store.phoneLabel}</dt>
               <dd className="mt-1.5 font-medium">
                 {store.phone !== "" ? (
-                  <a
+                  <ContactLink
                     href={telHref}
+                    kind="phone"
+                    storeId={store.id}
                     className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-muted"
                   >
                     {store.phone}
-                  </a>
+                  </ContactLink>
                 ) : (
                   "—"
                 )}
@@ -91,14 +96,15 @@ export default async function StorePage({ params }: { params: StoreParams }) {
               <dt className={labelClass}>{t.store.telegramLabel}</dt>
               <dd className="mt-1.5 font-medium">
                 {telegram.href !== "" ? (
-                  <a
+                  <ContactLink
                     href={telegram.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    kind="telegram"
+                    storeId={store.id}
+                    external
                     className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-muted"
                   >
                     {telegram.label}
-                  </a>
+                  </ContactLink>
                 ) : (
                   "—"
                 )}

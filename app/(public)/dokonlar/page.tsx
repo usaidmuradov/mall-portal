@@ -5,6 +5,7 @@ import FilterSelect from "@/components/FilterSelect";
 import Reveal from "@/components/Reveal";
 import { pillGhost } from "@/components/pill";
 import SearchBox from "@/components/SearchBox";
+import SearchEventTracker from "@/components/SearchEventTracker";
 import StoreCard from "@/components/StoreCard";
 import { format, getDictionary } from "@/lib/i18n";
 import { getCatalogStores, getCategories, getFloors } from "@/lib/queries";
@@ -114,6 +115,7 @@ export default async function CatalogPage({
         >
           {t.catalog.searchButton}
         </button>
+        <SearchEventTracker />
       </form>
 
       <div className="mt-6 flex items-center justify-between gap-4">

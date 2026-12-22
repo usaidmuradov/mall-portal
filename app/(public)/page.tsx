@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import PromoCard from "@/components/PromoCard";
 import Reveal from "@/components/Reveal";
+import SearchEventTracker from "@/components/SearchEventTracker";
 import { pillGhost } from "@/components/pill";
 import SearchBox from "@/components/SearchBox";
 import { formatDate } from "@/lib/format";
@@ -62,6 +63,7 @@ export default async function HomePage() {
               >
                 {t.home.searchButton}
               </button>
+              <SearchEventTracker />
             </form>
           </Reveal>
 
