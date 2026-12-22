@@ -6,16 +6,20 @@ import { logAudit } from "@/lib/admin/audit";
 import {
   categorySchema,
   floorSchema,
+  inviteErrorCode,
   moderationRejectSchema,
   promoSchema,
   requestIdSchema,
   storeSchema,
+  userInviteSchema,
   userRoleSchema,
   userStoresSchema,
   zoneSchema,
 } from "@/lib/admin/validation";
 import { requireAdmin, requireSuperadmin } from "@/lib/auth/session";
 import { buildSearchText } from "@/lib/search";
+import { requestOrigin } from "@/lib/site";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   productAddSchema,
@@ -406,6 +410,52 @@ export async function updateUserStoresAction(formData: FormData): Promise<void> 
     details: { stores: storeIds },
   });
   redirect("/admin/foydalanuvchilar");
+}
+
+/**
+ * Superadmin invites a new account by email (ARCHITECTURE §4.4,
+ * OPEN_QUESTIONS #23): Supabase Auth sends an invite link, the invitee sets
+ * their own password on /parol and lands in the cabinet (or the admin panel).
+ * The Auth Admin API needs the service-role key, so the call runs here after
+ * the role check; `handle_new_user` already created the profile as tenant.
+ */
+export async function inviteUserAction(formData: FormData): Promise<void> {
+  const actor = await requireSuperadmin();
+  const parsed = userInviteSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/admin/foydalanuvchilar?xato=input");
+  const { email, full_name: fullName, role } = parsed.data;
+
+  const origin = await requestOrigin();
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
+    data: { full_name: fullName },
+    redirectTo: origin ? `${origin}/parol` : undefined,
+  });
+  if (error || !data?.user) {
+    redirect(
+      `/admin/foydalanuvchilar?xato=${inviteErrorCode(error?.code, error?.message ?? "")}`,
+    );
+  }
+
+  // The trigger creates every profile as tenant; promote when another role was picked.
+  if (role !== "tenant") {
+    const { error: roleError } = await admin
+      .from("profiles")
+      .update({ role })
+      .eq("id", data.user.id);
+    if (roleError) redirect("/admin/foydalanuvchilar?xato=invite");
+  }
+
+  await logAudit({
+    actorId: actor.id,
+    action: "user.invite",
+    entity: "profile",
+    entityId: data.user.id,
+    details: { email, role },
+  });
+  redirect(
+    `/admin/foydalanuvchilar?ok=invited&email=${encodeURIComponent(email)}`,
+  );
 }
 
 /* --------------------------- moderation (Stage 4.2) --------------------------- */

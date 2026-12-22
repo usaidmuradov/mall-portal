@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { productFieldChanges, storeFieldChanges } from "@/lib/admin/diff";
 import {
   categorySchema,
+  inviteErrorCode,
   moderationRejectSchema,
   polygonOk,
   promoSchema,
   requestIdSchema,
   storeSchema,
   toLocalInput,
+  userInviteSchema,
   userRoleSchema,
   userStoresSchema,
   zoneSchema,
@@ -240,5 +242,77 @@ describe("user management schemas", () => {
     expect(
       userStoresSchema.safeParse({ user_id: id, store_ids: ["abc"] }).success,
     ).toBe(false);
+  });
+});
+
+describe("userInviteSchema (email invitations)", () => {
+  it("normalises the email and trims the full name", () => {
+    const parsed = userInviteSchema.safeParse({
+      email: "  Yangi.Ijarachi@NewMall.uz ",
+      full_name: "  Yangi Ijarachi  ",
+      role: "tenant",
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.email).toBe("yangi.ijarachi@newmall.uz");
+      expect(parsed.data.full_name).toBe("Yangi Ijarachi");
+      expect(parsed.data.role).toBe("tenant");
+    }
+  });
+
+  it("rejects a bad email, a short name or an unknown role", () => {
+    expect(
+      userInviteSchema.safeParse({
+        email: "not-an-email",
+        full_name: "Ali",
+        role: "tenant",
+      }).success,
+    ).toBe(false);
+    expect(
+      userInviteSchema.safeParse({
+        email: "a@b.uz",
+        full_name: " A ",
+        role: "tenant",
+      }).success,
+    ).toBe(false);
+    expect(
+      userInviteSchema.safeParse({
+        email: "a@b.uz",
+        full_name: "Ali",
+        role: "owner",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("inviteErrorCode", () => {
+  it("maps an already-registered email to exists", () => {
+    expect(
+      inviteErrorCode(
+        "email_exists",
+        "A user with this email address has already been registered",
+      ),
+    ).toBe("exists");
+    expect(inviteErrorCode("user_already_exists", "User already exists")).toBe(
+      "exists",
+    );
+  });
+
+  it("maps an invalid address to bad_email and anything else to invite", () => {
+    expect(
+      inviteErrorCode("email_address_invalid", 'Email address "x" is invalid'),
+    ).toBe("bad_email");
+    expect(inviteErrorCode(undefined, "Error sending invite email")).toBe(
+      "invite",
+    );
+  });
+
+  it("maps the built-in email rate limit to rate_limit", () => {
+    expect(
+      inviteErrorCode("over_email_send_rate_limit", "email rate limit exceeded"),
+    ).toBe("rate_limit");
+    expect(inviteErrorCode(undefined, "Email rate limit exceeded")).toBe(
+      "rate_limit",
+    );
   });
 });

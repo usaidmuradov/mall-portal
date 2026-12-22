@@ -17,6 +17,14 @@ export function adminErrorText(t: Dictionary, code: string | undefined): string 
       return t.admin.errInUse;
     case "delete":
       return t.admin.errDelete;
+    case "exists":
+      return t.admin.errUserExists;
+    case "bad_email":
+      return t.admin.errInviteEmail;
+    case "rate_limit":
+      return t.admin.errInviteRate;
+    case "invite":
+      return t.admin.errInvite;
     default:
       return t.admin.errSave;
   }

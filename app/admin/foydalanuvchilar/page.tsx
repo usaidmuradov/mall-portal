@@ -4,12 +4,15 @@ import Forbidden from "@/components/Forbidden";
 import SelectField from "@/components/admin/SelectField";
 import { adminErrorText } from "@/components/admin/error-text";
 import {
+  adminBtn,
   adminBtnSm,
   adminCard,
   adminErrorBox,
+  adminInput,
   adminLabel,
 } from "@/components/admin/styles";
 import {
+  inviteUserAction,
   updateUserRoleAction,
   updateUserStoresAction,
 } from "@/lib/admin/actions";
@@ -23,11 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t.admin.usersTitle} — newmall` };
 }
 
-/** Superadmin-only: roles + store links of every account (Stage 3.4). */
+/** Superadmin-only: invite by email, roles + store links of every account (Stages 3.4, 4.5). */
 export default async function AdminUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ xato?: string }>;
+  searchParams: Promise<{ xato?: string; ok?: string; email?: string }>;
 }) {
   const { lang, t } = await getDictionary();
   const user = await requireUser();
@@ -50,6 +53,10 @@ export default async function AdminUsersPage({
     { value: "content_manager", label: t.auth.roleContentManager },
     { value: "tenant", label: t.auth.roleTenant },
   ];
+  // `?ok=invited&email=...` — show the address only when it looks like one.
+  const invitedEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(params.email ?? "")
+    ? params.email
+    : "";
 
   return (
     <section>
@@ -61,6 +68,66 @@ export default async function AdminUsersPage({
           {adminErrorText(t, params.xato)}
         </p>
       )}
+      {params.ok === "invited" && (
+        <p role="status" className={adminErrorBox}>
+          {t.admin.inviteSent}
+          {invitedEmail ? `: ${invitedEmail}` : ""}
+        </p>
+      )}
+
+      <div className={`${adminCard} mt-5`}>
+        <h3 className="font-display text-lg font-semibold tracking-tight">
+          {t.admin.inviteTitle}
+        </h3>
+        <p className="mt-1 text-sm text-muted">{t.admin.inviteHint}</p>
+        <form
+          action={inviteUserAction}
+          className="mt-4 grid gap-3 lg:grid-cols-[1fr_1fr_12rem_auto] lg:items-end"
+        >
+          <div>
+            <label htmlFor="invite-email" className={adminLabel}>
+              {t.admin.inviteEmail}
+            </label>
+            <input
+              id="invite-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="off"
+              spellCheck={false}
+              className={adminInput}
+            />
+          </div>
+          <div>
+            <label htmlFor="invite-name" className={adminLabel}>
+              {t.admin.inviteName}
+            </label>
+            <input
+              id="invite-name"
+              name="full_name"
+              required
+              maxLength={80}
+              autoComplete="off"
+              className={adminInput}
+            />
+          </div>
+          <div>
+            <label htmlFor="invite-role" className={adminLabel}>
+              {t.admin.fRole}
+            </label>
+            <SelectField
+              id="invite-role"
+              name="role"
+              ariaLabel={t.admin.fRole}
+              defaultValue="tenant"
+              options={roleOptions}
+            />
+          </div>
+          <button type="submit" className={adminBtn}>
+            {t.admin.inviteSubmit}
+          </button>
+        </form>
+      </div>
 
       <ul className="mt-5 grid gap-4">
         {users.map((account) => (
@@ -79,8 +146,15 @@ export default async function AdminUsersPage({
                   {account.email}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
-                {roleLabel[account.role] ?? account.role}
+              <span className="flex shrink-0 flex-wrap items-center gap-2">
+                <span className="rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+                  {roleLabel[account.role] ?? account.role}
+                </span>
+                {account.invited && (
+                  <span className="rounded-full border border-ink/15 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
+                    {t.admin.invitePending}
+                  </span>
+                )}
               </span>
             </div>
 

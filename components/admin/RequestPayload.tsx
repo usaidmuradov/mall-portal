@@ -105,15 +105,30 @@ export default function RequestPayload({
   }
 
   if (request.kind === "product_update" && request.product) {
+    const product = request.product;
+    // Name the product being edited — the moderator must know WHICH one.
+    const productName =
+      (lang === "ru" ? product.name_ru : product.name_uz) || product.name_uz;
+    const productLine = (
+      <p className="mt-3 text-sm">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          {t.admin.modProduct}:
+        </span>{" "}
+        <span className="font-medium">{productName || "—"}</span>
+      </p>
+    );
     const changes = productFieldChanges(p, {
-      name_uz: request.product.name_uz,
-      name_ru: request.product.name_ru,
-      price: request.product.price,
-      is_available: request.product.is_available,
+      name_uz: product.name_uz,
+      name_ru: product.name_ru,
+      price: product.price,
+      is_available: product.is_available,
     });
     if (changes.length === 0) {
       return (
-        <p className="mt-3 text-sm text-muted">{t.admin.modNoChanges}</p>
+        <div>
+          {productLine}
+          <p className="mt-2 text-sm text-muted">{t.admin.modNoChanges}</p>
+        </div>
       );
     }
     const display = (key: ProductFieldKey, value: string) =>
@@ -123,14 +138,17 @@ export default function RequestPayload({
           : t.admin.inactive
         : value;
     return (
-      <DiffBlock
-        title={t.admin.modChangedTitle}
-        rows={changes.map((change) => ({
-          label: productLabel[change.key],
-          before: display(change.key, change.before),
-          after: display(change.key, change.after),
-        }))}
-      />
+      <div>
+        {productLine}
+        <DiffBlock
+          title={t.admin.modChangedTitle}
+          rows={changes.map((change) => ({
+            label: productLabel[change.key],
+            before: display(change.key, change.before),
+            after: display(change.key, change.after),
+          }))}
+        />
+      </div>
     );
   }
 

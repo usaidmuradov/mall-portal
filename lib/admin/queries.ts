@@ -453,6 +453,8 @@ export type AdminUser = {
   email: string;
   fullName: string;
   role: string;
+  /** Invited by email but the invite link has not been opened yet. */
+  invited: boolean;
   createdAt: string;
   storeIds: number[];
 };
@@ -484,6 +486,12 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
       authUser.email ?? "",
     ]),
   );
+  const invitedById = new Map<string, boolean>(
+    (authUsers.data?.users ?? []).map((authUser) => [
+      authUser.id,
+      Boolean(authUser.invited_at) && !authUser.email_confirmed_at,
+    ]),
+  );
   const linksByUser = new Map<string, number[]>();
   for (const row of linksRes.data ?? []) {
     const userId = row.user_id as string;
@@ -497,6 +505,7 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
     email: emailById.get(profile.id as string) ?? "",
     fullName: (profile.full_name as string | null) ?? "",
     role: profile.role as string,
+    invited: invitedById.get(profile.id as string) ?? false,
     createdAt: profile.created_at as string,
     storeIds: linksByUser.get(profile.id as string) ?? [],
   }));

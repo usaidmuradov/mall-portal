@@ -114,6 +114,51 @@ export const userStoresSchema = z.object({
 });
 export type UserStoresInput = z.infer<typeof userStoresSchema>;
 
+/* ------------------------ user invitations (Stage 4.5) ------------------------ */
+
+/**
+ * Superadmin invitation form (ARCHITECTURE §4.4, OPEN_QUESTIONS #23): the
+ * invitee gets an email link and sets their own password on /parol. The email
+ * is trimmed and lowercased like the login form; `full_name` is copied into
+ * the profile by the `handle_new_user` trigger.
+ */
+export const userInviteSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  full_name: z.string().trim().min(2).max(80),
+  role: z.enum(ROLES),
+});
+export type UserInviteInput = z.infer<typeof userInviteSchema>;
+
+export type InviteErrorCode = "exists" | "bad_email" | "rate_limit" | "invite";
+
+/** Map a Supabase Auth admin error (`inviteUserByEmail`) to a `?xato=` code. */
+export function inviteErrorCode(
+  code: string | undefined,
+  message: string,
+): InviteErrorCode {
+  const c = (code ?? "").toLowerCase();
+  const m = message.toLowerCase();
+  if (
+    c === "email_exists" ||
+    c === "user_already_exists" ||
+    m.includes("already been registered") ||
+    m.includes("already exists")
+  ) {
+    return "exists";
+  }
+  if (c === "email_address_invalid" || m.includes("is invalid")) {
+    return "bad_email";
+  }
+  if (
+    c === "over_email_send_rate_limit" ||
+    c === "over_request_rate_limit" ||
+    m.includes("rate limit")
+  ) {
+    return "rate_limit";
+  }
+  return "invite";
+}
+
 /** ISO timestamp → value for <input type="datetime-local"> (server local time). */
 export function toLocalInput(iso: string): string {
   const date = new Date(iso);
