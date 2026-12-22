@@ -9,42 +9,43 @@
  *   tenant2@newmall.uz     → profiles.role = tenant, stores: choyxona-kafe
  *
  * Idempotent: existing users are kept, role + store links are re-applied.
- * Password: DEMO_PASSWORD env or the documented demo default. These are DEMO
- * accounts for the portfolio review — rotate or delete them before any real
- * launch. Reads NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and
+ * Password: comes from DEMO_PASSWORD (environment or local .env) — never
+ * stored in the repo or README (docs/OPEN_QUESTIONS.md #25); the credentials
+ * are shared only in the submission channel. These are DEMO accounts for the
+ * portfolio review — rotate or delete them before any real launch.
+ * Reads NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and
  * SUPABASE_SERVICE_ROLE_KEY from .env (never hardcode keys).
  *
- * Usage: node scripts/seed_users.mjs
+ * Usage: DEMO_PASSWORD=... node scripts/seed_users.mjs
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "Newmall#2026";
 
 const ACCOUNTS = [
   {
     email: "superadmin@newmall.uz",
-    fullName: "Super Admin",
+    fullName: "Aziz Karimov",
     role: "superadmin",
     stores: [],
   },
   {
     email: "content@newmall.uz",
-    fullName: "Kontent menejer",
+    fullName: "Dilnoza Rahimova",
     role: "content_manager",
     stores: [],
   },
   {
     email: "tenant1@newmall.uz",
-    fullName: "Nur Moda egasi",
+    fullName: "Nodira Yusupova",
     role: "tenant",
     stores: ["nur-moda", "zilola-libos", "malika-boutique"],
   },
   {
     email: "tenant2@newmall.uz",
-    fullName: "Choyxona egasi",
+    fullName: "Sardor Aliyev",
     role: "tenant",
     stores: ["choyxona-kafe"],
   },
@@ -66,12 +67,19 @@ function readEnv(file) {
 }
 
 const env = readEnv(path.join(root, ".env"));
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? env.DEMO_PASSWORD ?? "";
 const base = (env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
 const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
 const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 if (!base || !serviceKey || !anonKey) {
   console.error(
     "Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in .env",
+  );
+  process.exit(1);
+}
+if (DEMO_PASSWORD.length < 6) {
+  console.error(
+    "Set DEMO_PASSWORD (min 6 chars) in the environment or .env — demo passwords are never stored in the repo.",
   );
   process.exit(1);
 }

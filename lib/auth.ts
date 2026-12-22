@@ -15,10 +15,12 @@ export function isAdminRole(role: Role): boolean {
   return role === "superadmin" || role === "content_manager";
 }
 
-/**
- * Landing page per role. `/admin` and `/kabinet` are guarded in Stage 3.2 —
- * until then `loginAction` sends everyone to `/`.
- */
+/** The cabinet area belongs to tenants only; admins work in /admin. */
+export function canAccessCabinet(role: Role): boolean {
+  return role === "tenant";
+}
+
+/** Landing page per role: admins → /admin, tenants → /kabinet. */
 export function homePathForRole(role: Role): string {
   return isAdminRole(role) ? "/admin" : "/kabinet";
 }

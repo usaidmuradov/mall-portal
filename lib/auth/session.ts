@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 import { isRole, type Role } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,4 +34,11 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     fullName: (profile.full_name as string | null) ?? "",
     role: profile.role,
   };
+}
+
+/** Guard for guarded layouts/pages: signed-in user, or redirect to /login. */
+export async function requireUser(): Promise<AuthUser> {
+  const user = await getAuthUser();
+  if (!user) redirect("/login");
+  return user;
 }

@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 
-import { loginSchema } from "@/lib/auth";
+import { homePathForRole, loginSchema } from "@/lib/auth";
+import { getAuthUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error: "" | "invalid" | "input" };
@@ -26,9 +27,9 @@ export async function loginAction(
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "invalid" };
 
-  // Stage 3.2: send superadmin/content_manager to /admin and tenants to
-  // /kabinet (homePathForRole). Those pages do not exist yet.
-  redirect("/");
+  // Role decides the landing page: admins → /admin, tenants → /kabinet.
+  const user = await getAuthUser();
+  redirect(user ? homePathForRole(user.role) : "/");
 }
 
 /** Sign out and return to the public home page. */

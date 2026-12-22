@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { homePathForRole, isAdminRole, isRole, loginSchema } from "@/lib/auth";
+import {
+  canAccessCabinet,
+  homePathForRole,
+  isAdminRole,
+  isRole,
+  loginSchema,
+} from "@/lib/auth";
 
 describe("auth roles", () => {
   it("maps roles to their home pages", () => {
@@ -13,6 +19,12 @@ describe("auth roles", () => {
     expect(isAdminRole("superadmin")).toBe(true);
     expect(isAdminRole("content_manager")).toBe(true);
     expect(isAdminRole("tenant")).toBe(false);
+  });
+
+  it("gives the cabinet only to tenants", () => {
+    expect(canAccessCabinet("tenant")).toBe(true);
+    expect(canAccessCabinet("superadmin")).toBe(false);
+    expect(canAccessCabinet("content_manager")).toBe(false);
   });
 
   it("rejects unknown role strings", () => {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import LoginForm from "@/components/LoginForm";
+import { homePathForRole } from "@/lib/auth";
 import { getAuthUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
 
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage() {
   const { t } = await getDictionary();
   const user = await getAuthUser();
-  if (user) redirect("/");
+  if (user) redirect(homePathForRole(user.role));
 
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-16 pt-10 sm:px-6 sm:pt-14">

@@ -314,6 +314,43 @@ export async function getStoreBySlug(
   };
 }
 
+export type TenantStore = {
+  id: number;
+  slug: string;
+  name: string;
+  isActive: boolean;
+};
+
+/**
+ * Stores linked to a tenant in `store_tenants`. RLS (`store_tenants_select_own`)
+ * returns only the caller's links, so a tenant cannot read another tenant's
+ * store links even if a wrong user id were passed.
+ */
+export async function getTenantStores(
+  lang: Lang,
+  userId: string,
+): Promise<TenantStore[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("store_tenants")
+    .select("store:stores(id, slug, name_uz, name_ru, is_active)")
+    .eq("user_id", userId);
+  if (error) throw new Error(`getTenantStores: ${error.message}`);
+
+  return (data ?? []).flatMap((row) => {
+    const store = first(row.store);
+    if (!store) return [];
+    return [
+      {
+        id: store.id as number,
+        slug: store.slug as string,
+        name: pick(lang, store.name_uz as string, store.name_ru as string),
+        isActive: Boolean(store.is_active),
+      },
+    ];
+  });
+}
+
 /** Zones of one floor with their active store (for the SVG map). */
 export async function getFloorZones(
   lang: Lang,

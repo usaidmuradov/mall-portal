@@ -21,18 +21,9 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) boshlangan: auth poydevori (login/logout, sessiya, demo akkauntlar) tayyor; keyingi qadamlar — rol darvozalari, admin panel va ijarachi kabineti. Keyin: analitika (0.4.0), xavfsizlik (0.5.0), deploy (1.0.0).
 
-### Demo akkauntlar
+### Demo akkauntlar (Stage 3)
 
-`node scripts/seed_users.mjs` orqali yaratiladi (Supabase Auth Admin API, idempotent). Umumiy demo parol: `Newmall#2026` (boshqa parol uchun `DEMO_PASSWORD` env bering).
-
-| Email | Rol | Do'konlar |
-|---|---|---|
-| `superadmin@newmall.uz` | superadmin | — |
-| `content@newmall.uz` | content_manager | — |
-| `tenant1@newmall.uz` | tenant | nur-moda, zilola-libos, malika-boutique |
-| `tenant2@newmall.uz` | tenant | choyxona-kafe |
-
-Bu akkauntlar faqat demo/portfolio ko'rigi uchun — haqiqiy ishlatishdan oldin o'chiring yoki parolni almashtiring.
+`node scripts/seed_users.mjs` 4 ta demo akkauntni yaratadi: superadmin, kontent-menejer va 2 ijarachi (biri 3 do'konga, biri 1 do'konga ega). Parol kodda va README'da saqlanmaydi — skript uni `DEMO_PASSWORD` env (yoki lokal `.env`) dan o'qiydi; login va parollar topshirish kanalida beriladi (docs/OPEN_QUESTIONS.md #25). Akkauntlar faqat demo/portfolio ko'rigi uchun.
 
 - Bosqichlar rejasi: `docs/STAGES.md` · Qarorlar: `docs/decisions.md` · O'zgarishlar: `CHANGELOG.md`
 - Talablar: `docs/PRD.md` · Arxitektura: `docs/ARCHITECTURE.md` · Tadqiqot: `docs/RESEARCH.md`

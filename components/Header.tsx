@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import LangSwitcher from "@/components/LangSwitcher";
+import { homePathForRole, isAdminRole } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth/actions";
 import { getAuthUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
@@ -41,6 +42,12 @@ export default async function Header() {
                 <span className="hidden max-w-56 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted md:inline">
                   {user.fullName || user.email} · {roleLabel}
                 </span>
+                <Link
+                  href={homePathForRole(user.role)}
+                  className="hidden rounded-full border border-ink/15 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors hover:border-ink hover:bg-ink hover:text-white sm:inline-block"
+                >
+                  {isAdminRole(user.role) ? t.auth.adminLink : t.auth.cabinetLink}
+                </Link>
                 <form action={logoutAction}>
                   <button
                     type="submit"

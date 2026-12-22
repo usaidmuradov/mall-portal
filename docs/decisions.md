@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-22 — Correction: demo credentials stay out of the repo and README (supersedes the earlier 2026-12-22 demo-accounts entry)
+Why: The earlier «Demo accounts seeded…» entry said the shared demo password was public in README; that contradicts the developer's decision of 2026-12-19 (docs/OPEN_QUESTIONS.md #25: credentials go only to the submission channel, passwords come from env, never from code/README). Fixed the same day: `scripts/seed_users.mjs` now requires `DEMO_PASSWORD` (environment or local `.env`, no default), `.env.example` documents the empty key, README only names the script. Account emails stay: superadmin@, content@, tenant1@, tenant2@newmall.uz. Demo full names were made realistic (Aziz Karimov, Dilnoza Rahimova, Nodira Yusupova, Sardor Aliyev) because the header showed «Super Admin · Superadmin» twice.
+Rejected: keeping a documented shared password in the repo (a public portfolio repo must not carry credentials).
+Revisit when: the project is submitted — the credentials go into the submission form only.
+
 ## 2026-12-22 — Auth foundation: Supabase Auth email+password, session refresh in `proxy.ts`, server-side role checks (Stage 3.1)
 Why: Stage 3 needs login for the admin panel and the tenant cabinet. `proxy.ts` (Next.js 16 renamed `middleware` → `proxy`) refreshes the Supabase session cookies on every non-static request via `auth.getUser()` — it does not authorize (Next.js docs: "Optimistic checks with Proxy"). Login is a Server Action validated with zod (`loginSchema`); errors are neutral («Email yoki parol noto'g'ri»); passwords never touch our code (Supabase hashes them). `getAuthUser()` reads the role from `profiles` through RLS (own row) and fails closed on a missing profile. Header shows «Kirish» or the user's name + role + «Chiqish».
 Rejected: role checks inside the proxy (a DB query per request; Next docs advise against), trusting `getSession()` on the server (cookie is client-controlled), custom password hashing.
