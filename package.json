@@ -1,13 +1,14 @@
 {
   "name": "newmall",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:rls": "node scripts/check_rls.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

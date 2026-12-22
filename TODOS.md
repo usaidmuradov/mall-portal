@@ -1,9 +1,8 @@
 ## Now
-Stage 3.4 done: store floor and zone are linked (UI + server guard, demo row fixed); superadmin-only `/admin/foydalanuvchilar` manages roles and tenant store links (audit-logged, self-role change blocked). Next: 3.5 — final RLS checks, tests, release 0.3.0 (CHANGELOG, tag, push); awaiting the developer's OK.
+Stage 3 complete: RLS checks passed (22/22 via `scripts/check_rls.mjs`), release 0.3.0 is committed and tagged **locally** (push held — the developer asked not to push yet). Next: Stage 4 — tenant cabinet, moderation queue, analytics (0.4.0); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Stage 3 (0.3.0): RLS policies complete; tests for permission checks (tenant cannot see another store)
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
@@ -21,3 +20,4 @@ Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately
 - [x] 3. Planning: PRD v0.2, ARCHITECTURE.md, STAGES.md, decisions, README (0.0.0)
 - [x] 4. Build — Stage 1: DB schema + grants + RLS + seed, Next.js 16 app, tokens, i18n, home, catalog, store card, translit search + Vitest tests; released and pushed (0.1.0)
 - [x] 4. Build — Stage 2: /xarita (svg-pan-zoom), /aksiyalar, /api/events (map_open, floor_switch, promo_view), /api/suggest + SearchBox, FilterSelect, Reveal motion, monochrome editorial design, seed_more applied (118 products, 14 active promos), 21 tests; released and pushed (0.2.0)
+- [x] 4. Build — Stage 3: auth (/login, logout, proxy.ts session refresh), role guards (/admin, /kabinet, 403), admin CRUD (stores, categories, promos, floors/zones + audit_log), superadmin user/role management, floor↔zone link, 42 tests, 22 RLS checks; released 0.3.0 (tag local, push pending developer)

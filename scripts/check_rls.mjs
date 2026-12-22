@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+/**
+ * newmall — RLS permission checks (Stage 3.5).
+ *
+ * Signs in as the demo accounts and probes the Data API like a real client,
+ * proving that Row Level Security is the second guard layer:
+ *   - anon: reads public data only; no writes;
+ *   - tenant: sees own links + own profile; cannot update stores or other
+ *     profiles; submits change_requests only for own stores; no audit writes;
+ *   - content_manager: reads all profiles/links, may update stores, cannot
+ *     change roles (superadmin only);
+ *   - superadmin: manages profiles.
+ *
+ * Reads NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
+ * SUPABASE_SERVICE_ROLE_KEY and DEMO_PASSWORD from .env. Cleans up after
+ * itself. Exit code 0 = all checks passed.
+ *
+ * Usage: node scripts/check_rls.mjs
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function readEnv(file) {
+  const out = {};
+  for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const i = t.indexOf("=");
+    if (i === -1) continue;
+    out[t.slice(0, i).trim()] = t
+      .slice(i + 1)
+      .trim()
+      .replace(/^["']|["']$/g, "");
+  }
+  return out;
+}
+
+const env = readEnv(path.join(root, ".env"));
+const base = (env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
+const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+const password = env.DEMO_PASSWORD;
+if (!base || !anonKey || !serviceKey || !password) {
+  console.error("Missing env values (URL, anon key, service key, DEMO_PASSWORD).");
+  process.exit(1);
+}
+
+async function rest(pathname, { method = "GET", token, service = false, body, headers = {} } = {}) {
+  // no token + no `service` → the anon role (what an anonymous browser sees)
+  const key = service ? serviceKey : anonKey;
+  const bearer = service ? serviceKey : (token ?? anonKey);
+  const res = await fetch(`${base}/rest/v1/${pathname}`, {
+    method,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${bearer}`,
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...headers,
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
+  return { status: res.status, ok: res.ok, data };
+}
+
+async function tokenFor(email) {
+  const res = await fetch(`${base}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: anonKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (!data.access_token) throw new Error(`no token for ${email}`);
+  return data.access_token;
+}
+
+let failures = 0;
+function check(name, passed, detail = "") {
+  if (!passed) failures += 1;
+  console.log(`${passed ? "PASS" : "FAIL"}  ${name}${detail ? ` (${detail})` : ""}`);
+}
+const count = (result) => (Array.isArray(result.data) ? result.data.length : -1);
+const blocked = (result) => !result.ok || (Array.isArray(result.data) && result.data.length === 0);
+
+/* ---------------------------- fixture lookup ---------------------------- */
+const usersRes = await fetch(`${base}/auth/v1/admin/users?per_page=1000`, {
+  headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+});
+const authUsers = (await usersRes.json()).users ?? [];
+const uid = Object.fromEntries(authUsers.map((u) => [u.email, u.id]));
+const storesRes = await rest("stores?select=id,slug", { service: true });
+const sid = Object.fromEntries(storesRes.data.map((s) => [s.slug, s.id]));
+// Expected link counts come from the live data, not hardcoded numbers.
+const allLinks = await rest("store_tenants?select=user_id", { service: true });
+const totalLinks = allLinks.data.length;
+const ownLinks = allLinks.data.filter(
+  (row) => row.user_id === uid["tenant1@newmall.uz"],
+).length;
+
+const tenant1 = await tokenFor("tenant1@newmall.uz");
+const manager = await tokenFor("content@newmall.uz");
+const superadmin = await tokenFor("superadmin@newmall.uz");
+
+/* --------------------------------- anon --------------------------------- */
+check("anon reads active stores", count(await rest("stores?select=id")) >= 30);
+check("anon cannot read profiles", count(await rest("profiles?select=id")) === 0);
+check("anon cannot read store_tenants", count(await rest("store_tenants?select=store_id")) === 0);
+check("anon cannot read events", count(await rest("events?select=id")) === 0);
+check("anon cannot insert stores", !(await rest("stores", { method: "POST", body: { slug: "x" } })).ok);
+check("anon cannot insert events", !(await rest("events", { method: "POST", body: { type: "search" } })).ok);
+
+// an inactive store is hidden from anon (temporary flip, restored below)
+await rest(`stores?id=eq.${sid["optika-plyus"]}`, { method: "PATCH", service: true, headers: { Prefer: "return=minimal" }, body: { is_active: false } });
+check("anon does not see an inactive store", count(await rest("stores?select=id&slug=eq.optika-plyus")) === 0);
+await rest(`stores?id=eq.${sid["optika-plyus"]}`, { method: "PATCH", service: true, headers: { Prefer: "return=minimal" }, body: { is_active: true } });
+
+/* -------------------------------- tenant -------------------------------- */
+check(
+  `tenant sees only own store links (${ownLinks} of ${totalLinks})`,
+  count(await rest("store_tenants?select=store_id", { token: tenant1 })) === ownLinks && ownLinks < totalLinks,
+);
+check("tenant sees only own profile", count(await rest("profiles?select=id", { token: tenant1 })) === 1);
+check("tenant cannot update stores", blocked(await rest(`stores?id=eq.${sid["choyxona-kafe"]}`, { method: "PATCH", token: tenant1, headers: { Prefer: "return=representation" }, body: { name_uz: "Hacked" } })));
+check("tenant insert into stores is rejected", !(await rest("stores", { method: "POST", token: tenant1, body: { slug: "hack-test", name_uz: "x", name_ru: "x", category_id: 1, floor_id: 1 } })).ok);
+const ownRequest = await rest("change_requests", { method: "POST", token: tenant1, headers: { Prefer: "return=representation" }, body: { store_id: sid["nur-moda"], submitted_by: uid["tenant1@newmall.uz"], kind: "store_update", payload: { rls_check: true } } });
+check("tenant submits change_request for own store", ownRequest.ok && Array.isArray(ownRequest.data) && ownRequest.data.length === 1);
+check("tenant cannot submit for another store", !(await rest("change_requests", { method: "POST", token: tenant1, body: { store_id: sid["choyxona-kafe"], submitted_by: uid["tenant1@newmall.uz"], kind: "store_update", payload: {} } })).ok);
+if (ownRequest.ok && ownRequest.data?.[0]?.id) {
+  await rest(`change_requests?id=eq.${ownRequest.data[0].id}`, { method: "DELETE", service: true });
+}
+check("tenant cannot write audit_log", !(await rest("audit_log", { method: "POST", token: tenant1, body: { actor_id: uid["tenant1@newmall.uz"], action: "hack" } })).ok);
+const selfPromote = await rest(`profiles?id=eq.${uid["tenant1@newmall.uz"]}`, { method: "PATCH", token: tenant1, headers: { Prefer: "return=representation" }, body: { role: "superadmin" } });
+check("tenant cannot change own role", blocked(selfPromote));
+check("tenant reads audit_log: blocked", blocked(await rest("audit_log?select=id", { token: tenant1 })));
+
+/* ---------------------------- content_manager ---------------------------- */
+check("manager reads all profiles (4)", count(await rest("profiles?select=id", { token: manager })) === 4);
+check(`manager reads all store links (${totalLinks})`, count(await rest("store_tenants?select=store_id", { token: manager })) === totalLinks);
+const managerUpdate = await rest(`stores?id=eq.${sid["nur-moda"]}`, { method: "PATCH", token: manager, headers: { Prefer: "return=representation" }, body: { hours: "10:00-22:00" } });
+check("manager updates a store", managerUpdate.ok && Array.isArray(managerUpdate.data) && managerUpdate.data.length === 1);
+check("manager cannot change roles", blocked(await rest(`profiles?id=eq.${uid["tenant2@newmall.uz"]}`, { method: "PATCH", token: manager, headers: { Prefer: "return=representation" }, body: { role: "content_manager" } })));
+
+/* ------------------------------- superadmin ------------------------------- */
+const adminUpdate = await rest(`profiles?id=eq.${uid["tenant2@newmall.uz"]}`, { method: "PATCH", token: superadmin, headers: { Prefer: "return=representation" }, body: { full_name: "Sardor Aliyev" } });
+check("superadmin updates profiles", adminUpdate.ok && Array.isArray(adminUpdate.data) && adminUpdate.data.length === 1);
+check(`superadmin reads all store links (${totalLinks})`, count(await rest("store_tenants?select=store_id", { token: superadmin })) === totalLinks);
+
+console.log(failures === 0 ? "\nRLS check: all checks passed" : `\nRLS check: ${failures} check(s) failed`);
+process.exit(failures === 0 ? 0 : 1);
+

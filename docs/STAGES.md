@@ -33,11 +33,11 @@
 ## Stage 3 — Auth, rollar va admin panel · 0.3.0 · 22–23 dek
 **Maqsad:** Supabase Auth + rollar + admin panel (kontent CRUD).
 **Vazifalar:**
-- [ ] Auth: login/logout (`signInWithPassword`), sessiya cookie (`@supabase/ssr`), `/login`
-- [ ] `profiles.role`; `middleware` + server tekshiruvi: `/admin` (superadmin, content_manager), `/kabinet` (tenant)
-- [ ] Admin: do'konlar CRUD, qavatlar/zonalar, kategoriyalar, aksiyalar; `audit_log` yozilishi
-- [ ] Foydalanuvchi/rol boshqaruvi — faqat superadmin; 2 demo ijarachi akkaunti (biri 2–3 do'konga ega)
-- [ ] RLS siyosatlari to'liq; testlar: ruxsat tekshiruvlari (tenant boshqa do'konni ko'rmaydi)
+- [x] Auth: login/logout (`signInWithPassword`), sessiya cookie (`@supabase/ssr`), `/login`
+- [x] `profiles.role`; `proxy.ts` (Next 16) + server tekshiruvi: `/admin` (superadmin, content_manager), `/kabinet` (tenant)
+- [x] Admin: do'konlar CRUD, qavatlar/zonalar, kategoriyalar, aksiyalar; `audit_log` yozilishi
+- [x] Foydalanuvchi/rol boshqaruvi — faqat superadmin; 2 demo ijarachi akkaunti (biri 2–3 do'konga ega)
+- [x] RLS siyosatlari to'liq; testlar: ruxsat tekshiruvlari (tenant boshqa do'konni ko'rmaydi) — `scripts/check_rls.mjs` (22 tekshiruv)
 **DoD:** admin panel ishlaydi; rollar bo'yicha testlar o'tadi; VERSION 0.3.0 + CHANGELOG + tag.
 
 ## Stage 4 — Ijarachi kabineti, moderatsiya va analitika · 0.4.0 · 24–25 dek

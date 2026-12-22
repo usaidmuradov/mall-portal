@@ -17,6 +17,27 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — Stage 3: auth, roles and admin panel (0.3.0)
+Source: developer, 2026-12-22 (stages 3.1–3.4 reviewed and confirmed in the browser; release 0.3.0; push held for the developer)
+
+### Added
+- Auth: `/login` (email + password, zod-validated Server Action → `signInWithPassword`), logout, httpOnly session cookies via `@supabase/ssr`; `proxy.ts` (Next.js 16 renamed `middleware` → `proxy`) refreshes the session on every request; `getAuthUser` reads the role through RLS; the header shows «Kirish» or the user + role + «Boshqaruv»/«Kabinet» + «Chiqish».
+- Roles: guarded `/admin` (superadmin, content_manager) and `/kabinet` (tenant) with a 403 notice for the wrong role; login lands on `/admin` or `/kabinet`; `/kabinet` lists the tenant's own stores (RLS `getTenantStores`).
+- Admin CRUD under `/admin`: stores (create/edit/delete, `search_text` rebuilt on save), categories (inline edit, FK-protected delete), promos (status live/pending/expired/off, datetime-local windows), floor names and zone label/polygon; every action is zod-validated, runs with the admin's session (RLS) and writes an `audit_log` row (service-role insert).
+- The store form links floor and zone (`StoreLocationFields`): a zone belongs to one floor and one store — only free/own zones of the chosen floor are offered and the Server Action rejects a floor/zone mismatch.
+- Superadmin-only `/admin/foydalanuvchilar`: user list with emails (Auth admin API), role change, tenant store links (`store_tenants`); self role change blocked; both changes audit-logged.
+- Shared admin UI: `SelectField` (monochrome listbox via hidden input), centred `DeleteForm` modal, `StoreEditor`, `PromoEditor`, `telegramLink()` for a store's own Telegram handle.
+- `scripts/seed_users.mjs` (4 demo accounts; password from `DEMO_PASSWORD` env only) and `scripts/check_rls.mjs` — 22 live RLS permission checks across anon / tenant / content_manager / superadmin.
+- Tests: `tests/auth.test.ts`, `tests/admin.test.ts`, `tests/format.test.ts` → 42 tests.
+
+### Changed
+- All dropdowns are custom monochrome listboxes and destructive actions use a centred modal; `docs/DESIGN.md` records the design rules (no native `<select>`, no `window.confirm`, ink focus ring, shape and motion rules).
+- Docs: decisions, lessons and LEARNING entries for auth, admin CRUD, the demo-credentials policy and the floor/zone rule; README updated (demo accounts described without credentials — they are shared only in the submission channel).
+
+### Fixed
+- The store page printed the mall's demo handle (@newmall_demo) instead of the store's own Telegram.
+- A store could be saved with floor 1 and a zone of floor 3; the mismatched demo row was moved to its zone's floor.
+
 ## 2026-12-21 — Stage 2: interactive map, promos and monochrome design polish (0.2.0)
 Source: developer, 2026-12-21 (map, promos and design reviewed in the browser; limit home promos to 6; release and push)
 

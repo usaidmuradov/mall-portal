@@ -2,7 +2,7 @@
 
 <p align="center">
   Savdo markazi uchun onlayn portal: do'kon katalogi, interaktiv qavat xaritasi, aksiyalar, admin panel va ijarachi kabineti.<br>
-  <sub>Version 0.2.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
+  <sub>Version 0.3.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
 </p>
 
 <p align="center"><b>Live demo:</b> Faza 5 da qo'shiladi · <a href="#part-2-for-engineers">For engineers</a></p>
@@ -17,9 +17,9 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 **newmall** — savdo markazining raqamli vitrinasi va navigatsiyasi: xaridor do'konni 3 ta bosishdan ko'p bo'lmagan qadamda topadi, qavat xaritasida joylashuvini ko'radi, aksiyalardan xabardor bo'ladi; ijarachi kabinetdan kontentni yangilaydi; admin moderatsiya qiladi va statistikani ko'radi.
 
-## Holat: Faza 4 (Build) — Stage 1 (0.1.0) va Stage 2 (0.2.0) tayyor
+## Holat: Faza 4 (Build) — Stage 1 (0.1.0), Stage 2 (0.2.0) va Stage 3 (0.3.0) tayyor
 
-Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) deyarli tayyor: auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali) va superadmin uchun foydalanuvchilar/rollar boshqaruvi. Keyingi reliz — 0.3.0; keyin: ijarachi kabineti va analitika (0.4.0), xavfsizlik (0.5.0), deploy (1.0.0).
+Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) tayyor: auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 22 ta RLS tekshiruvi. Keyingi bosqich: ijarachi kabineti, moderatsiya va analitika (0.4.0); keyin xavfsizlik (0.5.0), deploy (1.0.0).
 
 ### Demo akkauntlar (Stage 3)
 
@@ -45,22 +45,24 @@ Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, inter
 
 ## How it fits together
 
-- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`), `/api/events`, `/api/suggest`; `/admin` va `/kabinet` Stage 3–4 da qo'shiladi
-- `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `map.ts`, `promos.ts`
+- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/login`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, foydalanuvchilar) va `/kabinet` (ijarachi)
+- `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `map.ts`, `promos.ts`, `auth.ts` + `auth/` (sessiya, actionlar), `admin/` (validatsiya, audit, so'rovlar, actionlar)
+- `proxy.ts` — Next.js 16 Proxy: Supabase sessiya cookie'sini yangilaydi
 - `supabase/migrations/` — sxema + RLS; `supabase/seed.sql` + `supabase/seed_more.sql` — demo ma'lumot
-- Batafsil: `docs/ARCHITECTURE.md`
+- Batafsil: `docs/ARCHITECTURE.md` · Dizayn qoidalari: `docs/DESIGN.md`
 
 ## Run it locally
 
 ```bash
 npm install
-cp .env.example .env   # NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+cp .env.example .env   # NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, DEMO_PASSWORD
 npm run dev            # http://localhost:3000
+node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan)
 ```
 
 Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql` ni ketma-ket ishga tushiring.
 
-Tekshiruvlar: `npm test` (Vitest) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
+Tekshiruvlar: `npm test` (Vitest, 42 test) · `npm run check:rls` (22 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
 ## Deploy
 
