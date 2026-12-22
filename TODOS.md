@@ -1,5 +1,5 @@
 ## Now
-Stage 4.1 done: tenant cabinet store page submits change_requests (store fields, product add/edit, promo proposal) and lists own proposals with status; v0.3.0 is on origin. Next: 4.2 — `/admin/moderatsiya` (approve/reject with reason, apply to base tables, audit_log); awaiting the developer's OK.
+Stage 4.1 polish done: cabinet split into details / products / promos pages (proposal forms on top, active promos list), action links are pill buttons site-wide, allowedDevOrigins set for LAN dev; v0.3.0 is on origin. Next: 4.2 — `/admin/moderatsiya` (approve/reject with reason, apply to base tables, audit_log); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

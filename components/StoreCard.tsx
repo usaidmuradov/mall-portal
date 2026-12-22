@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { pillGhostSm } from "@/components/pill";
 import type { Dictionary } from "@/lib/i18n";
 import type { StoreListItem } from "@/lib/queries";
 
@@ -60,7 +61,7 @@ export default function StoreCard({
           <span className="font-mono text-[11px] text-muted">{store.hours}</span>
           <Link
             href={`/dokonlar/${store.slug}`}
-            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors group-hover:text-muted"
+            className={`${pillGhostSm} shrink-0`}
           >
             {t.home.viewStore} →
           </Link>

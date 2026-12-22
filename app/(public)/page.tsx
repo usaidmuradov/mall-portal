@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import PromoCard from "@/components/PromoCard";
 import Reveal from "@/components/Reveal";
+import { pillGhost } from "@/components/pill";
 import SearchBox from "@/components/SearchBox";
 import { formatDate } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
@@ -96,10 +97,7 @@ export default async function HomePage() {
           >
             {t.home.categoriesTitle}
           </h2>
-          <Link
-            href="/dokonlar"
-            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:text-muted"
-          >
+          <Link href="/dokonlar" className={`${pillGhost} shrink-0`}>
             {t.home.allStores} →
           </Link>
         </Reveal>
@@ -132,10 +130,7 @@ export default async function HomePage() {
           >
             {t.home.promosTitle}
           </h2>
-          <Link
-            href="/aksiyalar"
-            className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:text-muted"
-          >
+          <Link href="/aksiyalar" className={`${pillGhost} shrink-0`}>
             {t.home.allPromos} →
           </Link>
         </Reveal>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import Reveal from "@/components/Reveal";
+import { pillGhost } from "@/components/pill";
 import { formatDate, formatMoney, telegramLink } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
 import { getStoreBySlug } from "@/lib/queries";
@@ -36,10 +37,7 @@ export default async function StorePage({ params }: { params: StoreParams }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <Link
-        href="/dokonlar"
-        className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-foreground"
-      >
+      <Link href="/dokonlar" className={pillGhost}>
         ← {t.store.back}
       </Link>
 

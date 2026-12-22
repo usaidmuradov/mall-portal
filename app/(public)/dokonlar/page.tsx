@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import FilterSelect from "@/components/FilterSelect";
 import Reveal from "@/components/Reveal";
+import { pillGhost } from "@/components/pill";
 import SearchBox from "@/components/SearchBox";
 import StoreCard from "@/components/StoreCard";
 import { format, getDictionary } from "@/lib/i18n";
@@ -123,10 +124,7 @@ export default async function CatalogPage({
           {format(t.catalog.found, { count: stores.length })}
         </p>
         {hasFilters && (
-          <Link
-            href="/dokonlar"
-            className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] underline decoration-ink/20 underline-offset-4 transition-colors hover:text-muted"
-          >
+          <Link href="/dokonlar" className={pillGhost}>
             {t.catalog.reset}
           </Link>
         )}

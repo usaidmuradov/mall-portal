@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { pillGhostSm } from "@/components/pill";
+
 export type PromoCardProps = {
   promoId: number;
   storeId: number;
@@ -91,7 +93,7 @@ export default function PromoCard({
       <Link
         href={`/dokonlar/${storeSlug}`}
         aria-label={`${storeName} — ${viewStoreLabel}`}
-        className="mt-5 inline-flex items-center font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
+        className={`${pillGhostSm} mt-5 w-fit`}
       >
         {storeName} →
       </Link>

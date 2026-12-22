@@ -4,6 +4,7 @@ import Link from "next/link";
 import FloorMap from "@/components/FloorMap";
 import MapFloorSwitch from "@/components/MapFloorSwitch";
 import Reveal from "@/components/Reveal";
+import { pillLight } from "@/components/pill";
 import { format, getDictionary } from "@/lib/i18n";
 import { buildMapZones } from "@/lib/map";
 import { getFloorZones, getFloors } from "@/lib/queries";
@@ -96,10 +97,7 @@ export default async function MapPage({
         {selectedZone?.href ? (
           <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-ink px-4 py-3 text-sm text-white">
             <span className="font-medium">{selectedZone.name}</span>
-            <Link
-              href={selectedZone.href}
-              className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] underline decoration-white/40 underline-offset-4 transition-colors hover:text-white/80"
-            >
+            <Link href={selectedZone.href} className={pillLight}>
               {t.home.viewStore} →
             </Link>
           </p>

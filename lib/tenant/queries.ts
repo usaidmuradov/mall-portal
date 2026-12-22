@@ -32,6 +32,14 @@ export type TenantProduct = {
   isAvailable: boolean;
 };
 
+export type TenantPromo = {
+  id: number;
+  title: string;
+  description: string;
+  startsAt: string;
+  endsAt: string;
+};
+
 export type TenantStoreForEdit = {
   id: number;
   slug: string;
@@ -44,6 +52,7 @@ export type TenantStoreForEdit = {
   telegram_url: string;
   hours: string;
   products: TenantProduct[];
+  promos: TenantPromo[];
   requests: TenantRequest[];
 };
 
@@ -63,7 +72,8 @@ export async function getTenantStoreForEdit(
     .maybeSingle();
   if (link.error || !link.data) return null;
 
-  const [storeRes, productsRes, requestsRes] = await Promise.all([
+  const nowIso = new Date().toISOString();
+  const [storeRes, productsRes, promosRes, requestsRes] = await Promise.all([
     supabase
       .from("stores")
       .select(
@@ -76,6 +86,16 @@ export async function getTenantStoreForEdit(
       .select("id, name_uz, name_ru, price, is_available")
       .eq("store_id", storeId)
       .order("name_uz"),
+    supabase
+      .from("promos")
+      .select(
+        "id, title_uz, title_ru, description_uz, description_ru, starts_at, ends_at",
+      )
+      .eq("store_id", storeId)
+      .eq("is_active", true)
+      .lte("starts_at", nowIso)
+      .gte("ends_at", nowIso)
+      .order("ends_at", { ascending: true }),
     supabase
       .from("change_requests")
       .select("id, kind, status, payload, review_note, created_at")
@@ -90,6 +110,9 @@ export async function getTenantStoreForEdit(
   if (!storeRes.data) return null;
   if (productsRes.error) {
     throw new Error(`getTenantStoreForEdit products: ${productsRes.error.message}`);
+  }
+  if (promosRes.error) {
+    throw new Error(`getTenantStoreForEdit promos: ${promosRes.error.message}`);
   }
   if (requestsRes.error) {
     throw new Error(`getTenantStoreForEdit requests: ${requestsRes.error.message}`);
@@ -114,6 +137,17 @@ export async function getTenantStoreForEdit(
       name_ru: (product.name_ru as string | null) ?? "",
       price: Number(product.price),
       isAvailable: Boolean(product.is_available),
+    })),
+    promos: (promosRes.data ?? []).map((promo) => ({
+      id: promo.id as number,
+      title: pick(lang, promo.title_uz as string, promo.title_ru as string),
+      description: pick(
+        lang,
+        promo.description_uz as string,
+        promo.description_ru as string,
+      ),
+      startsAt: promo.starts_at as string,
+      endsAt: promo.ends_at as string,
     })),
     requests: (requestsRes.data ?? []).map((request) => ({
       id: request.id as number,

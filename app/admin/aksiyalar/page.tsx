@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { adminErrorText } from "@/components/admin/error-text";
-import { adminErrorBox } from "@/components/admin/styles";
+import { adminBtnGhostSm, adminErrorBox } from "@/components/admin/styles";
 import { getAdminPromos } from "@/lib/admin/queries";
 import { isAdminRole } from "@/lib/auth";
 import { requireUser } from "@/lib/auth/session";
@@ -67,7 +67,7 @@ export default async function AdminPromosPage({
             </div>
             <Link
               href={`/admin/aksiyalar/${promo.id}`}
-              className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
+              className={`${adminBtnGhostSm} shrink-0`}
             >
               {t.admin.edit} →
             </Link>

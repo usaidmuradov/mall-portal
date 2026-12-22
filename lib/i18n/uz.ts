@@ -128,7 +128,11 @@ export const uz = {
     productsTitle: "Mahsulotlar",
     noProducts: "Mahsulotlar hali yo'q.",
     productNew: "Yangi mahsulot taklifi",
+    promosTab: "Aksiyalar",
     promosTitle: "Aksiya taklifi",
+    promosListTitle: "Amaldagi aksiyalar",
+    promosHint:
+      "Yuborilgan aksiya takliflari «Mening takliflarim» bo'limida ko'rinadi; tasdiqlangach shu ro'yxatga qo'shiladi.",
     requestsTitle: "Mening takliflarim",
     submit: "Tasdiqqa yuborish",
     sent: "Taklif moderatsiyaga yuborildi.",

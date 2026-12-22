@@ -30,6 +30,15 @@ text fields show focus with their border colour (`focus:border-ink`). Blue is ne
 focus or selection. Hover text = `text-muted`; hover surfaces = `bg-surface-muted`, or invert
 (`hover:bg-ink hover:text-white`) on pills.
 
+## 3b. Links vs buttons — action links look like buttons
+
+Content links stay text: nav menu, card titles, category chips, contact links (phone, Telegram).
+**Action links** — «go back», «manage», «view», «edit», «reset», «all stores / all promos» — must
+look like buttons, not body text with an arrow. Use the pills from `components/pill.ts`:
+`pillPrimary` (ink, the main action), `pillGhost` (bordered, secondary), `pillGhostSm` (inside
+cards), `pillLight` (on dark panels); admin row actions use `adminBtnGhostSm`. A bare
+`font-mono … →` link is a review finding, not a style choice.
+
 ## 4. Shape and type rhythm
 
 Sections and cards: `rounded-2xl` (hero `rounded-3xl`), `border border-border`, `bg-surface`,

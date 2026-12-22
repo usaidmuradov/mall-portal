@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { pillGhost, pillPrimary } from "@/components/pill";
 import { canAccessCabinet } from "@/lib/auth";
 import { requireUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
@@ -44,17 +45,17 @@ export default async function KabinetPage() {
               <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 {store.isActive ? t.cabinet.active : t.cabinet.inactive}
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-4">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Link
                   href={`/kabinet/dokonlar/${store.id}`}
-                  className="inline-flex font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
+                  className={pillPrimary}
                 >
                   {t.cabinet.manage} →
                 </Link>
                 {store.isActive && (
                   <Link
                     href={`/dokonlar/${store.slug}`}
-                    className="inline-flex font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
+                    className={pillGhost}
                   >
                     {t.cabinet.viewStore} →
                   </Link>

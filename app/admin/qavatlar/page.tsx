@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { adminErrorText } from "@/components/admin/error-text";
 import {
+  adminBtnGhostSm,
   adminBtnSm,
   adminCard,
   adminErrorBox,
@@ -117,7 +118,7 @@ export default async function AdminFloorsPage({
                     </span>
                     <Link
                       href={`/admin/qavatlar/zona/${zone.id}`}
-                      className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-muted"
+                      className={adminBtnGhostSm}
                     >
                       {t.admin.edit} →
                     </Link>
