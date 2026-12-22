@@ -4,6 +4,16 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-22 — Auth foundation: Supabase Auth email+password, session refresh in `proxy.ts`, server-side role checks (Stage 3.1)
+Why: Stage 3 needs login for the admin panel and the tenant cabinet. `proxy.ts` (Next.js 16 renamed `middleware` → `proxy`) refreshes the Supabase session cookies on every non-static request via `auth.getUser()` — it does not authorize (Next.js docs: "Optimistic checks with Proxy"). Login is a Server Action validated with zod (`loginSchema`); errors are neutral («Email yoki parol noto'g'ri»); passwords never touch our code (Supabase hashes them). `getAuthUser()` reads the role from `profiles` through RLS (own row) and fails closed on a missing profile. Header shows «Kirish» or the user's name + role + «Chiqish».
+Rejected: role checks inside the proxy (a DB query per request; Next docs advise against), trusting `getSession()` on the server (cookie is client-controlled), custom password hashing.
+Revisit when: Stage 3.2 adds the guarded `/admin` and `/kabinet` areas — login then lands on `homePathForRole(role)` instead of `/`.
+
+## 2026-12-22 — Demo accounts seeded with `scripts/seed_users.mjs` (demo password is public on purpose)
+Why: Stage 3 needs four fixed accounts for the review: superadmin@newmall.uz, content@newmall.uz, tenant1@newmall.uz (owns nur-moda, zilola-libos, malika-boutique), tenant2@newmall.uz (owns choyxona-kafe). The script uses the Auth Admin API with the service-role key from `.env` (never in code), is idempotent and verifies each password through the token endpoint. The shared demo password (documented in README) is deliberately public — fake demo accounts; `DEMO_PASSWORD` env overrides it.
+Rejected: creating users by hand in the Supabase Dashboard (not reproducible; a redeploy would need the same clicks).
+Revisit when: real accounts appear — delete the demo users, rotate the password, add 2FA for admins (Stage 5).
+
 ## 2026-12-21 — Reveal motion: catalog list animates on mount, promo cards animate one by one on scroll, fill-mode `backwards`
 Why: Developer review (2026-12-21): the catalog grid still waited for scroll before rising (IntersectionObserver), and the promo grid rose as one block. `Reveal` gains an `immediate` mode (`.is-in` on the next animation frame) used only by the catalog grid — every load or filter change replays the stagger without scrolling. `PromoCard` reveals itself when 20% of the card enters the viewport (the same observer that sends `promo_view`), so as the 14 promos are scrolled each card rises in place (also on the home page — the `Reveal` list wrappers around promo grids were removed). Reveal animation fill-mode switched from `both` to `backwards` so hover lifts keep working after the rise (docs/lessons.md).
 Rejected: keeping one list-level observer for promos (all cards animated at once, rows below the fold animated unseen); scroll-driven CSS `animation-timeline: view()` (browser support still uneven).

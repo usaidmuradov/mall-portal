@@ -110,7 +110,7 @@ app/
   (public)/dokonlar/[slug]/page.tsx
   (public)/xarita/page.tsx
   (public)/aksiyalar/page.tsx
-  login/page.tsx
+  (public)/login/page.tsx
   admin/layout.tsx               # rol tekshiruvi (superadmin / content_manager)
   admin/page.tsx, admin/dokonlar/, admin/qavatlar/, admin/kategoriyalar/,
   admin/aksiyalar/, admin/moderatsiya/, admin/foydalanuvchilar/, admin/analitika/
@@ -124,7 +124,8 @@ lib/
   translit.ts                    # kirill -> lotin
   search.ts                      # normalize + search_text
   validation.ts                  # zod sxemalari
-  auth.ts                        # rol tekshiruvi
+  auth.ts, auth/                 # rollar + login sxemasi; session (getAuthUser) va actions (login/logout)
+proxy.ts                         # Next 16 Proxy: Supabase sessiya cookie'sini yangilaydi (rol tekshiruvi emas)
 supabase/
   migrations/*.sql               # sxema + RLS siyosatlari
   seed.sql                       # 4 qavat, 30 do'kon, 9 kategoriya, aksiyalar

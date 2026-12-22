@@ -19,7 +19,20 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 ## Holat: Faza 4 (Build) — Stage 1 (0.1.0) va Stage 2 (0.2.0) tayyor
 
-Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Keyingi bosqichlar: auth va admin panel (0.3.0), ijarachi kabineti va analitika (0.4.0), xavfsizlik (0.5.0), deploy (1.0.0).
+Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) boshlangan: auth poydevori (login/logout, sessiya, demo akkauntlar) tayyor; keyingi qadamlar — rol darvozalari, admin panel va ijarachi kabineti. Keyin: analitika (0.4.0), xavfsizlik (0.5.0), deploy (1.0.0).
+
+### Demo akkauntlar
+
+`node scripts/seed_users.mjs` orqali yaratiladi (Supabase Auth Admin API, idempotent). Umumiy demo parol: `Newmall#2026` (boshqa parol uchun `DEMO_PASSWORD` env bering).
+
+| Email | Rol | Do'konlar |
+|---|---|---|
+| `superadmin@newmall.uz` | superadmin | — |
+| `content@newmall.uz` | content_manager | — |
+| `tenant1@newmall.uz` | tenant | nur-moda, zilola-libos, malika-boutique |
+| `tenant2@newmall.uz` | tenant | choyxona-kafe |
+
+Bu akkauntlar faqat demo/portfolio ko'rigi uchun — haqiqiy ishlatishdan oldin o'chiring yoki parolni almashtiring.
 
 - Bosqichlar rejasi: `docs/STAGES.md` · Qarorlar: `docs/decisions.md` · O'zgarishlar: `CHANGELOG.md`
 - Talablar: `docs/PRD.md` · Arxitektura: `docs/ARCHITECTURE.md` · Tadqiqot: `docs/RESEARCH.md`

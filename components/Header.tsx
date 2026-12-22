@@ -1,10 +1,13 @@
 import Link from "next/link";
 
 import LangSwitcher from "@/components/LangSwitcher";
+import { logoutAction } from "@/lib/auth/actions";
+import { getAuthUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
 
 export default async function Header() {
   const { lang, t } = await getDictionary();
+  const user = await getAuthUser();
 
   const links = [
     { href: "/", label: t.nav.home },
@@ -12,6 +15,14 @@ export default async function Header() {
     { href: "/xarita", label: t.nav.map },
     { href: "/aksiyalar", label: t.nav.promos },
   ];
+
+  const roleLabel = user
+    ? {
+        superadmin: t.auth.roleSuperadmin,
+        content_manager: t.auth.roleContentManager,
+        tenant: t.auth.roleTenant,
+      }[user.role]
+    : "";
 
   return (
     <header className="sticky top-0 z-30">
@@ -24,7 +35,31 @@ export default async function Header() {
             newmall
           </Link>
 
-          <LangSwitcher lang={lang} />
+          <div className="flex items-center gap-2 sm:gap-3">
+            {user ? (
+              <>
+                <span className="hidden max-w-56 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted md:inline">
+                  {user.fullName || user.email} · {roleLabel}
+                </span>
+                <form action={logoutAction}>
+                  <button
+                    type="submit"
+                    className="rounded-full border border-ink/15 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  >
+                    {t.auth.logout}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="rounded-full border border-ink/15 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors hover:border-ink hover:bg-ink hover:text-white"
+              >
+                {t.auth.loginLink}
+              </Link>
+            )}
+            <LangSwitcher lang={lang} />
+          </div>
         </div>
       </div>
 

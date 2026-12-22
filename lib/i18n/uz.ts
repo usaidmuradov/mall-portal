@@ -16,6 +16,22 @@ export const uz = {
     map: "Xarita",
     promos: "Aksiyalar",
   },
+  auth: {
+    title: "Kirish",
+    subtitle:
+      "Admin panel yoki ijarachi kabinetiga kirish uchun akkauntingizdan foydalaning.",
+    emailLabel: "Email",
+    passwordLabel: "Parol",
+    submit: "Kirish",
+    submitting: "Kirilyapti…",
+    errorInput: "Email va parolni to'g'ri kiriting.",
+    errorInvalid: "Email yoki parol noto'g'ri.",
+    logout: "Chiqish",
+    loginLink: "Kirish",
+    roleSuperadmin: "Superadmin",
+    roleContentManager: "Kontent menejer",
+    roleTenant: "Ijarachi",
+  },
   footer: {
     aboutTitle: "Biz haqimizda",
     about:

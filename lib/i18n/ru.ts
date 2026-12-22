@@ -14,6 +14,22 @@ export const ru: Dictionary = {
     map: "Карта",
     promos: "Акции",
   },
+  auth: {
+    title: "Вход",
+    subtitle:
+      "Войдите в аккаунт, чтобы открыть админ-панель или кабинет арендатора.",
+    emailLabel: "Email",
+    passwordLabel: "Пароль",
+    submit: "Войти",
+    submitting: "Вход…",
+    errorInput: "Введите корректные email и пароль.",
+    errorInvalid: "Неверный email или пароль.",
+    logout: "Выйти",
+    loginLink: "Вход",
+    roleSuperadmin: "Суперадмин",
+    roleContentManager: "Контент-менеджер",
+    roleTenant: "Арендатор",
+  },
   footer: {
     aboutTitle: "О нас",
     about:

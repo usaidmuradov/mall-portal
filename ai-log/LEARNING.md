@@ -80,6 +80,14 @@
 - **Javob (2026-12-21):** to'g'ri: kontrast ritmi yo'qligi, tipografik ierarxiya sayozligi, harakat yo'qligi, vizual material va detallar yo'qligi; qo'shimcha — aksent intizomi (ko'k juda ko'p ishlatilgan).
 - **Holat:** understood
 
+## 2026-12-22 — Auth: sessiya httpOnly cookie'da, `getUser()` serverda, rol tekshiruvi sahifada (proxy faqat yangilaydi)
+- **Faza / stage:** 4 (Stage 3 / Auth poydevori)
+- **Qaror / vaziyat:** Kirish Supabase Auth `signInWithPassword` orqali Server Action'da (zod bilan tekshiriladi); sessiya httpOnly cookie'da (`@supabase/ssr`). Next 16 da eski `middleware` endi `proxy.ts` deb ataladi — u faqat sessiya cookie'sini yangilaydi (`auth.getUser()`); rol tekshiruvi sahifa/Server Action ichida + RLS ikkinchi qatlam.
+- **Nega:** Serverda haqiqiy foydalanuvchini faqat `auth.getUser()` qaytaradi (JWT ni Supabase Auth bilan tekshiradi) — `getSession()` esa cookie'dagi ma'lumotga ishonadi, uni soxtalashtirish mumkin. Next.js hujjati ham proxy'da faqat "optimistic" cookie tekshiruvini tavsiya qiladi, DB so'rovlarini emas. Parol bizning kodimizga umuman tegmaydi — Supabase xeshlaydi; xato xabari qaysi maydon noto'g'riligini aytmaydi (akkauntni aniqlashning oldini oladi).
+- **Muqobil:** Rolni faqat proxy'da tekshirish — tez, lekin DB so'rovi har so'rovda ishlaydi (hujjat maslahat bermaydi); faqat RLS ga tayanish — sahifa ochilib, keyin xato ko'rsatadi. Yechim: sahifa/action tekshiruvi + RLS birga.
+- **Tekshiruv savoli:** Nega serverda `getSession()` emas, `auth.getUser()` ishlatamiz va Next 16 da `proxy.ts` qanday vazifani bajaradi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

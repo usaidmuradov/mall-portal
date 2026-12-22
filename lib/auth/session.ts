@@ -1,0 +1,35 @@
+import { isRole, type Role } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export type AuthUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: Role;
+};
+
+/**
+ * Current signed-in user + profile role, or null.
+ * `auth.getUser()` checks the JWT with Supabase Auth (never trust
+ * `getSession()` on the server); the profile row is read through RLS
+ * (`profiles_select_own`). Fails closed: no profile or unknown role → null.
+ */
+export async function getAuthUser(): Promise<AuthUser | null> {
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) return null;
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("role, full_name")
+    .eq("id", auth.user.id)
+    .maybeSingle();
+  if (profileError || !profile || !isRole(profile.role)) return null;
+
+  return {
+    id: auth.user.id,
+    email: auth.user.email ?? "",
+    fullName: (profile.full_name as string | null) ?? "",
+    role: profile.role,
+  };
+}
