@@ -47,7 +47,7 @@
 - [x] `/admin/moderatsiya`: tasdiq/rad (sabab bilan); tasdiqlanganda o'zgarish asosiy jadvalga yoziladi; `audit_log`
 - [x] Ijarachi taklif holatini ko'radi (tasdiqda / tasdiqlangan / rad etilgan)
 - [x] `events` yig'ish (6 voqea): `POST /api/events` + server tomonda tekshirish
-- [ ] `/admin/analitika`: kun/hafta/oy kesimida (superadmin + content_manager)
+- [x] `/admin/analitika`: kun/hafta/oy kesimida (superadmin + content_manager)
 - [ ] Testlar: moderatsiya oqimi, huquqlar, hisobot so'rovlari
 **DoD:** to'liq oqim ishlaydi (ijarachi → moderatsiya → nashr); VERSION 0.4.0 + CHANGELOG + tag.
 

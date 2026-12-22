@@ -1,4 +1,9 @@
-import { storeFieldChanges, type StoreFieldKey } from "@/lib/admin/diff";
+import {
+  productFieldChanges,
+  storeFieldChanges,
+  type ProductFieldKey,
+  type StoreFieldKey,
+} from "@/lib/admin/diff";
 import type { AdminRequest } from "@/lib/admin/queries";
 import { formatDate } from "@/lib/format";
 import type { Dictionary, Lang } from "@/lib/i18n";
@@ -10,11 +15,47 @@ function text(payload: Record<string, unknown>, key: string): string {
   return "";
 }
 
+function DiffBlock({
+  title,
+  rows,
+}: {
+  title: string;
+  rows: { label: string; before: string; after: string }[];
+}) {
+  return (
+    <div className="mt-3">
+      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
+        {title} ({rows.length})
+      </p>
+      <dl className="mt-2 grid gap-y-2 text-sm">
+        {rows.map((row) => (
+          <div key={row.label} className="flex flex-wrap items-baseline gap-2">
+            <dt className="w-40 shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              {row.label}
+            </dt>
+            <dd className="min-w-0 break-words">
+              <span className="text-muted line-through">
+                {row.before === "" ? "—" : row.before}
+              </span>{" "}
+              <span aria-hidden="true" className="text-muted">
+                →
+              </span>{" "}
+              <span className="font-medium">
+                {row.after === "" ? "—" : row.after}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 /**
  * Human-readable view of a change_request payload in the moderation queue.
- * Labels reuse the tenant cabinet vocabulary (the same fields the tenant
- * filled in). A `store_update` shows only the fields that changed, as
- * before → after.
+ * Labels reuse the tenant cabinet vocabulary. Store and product edits show
+ * only the fields that changed, as before → after; the other kinds show the
+ * proposed record itself.
  */
 export default function RequestPayload({
   request,
@@ -37,6 +78,12 @@ export default function RequestPayload({
     telegram_url: t.cabinet.fTelegram,
     hours: t.cabinet.fHours,
   };
+  const productLabel: Record<ProductFieldKey, string> = {
+    name_uz: t.cabinet.fNameUz,
+    name_ru: t.cabinet.fNameRu,
+    price: t.cabinet.fPrice,
+    is_available: t.cabinet.fAvailable,
+  };
 
   if (request.kind === "store_update") {
     const changes = storeFieldChanges(p, request.storeFields);
@@ -46,31 +93,44 @@ export default function RequestPayload({
       );
     }
     return (
-      <div className="mt-3">
-        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
-          {t.admin.modChangedTitle} ({changes.length})
-        </p>
-        <dl className="mt-2 grid gap-y-2 text-sm">
-          {changes.map((change) => (
-            <div key={change.key} className="flex flex-wrap items-baseline gap-2">
-              <dt className="w-40 shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                {fieldLabel[change.key]}
-              </dt>
-              <dd className="min-w-0 break-words">
-                <span className="text-muted line-through">
-                  {change.before === "" ? "—" : change.before}
-                </span>{" "}
-                <span aria-hidden="true" className="text-muted">
-                  →
-                </span>{" "}
-                <span className="font-medium">
-                  {change.after === "" ? "—" : change.after}
-                </span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <DiffBlock
+        title={t.admin.modChangedTitle}
+        rows={changes.map((change) => ({
+          label: fieldLabel[change.key],
+          before: change.before,
+          after: change.after,
+        }))}
+      />
+    );
+  }
+
+  if (request.kind === "product_update" && request.product) {
+    const changes = productFieldChanges(p, {
+      name_uz: request.product.name_uz,
+      name_ru: request.product.name_ru,
+      price: request.product.price,
+      is_available: request.product.is_available,
+    });
+    if (changes.length === 0) {
+      return (
+        <p className="mt-3 text-sm text-muted">{t.admin.modNoChanges}</p>
+      );
+    }
+    const display = (key: ProductFieldKey, value: string) =>
+      key === "is_available"
+        ? value === "true"
+          ? t.admin.active
+          : t.admin.inactive
+        : value;
+    return (
+      <DiffBlock
+        title={t.admin.modChangedTitle}
+        rows={changes.map((change) => ({
+          label: productLabel[change.key],
+          before: display(change.key, change.before),
+          after: display(change.key, change.after),
+        }))}
+      />
     );
   }
 
@@ -81,14 +141,7 @@ export default function RequestPayload({
       { label: t.cabinet.fPrice, value: text(p, "price") },
     );
   } else if (request.kind === "product_update") {
-    if (request.product) {
-      const currentName =
-        lang === "ru" ? request.product.name_ru : request.product.name_uz;
-      rows.push({
-        label: t.admin.modCurrent,
-        value: `${currentName} · ${request.product.price}`,
-      });
-    }
+    // The product row is gone — show the proposed values only.
     rows.push(
       { label: t.cabinet.fNameUz, value: text(p, "name_uz") },
       { label: t.cabinet.fNameRu, value: text(p, "name_ru") },

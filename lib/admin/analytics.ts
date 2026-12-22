@@ -1,0 +1,82 @@
+/**
+ * Analytics report helpers (Stage 4.4). Pure functions so the report logic is
+ * unit-tested: rolling period windows and the summary of raw `events` rows
+ * (counts per type, top stores, top search queries).
+ */
+export const ANALYTICS_PERIODS = ["day", "week", "month"] as const;
+export type AnalyticsPeriod = (typeof ANALYTICS_PERIODS)[number];
+
+export const EVENT_TYPES = [
+  "search",
+  "store_card_view",
+  "contact_click",
+  "promo_view",
+  "map_open",
+  "floor_switch",
+] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
+export function isAnalyticsPeriod(value: unknown): value is AnalyticsPeriod {
+  return value === "day" || value === "week" || value === "month";
+}
+
+/** Rolling window start: last 1 day / 7 days / 30 days before `now`. */
+export function periodStart(period: AnalyticsPeriod, now: Date): Date {
+  const days = period === "day" ? 1 : period === "week" ? 7 : 30;
+  return new Date(now.getTime() - days * 24 * 3600 * 1000);
+}
+
+export type AnalyticsEventRow = {
+  type: string;
+  store_id: number | null;
+  payload: Record<string, unknown> | null;
+};
+
+export type AnalyticsSummary = {
+  counts: Record<EventType, number>;
+  topStores: { storeId: number; count: number }[];
+  topQueries: { query: string; count: number }[];
+};
+
+/**
+ * Summarise event rows: per-type counts (all six keys always present), the
+ * busiest stores (any event carrying a store_id) and the top search queries
+ * (`payload.q`, trimmed + lower-cased). `topLimit` caps the two rankings.
+ */
+export function summarizeEvents(
+  rows: AnalyticsEventRow[],
+  topLimit = 5,
+): AnalyticsSummary {
+  const counts = Object.fromEntries(
+    EVENT_TYPES.map((type) => [type, 0]),
+  ) as Record<EventType, number>;
+  const storeCounts = new Map<number, number>();
+  const queryCounts = new Map<string, number>();
+
+  for (const row of rows) {
+    if ((EVENT_TYPES as readonly string[]).includes(row.type)) {
+      counts[row.type as EventType] += 1;
+    }
+    if (typeof row.store_id === "number") {
+      storeCounts.set(row.store_id, (storeCounts.get(row.store_id) ?? 0) + 1);
+    }
+    if (row.type === "search") {
+      const raw =
+        row.payload && typeof row.payload.q === "string"
+          ? row.payload.q.trim().toLowerCase()
+          : "";
+      if (raw !== "") queryCounts.set(raw, (queryCounts.get(raw) ?? 0) + 1);
+    }
+  }
+
+  const topStores = [...storeCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, topLimit)
+    .map(([storeId, count]) => ({ storeId, count }));
+  const topQueries = [...queryCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, topLimit)
+    .map(([query, count]) => ({ query, count }));
+
+  return { counts, topStores, topQueries };
+}

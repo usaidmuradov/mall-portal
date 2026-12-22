@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { storeFieldChanges } from "@/lib/admin/diff";
+import { productFieldChanges, storeFieldChanges } from "@/lib/admin/diff";
 import {
   categorySchema,
   moderationRejectSchema,
@@ -161,6 +161,31 @@ describe("storeFieldChanges (moderation diff)", () => {
     expect(changes).toEqual([
       { key: "phone", before: "+998 71 200 00 01", after: "" },
     ]);
+  });
+});
+
+describe("productFieldChanges (moderation diff)", () => {
+  const current = {
+    name_uz: "Yubka",
+    name_ru: "Юбка",
+    price: 380000,
+    is_available: true,
+  };
+
+  it("lists only the changed product fields", () => {
+    const changes = productFieldChanges(
+      { ...current, name_ru: "Юбка новая", price: "420000", is_available: false },
+      current,
+    );
+    expect(changes).toEqual([
+      { key: "name_ru", before: "Юбка", after: "Юбка новая" },
+      { key: "price", before: "380000", after: "420000" },
+      { key: "is_available", before: "true", after: "false" },
+    ]);
+  });
+
+  it("returns nothing when nothing changed", () => {
+    expect(productFieldChanges({ ...current }, current)).toEqual([]);
   });
 });
 

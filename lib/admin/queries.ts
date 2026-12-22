@@ -1,3 +1,4 @@
+import type { AnalyticsEventRow } from "@/lib/admin/analytics";
 import type { Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -284,6 +285,30 @@ export async function getAdminPromo(
   return data ? mapPromo(lang, data) : null;
 }
 
+/* -------------------------- analytics (Stage 4.4) -------------------------- */
+
+/**
+ * Raw `events` rows since `sinceIso` (newest first, capped at 2000). Read with
+ * the admin's session — RLS `events_admin_read` allows admins only.
+ */
+export async function getAnalyticsEvents(
+  sinceIso: string,
+): Promise<AnalyticsEventRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select("type, store_id, payload")
+    .gte("created_at", sinceIso)
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  if (error) throw new Error(`getAnalyticsEvents: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    type: row.type as string,
+    store_id: (row.store_id as number | null) ?? null,
+    payload: (row.payload as Record<string, unknown> | null) ?? null,
+  }));
+}
+
 /* ------------------------- moderation (Stage 4.2) ------------------------- */
 
 export type ModerationKind =
@@ -306,7 +331,13 @@ export type AdminRequest = {
   storeSlug: string;
   submitterName: string;
   /** Current product row for a `product_update` (before the proposal). */
-  product: { id: number; name_uz: string; name_ru: string; price: number } | null;
+  product: {
+    id: number;
+    name_uz: string;
+    name_ru: string;
+    price: number;
+    is_available: boolean;
+  } | null;
   /** Current store card fields — the «before» side of a `store_update` diff. */
   storeFields: Record<string, string>;
 };
@@ -380,7 +411,7 @@ export async function getAdminRequests(
   if (productIds.length > 0) {
     const { data: products } = await supabase
       .from("products")
-      .select("id, name_uz, name_ru, price")
+      .select("id, name_uz, name_ru, price, is_available")
       .in("id", productIds);
     const byId = new Map(
       (products ?? []).map((product) => [
@@ -390,6 +421,7 @@ export async function getAdminRequests(
           name_uz: product.name_uz as string,
           name_ru: product.name_ru as string,
           price: Number(product.price),
+          is_available: Boolean(product.is_available),
         },
       ]),
     );

@@ -36,3 +36,49 @@ export function storeFieldChanges(
   }
   return changes;
 }
+
+export const PRODUCT_FIELD_KEYS = [
+  "name_uz",
+  "name_ru",
+  "price",
+  "is_available",
+] as const;
+
+export type ProductFieldKey = (typeof PRODUCT_FIELD_KEYS)[number];
+
+export type ProductFieldChange = {
+  key: ProductFieldKey;
+  before: string;
+  after: string;
+};
+
+export type ProductCurrent = {
+  name_uz: string;
+  name_ru: string;
+  price: number;
+  is_available: boolean;
+};
+
+/** Fields whose proposed value differs from the current product row. */
+export function productFieldChanges(
+  payload: Record<string, unknown>,
+  current: ProductCurrent,
+): ProductFieldChange[] {
+  const changes: ProductFieldChange[] = [];
+  for (const key of PRODUCT_FIELD_KEYS) {
+    let before: string;
+    let after: string;
+    if (key === "is_available") {
+      before = String(current.is_available);
+      after = String(payload.is_available === true);
+    } else if (key === "price") {
+      before = String(current.price);
+      after = text(payload.price);
+    } else {
+      before = current[key];
+      after = text(payload[key]);
+    }
+    if (after !== before) changes.push({ key, before, after });
+  }
+  return changes;
+}

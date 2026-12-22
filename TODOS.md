@@ -1,10 +1,10 @@
 ## Now
-Stage 4.3 done: moderation shows a before → after diff for store updates; all 6 analytics events are now emitted from the UI (search, store_card_view, contact_click added; map_open, floor_switch, promo_view already existed). Next: 4.4 — `/admin/analitika` (day/week/month reports); awaiting the developer's OK.
+Stage 4.4 done: `/admin/analitika` — rolling 24h/7d/30d event report (6 counts, top stores, top queries) for superadmin + content_manager; product_update moderation diff added. Next: 4.5 — final tests + release 0.4.0 (CHANGELOG, tag, push); awaiting the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Stage 4 (0.4.0): `/admin/analitika` — day/week/month reports from `events` (superadmin + content_manager)
-- [ ] Stage 4 (0.4.0): tests + release 0.4.0 (CHANGELOG, tag, push)
+- [ ] Stage 4 (0.4.0): final tests + release 0.4.0 (CHANGELOG, tag, push) — awaiting the developer's OK
+- [ ] (backlog) /admin/foydalanuvchilar: create/invite new users — the plan says inviteUserByEmail (ARCHITECTURE §4.4, OPEN_QUESTIONS #23); Supabase's default email only reaches team members — alternatives: temp password via Admin API or custom SMTP; decide with the developer
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
