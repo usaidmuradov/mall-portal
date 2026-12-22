@@ -104,6 +104,14 @@
 - **Tekshiruv savoli:** Nega ijarachi taklifi `payload` ida `floor_id` yoki `slug` bo'lishi mumkin emas va buni nechta qatlam ta'minlaydi?
 - **Holat:** needs review
 
+## 2026-12-22 — Taklifnoma oqimi: `inviteUserByEmail` (service role) + `/parol` sahifasi (Stage 4.5)
+- **Faza / stage:** 4 (Stage 4.5 / hisob taklifi)
+- **Qaror / vaziyat:** Superadmin `/admin/foydalanuvchilar` da email + ism + rol kiritadi → Server Action `inviteUserAction` (`requireSuperadmin` + zod) service-role client bilan `auth.admin.inviteUserByEmail(email, { data: { full_name }, redirectTo: <origin>/parol })` chaqiradi → Supabase taklif xati yuboradi → havola `/auth/v1/verify` → 303 → `/parol#access_token=…` (hash-token, implicit oqim) → brauzer klienti (`detectSessionInUrl`) sessiyani cookie'ga oladi → `updateUser({ password })` → rol bo'yicha `/kabinet` yoki `/admin`. `handle_new_user` trigger profili `tenant` + `full_name` bilan yaratadi; boshqa rol tanlansa action profilni ko'taradi; audit `user.invite`; kutilayotgan takliflarga «Taklif yuborilgan» belgisi. Supabase ichki email cheklovi: MX tekshiradi (soxta domenlar `email_address_invalid`), faqat loyiha jamoasi a'zolariga yuboradi va tez `over_email_send_rate_limit` beradi — prod uchun custom SMTP.
+- **Nega:** Admin parol o'ylab topmaydi — foydalanuvchi o'zi xohlagan parolni o'rnatadi (xavfsizroq va real loyihalardagi standart oqim); parol hech qachon chat/email orqali uzatilmaydi. Auth Admin API service kalit talab qiladi — shuning uchun faqat serverda, rol tekshiruvidan keyin; xato kodlari (`exists`, `bad_email`, `rate_limit`, `invite`) foydalanuvchiga aniq xabar beradi.
+- **Muqobil:** `admin.createUser` bilan vaqtinchalik parol (SMTP shart emas, lekin parolni yetkazish muammosi va parol almashtirish sahifasi yo'q); `scripts/seed_users.mjs` (faqat demo).
+- **Tekshiruv savoli:** Nega parolni admin emas, taklif qilingan foydalanuvchining o'zi `/parol` sahifasida o'rnatadi va nega `inviteUserByEmail` faqat serverdagi Server Action ichida chaqiriladi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

@@ -2,7 +2,7 @@
 
 <p align="center">
   Savdo markazi uchun onlayn portal: do'kon katalogi, interaktiv qavat xaritasi, aksiyalar, admin panel va ijarachi kabineti.<br>
-  <sub>Version 0.3.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
+  <sub>Version 0.4.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
 </p>
 
 <p align="center"><b>Live demo:</b> Faza 5 da qo'shiladi · <a href="#part-2-for-engineers">For engineers</a></p>
@@ -17,13 +17,15 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 **newmall** — savdo markazining raqamli vitrinasi va navigatsiyasi: xaridor do'konni 3 ta bosishdan ko'p bo'lmagan qadamda topadi, qavat xaritasida joylashuvini ko'radi, aksiyalardan xabardor bo'ladi; ijarachi kabinetdan kontentni yangilaydi; admin moderatsiya qiladi va statistikani ko'radi.
 
-## Holat: Faza 4 (Build) — Stage 1 (0.1.0), Stage 2 (0.2.0) va Stage 3 (0.3.0) tayyor
+## Holat: Faza 4 (Build) — Stage 1–4 tayyor: 0.1.0, 0.2.0, 0.3.0, 0.4.0
 
-Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0) tayyor: auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 22 ta RLS tekshiruvi. Stage 4 (0.4.0) davom etmoqda: ijarachi kabineti (do'kon ma'lumotlari, mahsulot/narx, aksiya takliflari → `change_requests`, holati ko'rinadi), `/admin/moderatsiya` (tasdiq — payload qayta tekshirilib qo'llanadi; rad — sabab bilan; do'kon tahririda «eski → yangi» farq; audit) va 6 ta analytics voqeasi UI dan yuboriladi (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`) hamda `/admin/analitika` sahifasi (kun/hafta/oy hisobotlari: turlar kesimi, eng faol do'konlar, eng ko'p qidirilganlar) tayyor. Keyingi qadam — yakuniy testlar va 0.4.0 relizi. Keyin xavfsizlik (0.5.0), deploy (1.0.0).
+Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0): auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 25 ta RLS tekshiruvi. Stage 4 (0.4.0) tayyor: ijarachi kabineti (do'kon ma'lumotlari, mahsulot/narx, aksiya takliflari → `change_requests`, holati va admin izohi ko'rinadi), `/admin/moderatsiya` (tasdiq — payload qayta tekshirilib qo'llanadi; rad — sabab bilan; do'kon va mahsulot tahririda «eski → yangi» farq hamda mahsulot nomi; audit), 6 ta analytics voqeasi UI dan yuboriladi (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`), `/admin/analitika` (24 soat / 7 kun / 30 kun: turlar kesimi, eng faol do'konlar, eng ko'p qidirilganlar) va email orqali foydalanuvchi taklif qilish (`/admin/foydalanuvchilar`: email + ism + rol → Supabase `inviteUserByEmail` → ijarachi `/parol` sahifasida o'z parolini o'rnatadi; kutilayotgan taklif «Taklif yuborilgan» belgisi bilan). Keyingi qadam — Stage 5: xavfsizlik va sayqal (0.5.0), keyin deploy (1.0.0).
 
 ### Demo akkauntlar (Stage 3)
 
 `node scripts/seed_users.mjs` 4 ta demo akkauntni yaratadi: superadmin, kontent-menejer va 2 ijarachi (biri 3 do'konga, biri 1 do'konga ega). Parol kodda va README'da saqlanmaydi — skript uni `DEMO_PASSWORD` env (yoki lokal `.env`) dan o'qiydi; login va parollar topshirish kanalida beriladi (docs/OPEN_QUESTIONS.md #25). Akkauntlar faqat demo/portfolio ko'rigi uchun.
+
+Yangi akkaunt (masalan, ijarachi) superadmin tomonidan `/admin/foydalanuvchilar` dagi «Yangi foydalanuvchi taklif qilish» formasi orqali email bilan taklif qilinadi — foydalanuvchi xatdagi havola orqali `/parol` sahifasida o'z parolini o'rnatadi. Supabase'ning ichki email xizmati xatni faqat loyiha jamoasi a'zolarining manzillariga yetkazadi va limiti past — demo uchun o'z Supabase akkaunt emailingizni kiriting; prod uchun custom SMTP sozlanadi.
 
 - Bosqichlar rejasi: `docs/STAGES.md` · Qarorlar: `docs/decisions.md` · O'zgarishlar: `CHANGELOG.md`
 - Talablar: `docs/PRD.md` · Arxitektura: `docs/ARCHITECTURE.md` · Tadqiqot: `docs/RESEARCH.md`
@@ -45,7 +47,7 @@ Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, inter
 
 ## How it fits together
 
-- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/login`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, foydalanuvchilar) va `/kabinet` (ijarachi)
+- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/login`, `/parol`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, moderatsiya, analitika, foydalanuvchilar) va `/kabinet` (ijarachi)
 - `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `map.ts`, `promos.ts`, `auth.ts` + `auth/` (sessiya, actionlar), `admin/` (validatsiya, audit, so'rovlar, actionlar)
 - `proxy.ts` — Next.js 16 Proxy: Supabase sessiya cookie'sini yangilaydi
 - `supabase/migrations/` — sxema + RLS; `supabase/seed.sql` + `supabase/seed_more.sql` — demo ma'lumot
@@ -62,7 +64,7 @@ node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan)
 
 Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql` ni ketma-ket ishga tushiring.
 
-Tekshiruvlar: `npm test` (Vitest, 42 test) · `npm run check:rls` (22 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
+Tekshiruvlar: `npm test` (Vitest, 68 test) · `npm run check:rls` (25 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
 ## Deploy
 

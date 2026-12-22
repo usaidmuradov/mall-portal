@@ -43,12 +43,12 @@
 ## Stage 4 — Ijarachi kabineti, moderatsiya va analitika · 0.4.0 · 24–25 dek
 **Maqsad:** `/kabinet`, moderatsiya navbati, analitika hisobotlari.
 **Vazifalar:**
-- [ ] Kabinet: o'z do'koni(lari), do'kon maydonlari, mahsulot/narx, aksiya tahriri → `change_requests` (pending)
+- [x] Kabinet: o'z do'koni(lari), do'kon maydonlari, mahsulot/narx, aksiya tahriri → `change_requests` (pending)
 - [x] `/admin/moderatsiya`: tasdiq/rad (sabab bilan); tasdiqlanganda o'zgarish asosiy jadvalga yoziladi; `audit_log`
 - [x] Ijarachi taklif holatini ko'radi (tasdiqda / tasdiqlangan / rad etilgan)
 - [x] `events` yig'ish (6 voqea): `POST /api/events` + server tomonda tekshirish
 - [x] `/admin/analitika`: kun/hafta/oy kesimida (superadmin + content_manager)
-- [ ] Testlar: moderatsiya oqimi, huquqlar, hisobot so'rovlari
+- [x] Testlar: moderatsiya oqimi, huquqlar, hisobot so'rovlari
 **DoD:** to'liq oqim ishlaydi (ijarachi → moderatsiya → nashr); VERSION 0.4.0 + CHANGELOG + tag.
 
 ## Stage 5 — Xavfsizlik va sayqal · 0.5.0 · 26 dek

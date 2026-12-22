@@ -17,6 +17,24 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — Stage 4: tenant cabinet, moderation, analytics and email invitations (0.4.0)
+Source: developer, 2026-12-22 (stage 4 reviewed step by step; release 0.4.0; push held for the developer)
+
+### Added
+- Tenant cabinet (`/kabinet/dokonlar/[id]`): store card fields, products (add/edit) and promo proposals — every change becomes a `change_requests` row (`pending`) validated by zod allowlists (`lib/tenant/validation.ts`); tenants see the proposal status and the admin's rejection note; only currently active promos are listed (public RLS).
+- Moderation (`/admin/moderatsiya`): approve re-validates the stored payload with the tenant schemas and applies it to `stores` / `products` / `promos`; reject requires a reason (`review_note`); `request.approve` / `request.reject` audit rows; the dashboard card shows the pending count.
+- Moderation diff: `store_update` and `product_update` proposals show only the changed fields as «eski → yangi» (old value struck through), and a product edit names the product being edited («Mahsulot: …»).
+- Analytics: all six events are now emitted from the UI (`search`, `store_card_view`, `contact_click` added; `promo_view`, `map_open`, `floor_switch` already existed); `/admin/analitika` — rolling 24 h / 7 d / 30 d reports (`?davr=`) with per-type counts, top-5 stores and top-5 search queries, visible to superadmin and content_manager (`lib/admin/analytics.ts`, 6 tests).
+- Email invitations (ARCHITECTURE §4.4, OPEN_QUESTIONS #23): superadmin invites a new account from `/admin/foydalanuvchilar` (email + full name + role) → `inviteUserByEmail` via the server-only service-role client; the invitee sets their own password on `/parol` (`SetPasswordForm`; the browser client picks up the invite session tokens) and lands on `/kabinet` or `/admin`; pending invitations show a «Taklif yuborilgan» badge (`getAdminUsers`); audit `user.invite`; friendly errors for a taken email, a bad address and the built-in email rate limit (`inviteErrorCode`).
+- Shared UI: `components/pill.ts` action pills, `RequestPayload` diff blocks, `SetPasswordForm`; tests: `tests/tenant.test.ts`, `tests/analytics.test.ts` and the invite schema + error mapping in `tests/admin.test.ts` → 68 tests.
+
+### Changed
+- Docs: decisions, lessons and LEARNING entries for moderation, analytics, the invite flow and the Supabase built-in email limits; `docs/DESIGN.md` keeps the no-native-select, centred-modal and pill-links rules.
+
+### Fixed
+- `store_update` and `product_update` moderation cards showed only the proposed values — now only the changed fields with before → after, plus the product name.
+- `/admin/moderatsiya` 500 on the `profiles` embed (two FKs) — disambiguated with `profiles!submitted_by(full_name)`.
+
 ## 2026-12-22 — Stage 3: auth, roles and admin panel (0.3.0)
 Source: developer, 2026-12-22 (stages 3.1–3.4 reviewed and confirmed in the browser; release 0.3.0; push held for the developer)
 
