@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import Reveal from "@/components/Reveal";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, telegramLink } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
 import { getStoreBySlug } from "@/lib/queries";
 
@@ -32,6 +32,7 @@ export default async function StorePage({ params }: { params: StoreParams }) {
 
   const telHref = `tel:${store.phone.replace(/\s+/g, "")}`;
   const zoneLabel = store.zoneCode.toUpperCase();
+  const telegram = telegramLink(store.telegramUrl);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
@@ -91,14 +92,14 @@ export default async function StorePage({ params }: { params: StoreParams }) {
             <div>
               <dt className={labelClass}>{t.store.telegramLabel}</dt>
               <dd className="mt-1.5 font-medium">
-                {store.telegramUrl !== "" ? (
+                {telegram.href !== "" ? (
                   <a
-                    href={store.telegramUrl}
+                    href={telegram.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-muted"
                   >
-                    {t.footer.telegram}
+                    {telegram.label}
                   </a>
                 ) : (
                   "—"

@@ -6,6 +6,7 @@ import { toLocalInput } from "@/lib/admin/validation";
 import type { Dictionary } from "@/lib/i18n";
 
 import { adminErrorText } from "./error-text";
+import SelectField from "./SelectField";
 import {
   adminBtn,
   adminBtnGhost,
@@ -50,22 +51,17 @@ export default function PromoEditor({
           <label htmlFor="promo-store" className={adminLabel}>
             {t.admin.fStore}
           </label>
-          <select
+          <SelectField
             id="promo-store"
             name="store_id"
-            required
-            defaultValue={promo?.store_id ?? ""}
-            className={adminInput}
-          >
-            <option value="" disabled>
-              {t.admin.fChoose}
-            </option>
-            {stores.map((store) => (
-              <option key={store.id} value={store.id}>
-                {store.name} ({store.slug})
-              </option>
-            ))}
-          </select>
+            ariaLabel={t.admin.fStore}
+            placeholder={t.admin.fChoose}
+            defaultValue={promo ? String(promo.store_id) : ""}
+            options={stores.map((store) => ({
+              value: String(store.id),
+              label: `${store.name} (${store.slug})`,
+            }))}
+          />
         </div>
         <label className="flex items-center gap-2.5 self-end pb-3 text-sm">
           <input

@@ -64,6 +64,7 @@ export default async function EditStorePage({
           id={store.id}
           label={t.admin.delete}
           confirmText={t.admin.deleteConfirm}
+          cancelLabel={t.admin.cancel}
         />
       </div>
     </section>

@@ -10,6 +10,7 @@ import type {
 import type { Dictionary } from "@/lib/i18n";
 
 import { adminErrorText } from "./error-text";
+import SelectField from "./SelectField";
 import {
   adminBtn,
   adminBtnGhost,
@@ -41,6 +42,14 @@ export default function StoreEditor({
   store,
   errorCode,
 }: StoreEditorProps) {
+  // A zone belongs to one store only: offer free zones plus this store's own.
+  const zoneOptions = zones
+    .filter((zone) => !zone.storeSlug || zone.storeSlug === store?.slug)
+    .map((zone) => ({
+      value: String(zone.id),
+      label: `${zone.code} · ${zone.floorNumber}-${t.catalog.floorSuffix}`,
+    }));
+
   return (
     <form action={saveStoreAction} className={adminCard}>
       <input type="hidden" name="id" value={store?.id ?? 0} />
@@ -110,66 +119,52 @@ export default function StoreEditor({
           <label htmlFor="store-category" className={adminLabel}>
             {t.admin.fCategory}
           </label>
-          <select
+          <SelectField
             id="store-category"
             name="category_id"
-            required
-            defaultValue={store?.category_id ?? ""}
-            className={adminInput}
-          >
-            <option value="" disabled>
-              {t.admin.fChoose}
-            </option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name_uz} / {category.name_ru}
-              </option>
-            ))}
-          </select>
+            ariaLabel={t.admin.fCategory}
+            placeholder={t.admin.fChoose}
+            defaultValue={store ? String(store.category_id) : ""}
+            options={categories.map((category) => ({
+              value: String(category.id),
+              label: `${category.name_uz} / ${category.name_ru}`,
+            }))}
+          />
         </div>
         <div>
           <label htmlFor="store-floor" className={adminLabel}>
             {t.admin.fFloor}
           </label>
-          <select
+          <SelectField
             id="store-floor"
             name="floor_id"
-            required
-            defaultValue={store?.floor_id ?? ""}
-            className={adminInput}
-          >
-            <option value="" disabled>
-              {t.admin.fChoose}
-            </option>
-            {floors.map((floor) => (
-              <option key={floor.id} value={floor.id}>
-                {floor.number}-{t.catalog.floorSuffix}
-              </option>
-            ))}
-          </select>
+            ariaLabel={t.admin.fFloor}
+            placeholder={t.admin.fChoose}
+            defaultValue={store ? String(store.floor_id) : ""}
+            options={floors.map((floor) => ({
+              value: String(floor.id),
+              label: `${floor.number}-${t.catalog.floorSuffix}`,
+            }))}
+          />
         </div>
         <div>
           <label htmlFor="store-zone" className={adminLabel}>
             {t.admin.fZone}
           </label>
-          <select
+          <SelectField
             id="store-zone"
             name="zone_id"
-            defaultValue={store?.zone_id ?? ""}
-            className={adminInput}
-          >
-            <option value="">{t.admin.fZoneNone}</option>
-            {zones.map((zone) => (
-              <option key={zone.id} value={zone.id}>
-                {zone.code} · {zone.floorNumber}-{t.catalog.floorSuffix}
-                {zone.storeSlug && zone.storeSlug !== store?.slug
-                  ? ` (${zone.storeSlug})`
-                  : ""}
-              </option>
-            ))}
-          </select>
+            ariaLabel={t.admin.fZone}
+            defaultValue={store?.zone_id ? String(store.zone_id) : ""}
+            options={[{ value: "", label: t.admin.fZoneNone }, ...zoneOptions]}
+          />
         </div>
       </div>
+      <p className="mt-2 text-sm text-muted">
+        {zoneOptions.length === 0
+          ? `${t.admin.zoneNoFree} ${t.admin.zoneMapHint}`
+          : t.admin.zoneMapHint}
+      </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>

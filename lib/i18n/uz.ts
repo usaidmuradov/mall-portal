@@ -64,7 +64,7 @@ export const uz = {
     fCategory: "Kategoriya",
     fFloor: "Qavat",
     fZone: "Zona (ixtiyoriy)",
-    fZoneNone: "— zona yo'q —",
+    fZoneNone: "Zona yo'q",
     fDescUz: "Tavsif (uz)",
     fDescRu: "Tavsif (ru)",
     fPhone: "Telefon",
@@ -93,6 +93,8 @@ export const uz = {
     zoneLabel: "Yorliq",
     zonePolygon: "Poligon koordinatalari (x,y x,y ...)",
     zoneFree: "Bo'sh",
+    zoneNoFree: "Bo'sh zona yo'q — barcha zonalar do'konlarga biriktirilgan.",
+    zoneMapHint: "Qavat xaritasida do'kon faqat zona biriktirilganda ko'rinadi.",
     errInput:
       "Maydonlarni to'g'ri to'ldiring (slug: lotin harflar va chiziqcha).",
     errSave: "Saqlab bo'lmadi. Qayta urinib ko'ring.",

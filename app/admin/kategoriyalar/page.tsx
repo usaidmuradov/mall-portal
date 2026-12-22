@@ -192,6 +192,7 @@ export default async function AdminCategoriesPage({
               id={category.id}
               label={t.admin.delete}
               confirmText={t.admin.deleteConfirm}
+              cancelLabel={t.admin.cancel}
               small
             />
           </li>

@@ -57,6 +57,7 @@ export default async function EditPromoPage({
           id={promo.id}
           label={t.admin.delete}
           confirmText={t.admin.deleteConfirm}
+          cancelLabel={t.admin.cancel}
         />
       </div>
     </section>
