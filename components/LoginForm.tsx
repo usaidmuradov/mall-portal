@@ -12,6 +12,7 @@ export type LoginFormLabels = {
   submitting: string;
   errorInput: string;
   errorInvalid: string;
+  errorRate: string;
   showPassword: string;
   hidePassword: string;
 };
@@ -69,7 +70,11 @@ export default function LoginForm({ labels }: { labels: LoginFormLabels }) {
           role="alert"
           className="rounded-xl border border-ink/15 bg-surface-muted px-3.5 py-2.5 text-sm"
         >
-          {state.error === "invalid" ? labels.errorInvalid : labels.errorInput}
+          {state.error === "invalid"
+            ? labels.errorInvalid
+            : state.error === "rate_limited"
+              ? labels.errorRate
+              : labels.errorInput}
         </p>
       )}
       <button

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { clientIp, RATE_LIMITS, rateLimitKey } from "@/lib/rate-limit";
+import { hitRateLimit } from "@/lib/rate-limit/store";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -8,7 +10,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *
  * `events` has no INSERT policy for anon (RLS blocks direct writes from the
  * browser), so the insert runs here after zod validation, using the
- * service-role client (server only). Rate limiting arrives in Stage 5.
+ * service-role client (server only). Rate limited since Stage 5.2:
+ * 30 events per minute per IP, 429 + Retry-After beyond that.
  */
 const EVENT_TYPES = [
   "search",
@@ -35,6 +38,17 @@ const eventSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const limit = await hitRateLimit(
+    rateLimitKey("events", clientIp(request.headers)),
+    RATE_LIMITS.events,
+  );
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

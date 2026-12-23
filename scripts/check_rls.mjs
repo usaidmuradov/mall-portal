@@ -101,9 +101,11 @@ const authUsers = (await usersRes.json()).users ?? [];
 const uid = Object.fromEntries(authUsers.map((u) => [u.email, u.id]));
 const storesRes = await rest("stores?select=id,slug", { service: true });
 const sid = Object.fromEntries(storesRes.data.map((s) => [s.slug, s.id]));
-// Expected link counts come from the live data, not hardcoded numbers.
+// Expected counts come from the live data, not hardcoded numbers.
 const allLinks = await rest("store_tenants?select=user_id", { service: true });
 const totalLinks = allLinks.data.length;
+const allProfiles = await rest("profiles?select=id", { service: true });
+const totalProfiles = allProfiles.data.length;
 const ownLinks = allLinks.data.filter(
   (row) => row.user_id === uid["tenant1@newmall.uz"],
 ).length;
@@ -119,6 +121,10 @@ check("anon cannot read store_tenants", count(await rest("store_tenants?select=s
 check("anon cannot read events", count(await rest("events?select=id")) === 0);
 check("anon cannot insert stores", !(await rest("stores", { method: "POST", body: { slug: "x" } })).ok);
 check("anon cannot insert events", !(await rest("events", { method: "POST", body: { type: "search" } })).ok);
+// Stage 5.2: the rate_limits table + hit_rate_limit() are service-role only.
+check("anon cannot read rate_limits", blocked(await rest("rate_limits?select=key")));
+const anonLimit = await rest("rpc/hit_rate_limit", { method: "POST", body: { p_key: "rls-anon", p_limit: 5, p_window_seconds: 60 } });
+check("anon cannot call hit_rate_limit", !anonLimit.ok);
 
 // an inactive store is hidden from anon (temporary flip, restored below)
 await rest(`stores?id=eq.${sid["optika-plyus"]}`, { method: "PATCH", service: true, headers: { Prefer: "return=minimal" }, body: { is_active: false } });
@@ -143,9 +149,11 @@ check("tenant cannot write audit_log", !(await rest("audit_log", { method: "POST
 const selfPromote = await rest(`profiles?id=eq.${uid["tenant1@newmall.uz"]}`, { method: "PATCH", token: tenant1, headers: { Prefer: "return=representation" }, body: { role: "superadmin" } });
 check("tenant cannot change own role", blocked(selfPromote));
 check("tenant reads audit_log: blocked", blocked(await rest("audit_log?select=id", { token: tenant1 })));
+const tenantLimit = await rest("rpc/hit_rate_limit", { method: "POST", token: tenant1, body: { p_key: "rls-tenant", p_limit: 5, p_window_seconds: 60 } });
+check("tenant cannot call hit_rate_limit", !tenantLimit.ok);
 
 /* ---------------------------- content_manager ---------------------------- */
-check("manager reads all profiles (4)", count(await rest("profiles?select=id", { token: manager })) === 4);
+check(`manager reads all profiles (${totalProfiles})`, count(await rest("profiles?select=id", { token: manager })) === totalProfiles);
 check(`manager reads all store links (${totalLinks})`, count(await rest("store_tenants?select=store_id", { token: manager })) === totalLinks);
 const managerUpdate = await rest(`stores?id=eq.${sid["nur-moda"]}`, { method: "PATCH", token: manager, headers: { Prefer: "return=representation" }, body: { hours: "10:00-22:00" } });
 check("manager updates a store", managerUpdate.ok && Array.isArray(managerUpdate.data) && managerUpdate.data.length === 1);
@@ -212,6 +220,15 @@ if (testRequestId) {
     service: true,
   });
 }
+
+/* --------------------------- rate limiting (5.2) --------------------------- */
+const rlsLimitKey = `rls-check-${Date.now()}`;
+const serviceLimit = await rest("rpc/hit_rate_limit", { method: "POST", service: true, body: { p_key: rlsLimitKey, p_limit: 2, p_window_seconds: 60 } });
+check(
+  "service can call hit_rate_limit",
+  serviceLimit.ok && Array.isArray(serviceLimit.data) && serviceLimit.data[0]?.allowed === true,
+);
+await rest(`rate_limits?key=eq.${encodeURIComponent(rlsLimitKey)}`, { method: "DELETE", service: true });
 
 console.log(failures === 0 ? "\nRLS check: all checks passed" : `\nRLS check: ${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);

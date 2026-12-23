@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { isLang, LANG_COOKIE } from "@/lib/i18n";
+import { clientIp, RATE_LIMITS, rateLimitKey } from "@/lib/rate-limit";
+import { hitRateLimit } from "@/lib/rate-limit/store";
 import { normalizeSearch } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,8 +11,21 @@ import { createClient } from "@/lib/supabase/server";
  * GET /api/suggest?q=… — type-ahead store suggestions for the search box.
  * Prefix match: Latin (transliterated) prefix on `name_uz`, Cyrillic prefix on
  * `name_ru`; at most 6 stores, public columns only (anon key + RLS).
+ * Rate limited since Stage 5.2 (AGENTS §7: every public endpoint):
+ * 60 requests per minute per IP, 429 + empty list beyond that.
  */
 export async function GET(request: Request) {
+  const limit = await hitRateLimit(
+    rateLimitKey("suggest", clientIp(request.headers)),
+    RATE_LIMITS.suggest,
+  );
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { suggestions: [] },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
+  }
+
   const url = new URL(request.url);
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 60);
   if (query === "") return NextResponse.json({ suggestions: [] });

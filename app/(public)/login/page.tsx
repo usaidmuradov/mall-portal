@@ -33,6 +33,7 @@ export default async function LoginPage() {
           submitting: t.auth.submitting,
           errorInput: t.auth.errorInput,
           errorInvalid: t.auth.errorInvalid,
+          errorRate: t.auth.errorRate,
           showPassword: t.auth.showPassword,
           hidePassword: t.auth.hidePassword,
         }}

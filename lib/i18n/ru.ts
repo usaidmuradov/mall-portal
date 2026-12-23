@@ -24,6 +24,7 @@ export const ru: Dictionary = {
     submitting: "Вход…",
     errorInput: "Введите корректные email и пароль.",
     errorInvalid: "Неверный email или пароль.",
+    errorRate: "Слишком много попыток. Попробуйте чуть позже.",
     logout: "Выйти",
     loginLink: "Вход",
     adminLink: "Управление",

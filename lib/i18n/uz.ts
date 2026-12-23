@@ -26,6 +26,7 @@ export const uz = {
     submitting: "Kirilyapti…",
     errorInput: "Email va parolni to'g'ri kiriting.",
     errorInvalid: "Email yoki parol noto'g'ri.",
+    errorRate: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.",
     logout: "Chiqish",
     loginLink: "Kirish",
     adminLink: "Boshqaruv",
