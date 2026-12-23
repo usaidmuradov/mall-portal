@@ -1,9 +1,8 @@
 ## Now
-Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 closed: admin 2FA browser-verified with Ente Auth; option (a) chosen — the demo-only `scripts/totp.mjs` stays with a clear explanation in README + SUBMISSION.md (no secret, not used by app code, removed before launch). Stage 5.2 implemented: rate limiting for `/api/events` (30/min/IP), login (10/10 min per IP+email) and `/api/suggest` (60/min/IP) — `rate_limits` table + `hit_rate_limit()` RPC; in-memory fallback works until the migration is applied; 93 tests; live-verified (429 + Retry-After, login rate message). Needs: run `20261223000002_rate_limits.sql` in SQL Editor → `npm run check:rls` 29/29. 6 commits unpushed. Next: 5.3 CSV import — only after the developer's OK.
+Stage 4 (0.4.0) pushed. Stage 5 progress (unpushed, 8 commits): 5.1 admin 2FA (Ente-verified; option (a): `scripts/totp.mjs` kept as demo helper with README/SUBMISSION notes), 5.2 rate limiting (developer ran `20261223000002_rate_limits.sql`; `check_rls` 29/29), 5.3 CSV import for stores + products (`/admin/import`; own RFC 4180 parser, validate-all-then-write, upsert by slug / store+name; 101 tests; live e2e as content_manager with aal2, data restored). Next: 5.4 Lighthouse mobile ≥80 + accessibility basics — only after the developer's OK; push only at the end of Stage 5.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Run `supabase/migrations/20261223000002_rate_limits.sql` in the Supabase SQL Editor, then `npm run check:rls` (expect 29/29; today only «service can call hit_rate_limit» fails)
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md

@@ -56,7 +56,7 @@
 **Vazifalar:**
 - [x] 2FA (TOTP) admin rollarga (superadmin, kontent-menejer) — Supabase MFA; majburiy
 - [x] Rate limiting: `/api/events` va login urinishlari
-- [ ] CSV import (do'konlar/kontent)
+- [x] CSV import (do'konlar/kontent)
 - [ ] Lighthouse mobile Performance ≥80; accessibility asoslari
 - [ ] Xavfsizlik bo'yicha independent review (yangi sessiya/vosita) va natijani yozish
 - [ ] Testlar to'liq; README yangilash

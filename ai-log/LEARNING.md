@@ -136,6 +136,14 @@
 - **Tekshiruv savoli:** Nega hisoblagichni ilova xotirasida emas, Postgres jadvalida saqlaymiz va nega `hit_rate_limit()` RPC kerak (oddiy select + update yetarlimi)?
 - **Holat:** needs review
 
+## 2026-12-23 — CSV import: o'z RFC 4180 parseri, hammasini tekshirib keyin yozish, tabiiy kalitlar bo'yicha upsert (Stage 5.3)
+- **Faza / stage:** 5.3 (kontent: CSV import)
+- **Qaror / vaziyat:** `/admin/import` — do'konlar va mahsulotlar uchun 2 ta karta (admin layout + `requireAdmin`: rol va aal2). `lib/csv.ts` — kutubxonasiz RFC 4180 parser (qo'shtirnoq, `""`, ichidagi vergul/yangi qator, CRLF, BOM); `lib/admin/import.ts` — sarlavhani tekshirish (barcha ustunlar majburiy, ortiqchasi e'tiborsiz), har qatorni zod bilan tekshirish, slug/raqam bo'yicha lookup, fayl ichidagi dublikatlar; bitta xato bo'lsa **hech narsa yozilmaydi** (qator raqami bilan xabarlar). Yozish: do'konlar — `slug` bo'yicha upsert (yangilashda `zone_id` tegmaydi, `search_text` qayta quriladi), mahsulotlar — do'kon slug'i + nom bo'yicha upsert. Natija `useActionState` orqali («1 ta qo'shildi, 1 ta yangilandi»), limit 256 KB / 200 qator, audit `store.import`/`product.import`.
+- **Nega:** PRD F10 — «do'konlar va kontentni jadval faylidan yuklash». Avval hammasini tekshirish — yarim importni qaytarish qiyin; tabiiy kalitlar (slug; do'kon+nom) — takroriy yuklashda dublikat yaratmaydi; `zone_id` ni CSV dan yozmaslik — xarita zonasi jismoniy fakt, u faqat admin qo'lida.
+- **Muqobil:** papaparse kabi kutubxona (60 qatorlik parser yetadi va testlangan); xlsx (Excel CSV UTF-8 qilib saqlaydi); bitta RPC bilan atomik bulk (bir admin uchun ortiqcha; xatoda qancha yozilgani halol qaytariladi).
+- **Tekshiruv savoli:** Nega CSV importda avval hamma qator tekshiriladi, keyin yoziladi va nega do'konlarni `slug` bo'yicha upsert qilamiz (oddiy insert emas)?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

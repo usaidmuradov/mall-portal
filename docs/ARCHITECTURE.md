@@ -86,6 +86,7 @@ Barcha jadvallar `public` sxemasida. Matn maydonlari ikki tilda `*_uz` va `*_ru`
 - Do'konlar (CRUD), Qavatlar va zonalar (zona egasini almashtirish, polygon tahriri), Kategoriyalar, Aksiyalar.
 - Ijarachilar/foydalanuvchilar (faqat superadmin), Moderatsiya, Audit jurnali.
 - Analitika: `events` dan kun/hafta/oy hisobotlari (superadmin + kontent-menejer).
+- CSV import (`/admin/import`, Stage 5.3): do'konlar — `slug` bo'yicha upsert (xaritadagi `zone_id` o'zgarmaydi, `search_text` qayta quriladi); mahsulotlar — do'kon slug'i + nom bo'yicha upsert; har qator zod bilan tekshiriladi, bitta xato butun faylni to'xtatadi (hech narsa yozilmaydi); `audit_log`: `store.import` / `product.import`.
 
 ## 5. Xavfsizlik (dasturchining o'rganish maqsadi)
 
@@ -114,7 +115,7 @@ app/
   (public)/2fa/page.tsx          # admin 2FA (Supabase MFA: enrol + challenge)
   admin/layout.tsx               # rol tekshiruvi (superadmin / content_manager) + aal2
   admin/page.tsx, admin/dokonlar/, admin/qavatlar/, admin/kategoriyalar/,
-  admin/aksiyalar/, admin/moderatsiya/, admin/foydalanuvchilar/, admin/analitika/
+  admin/aksiyalar/, admin/moderatsiya/, admin/foydalanuvchilar/, admin/analitika/, admin/import/
   kabinet/layout.tsx             # tenant tekshiruvi
   kabinet/page.tsx, kabinet/dokonlar/[id]/, kabinet/mahsulotlar/, kabinet/aksiyalar/
   api/events/route.ts
