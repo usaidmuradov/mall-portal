@@ -128,6 +128,14 @@
 - **Tekshiruv savoli:** Nega 2FA tekshiruvi `getUser()` dan keyin `aal` claim bo'yicha qilinadi va nega u `requireAdmin`/`requireSuperadmin` ichida ham takrorlanadi?
 - **Holat:** understood — 2026-12-23: `scripts/totp.mjs` kabi yordamchi fayl 2-bosqich kodini kalitdan hisoblab bera oladi, shuning uchun 2FA maxfiy kaliti faqat xavfsiz authenticator ilovasida (telefonda, Ente/Aegis va h.k.) saqlanishi kerak; skript — faqat demo/sinov vositasi, real loyihada kalit hech qachon `.env`/repo/yonida turmaydi.
 
+## 2026-12-23 — Rate limiting: Postgres fixed window + atomik RPC, xotiradagi zaxira (Stage 5.2)
+- **Faza / stage:** 5.2 (xavfsizlik: rate limiting)
+- **Qaror / vaziyat:** `/api/events` — 30/daqiqa/IP; login — 10/10 daqiqa (IP+email); `/api/suggest` — 60/daqiqa/IP. Qoidalar `lib/rate-limit.ts` da (testlangan), hisoblagich `rate_limits` jadvalida; atomiklik `hit_rate_limit(key, limit, window)` SQL funksiyasi bilan (muddati o'tgan oynani reset qiladi, `allowed/remaining/retry_after` qaytaradi). Faqat service-role klient chaqiradi: jadvalda RLS yoqilgan, policy yo'q, anon/authenticated huquqlari olib tashlangan (`check_rls` tekshiradi). Baza javob bermasa — 60 soniyaga in-memory oynaga o'tadi, keyin yana bazani sinaydi. 429 javoblarda `Retry-After`; login formasida yangi `rate_limited` holati va xabar; IP — `x-forwarded-for` birinchi hopi (Vercel qo'yadi), bo'lmasa `x-real-ip`.
+- **Nega:** Har bir Vercel lambda o'z xotirasiga ega — in-memory limit amalda ishlamaydi; Postgres allaqachon bor, atomik RPC poyga (race) da hisobni yo'qotmaydi va `check_rls` uni tekshiradi. Limiter yiqilishi endpointni yiqitmasligi kerak — shuning uchun fail-soft zaxira.
+- **Muqobil:** faqat in-memory (serverless da ishonchsiz); Upstash/Redis (yangi xizmat va kalitlar); RPC siz read-modify-write (poygada hisob yo'qoladi); limitni faqat `proxy.ts` da (yashirin bitta nuqta).
+- **Tekshiruv savoli:** Nega hisoblagichni ilova xotirasida emas, Postgres jadvalida saqlaymiz va nega `hit_rate_limit()` RPC kerak (oddiy select + update yetarlimi)?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

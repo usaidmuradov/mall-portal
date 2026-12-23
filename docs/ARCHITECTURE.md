@@ -95,7 +95,7 @@ Barcha jadvallar `public` sxemasida. Matn maydonlari ikki tilda `*_uz` va `*_ru`
 - **RLS siyosatlari:** ommaviy jadvallar (`floors`, `zones`, `categories`, `stores`, `products`, `promos`) — anon foydalanuvchi faqat `SELECT` (faol do'konlar, amaldagi aksiyalar); yozish — server (service key) yoki admin rollar; `change_requests` — ijarachi faqat o'zining `pending` taklifini yaratadi va o'z do'koni takliflarini ko'radi.
 - **Sirlar:** `SUPABASE_SERVICE_ROLE_KEY` faqat serverda; brauzerga faqat `NEXT_PUBLIC_SUPABASE_ANON_KEY`; `.env` gitga tushmaydi, `.env.example` bo'sh qiymatlar bilan.
 - **Validatsiya:** barcha forma va API kirishlari zod bilan tekshiriladi; SQL parametrlangan Supabase so'rovlari orqali (string birlashtirish yo'q); React escaping; `dangerouslySetInnerHTML` ishlatilmaydi.
-- **Rate limiting:** `/api/events` va login urinishlari uchun cheklov (Stage 5); Supabase Auth o'z limitlariga ham tayanamiz.
+- **Rate limiting (Stage 5.2):** `/api/events` — 30/daqiqa/IP; login urinishlari — 10/10 daqiqa (IP+email); `/api/suggest` — 60/daqiqa/IP (AGENTS §7: har bir ochiq endpoint). Qoidalar `lib/rate-limit.ts` da (testlangan), hisoblagich `rate_limits` jadvalida — atomik `hit_rate_limit(key, limit, window)` SQL funksiyasi (faqat service-role; RLS policy yo'q); baza javob bermasa 60 soniyaga in-memory zaxira. 429 javoblarda `Retry-After`; login formasida `rate_limited` xabari. Supabase Auth o'z limitlariga ham tayanamiz.
 - **Audit log:** admin va moderatsiya amallari `audit_log` ga yoziladi.
 - **Shaxsiy ma'lumot:** xaridor ro'yxatdan o'tmaydi; faqat do'konlarning ochiq kontaktlari saqlanadi.
 - **Independent review:** auth/moderatsiya kodi chiqarilishidan oldin boshqa sessiya/vosita bilan ko'rib chiqiladi (AGENTS.md §7) va natija yoziladi.

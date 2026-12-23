@@ -1,8 +1,9 @@
 ## Now
-Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 (admin 2FA) browser-verified by the developer with Ente Auth: superadmin enrolled (QR → code), re-login asks only the code (aal2 → /admin), tenant logs in without 2FA. Open decision: keep the demo-only `scripts/totp.mjs` helper (saves no secret; remove before launch) or drop it before push; reset admin factors before handover (`reset_mfa.mjs`). 4 commits unpushed. Next: 5.2 rate limiting — only after the developer's OK.
+Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 closed: admin 2FA browser-verified with Ente Auth; option (a) chosen — the demo-only `scripts/totp.mjs` stays with a clear explanation in README + SUBMISSION.md (no secret, not used by app code, removed before launch). Stage 5.2 implemented: rate limiting for `/api/events` (30/min/IP), login (10/10 min per IP+email) and `/api/suggest` (60/min/IP) — `rate_limits` table + `hit_rate_limit()` RPC; in-memory fallback works until the migration is applied; 93 tests; live-verified (429 + Retry-After, login rate message). Needs: run `20261223000002_rate_limits.sql` in SQL Editor → `npm run check:rls` 29/29. 6 commits unpushed. Next: 5.3 CSV import — only after the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
+- [ ] Run `supabase/migrations/20261223000002_rate_limits.sql` in the Supabase SQL Editor, then `npm run check:rls` (expect 29/29; today only «service can call hit_rate_limit» fails)
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md

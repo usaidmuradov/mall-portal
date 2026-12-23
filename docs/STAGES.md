@@ -55,7 +55,7 @@
 **Maqsad:** 2FA, rate limiting, CSV import, accessibility/performance, xavfsizlik tekshiruvi.
 **Vazifalar:**
 - [x] 2FA (TOTP) admin rollarga (superadmin, kontent-menejer) — Supabase MFA; majburiy
-- [ ] Rate limiting: `/api/events` va login urinishlari
+- [x] Rate limiting: `/api/events` va login urinishlari
 - [ ] CSV import (do'konlar/kontent)
 - [ ] Lighthouse mobile Performance ≥80; accessibility asoslari
 - [ ] Xavfsizlik bo'yicha independent review (yangi sessiya/vosita) va natijani yozish

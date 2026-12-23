@@ -15,6 +15,13 @@
 - [ ] `python3 scripts/docs_check.py` → OK
 - [ ] Repoda hech qanday parol, API kalit yoki `.env` yo'q
 
+## Demo / tekshiruvchi uchun eslatmalar
+
+- **Admin 2FA (TOTP) majburiy:** `superadmin@newmall.uz` va `content@newmall.uz` birinchi kirishda `/2fa` sahifasiga tushadi — QR kod va «Maxfiy kalit» chiqadi. Bepul authenticator ilovasi (Ente Auth, Aegis, 2FAS, Authy, Microsoft Authenticator) bilan QR ni skanerlang yoki kalitni qo'lda kiriting, so'ng 6 xonali kodni yozing; keyingi kirishlarda faqat kod so'raladi. Ijarachi akkauntlari 2FA siz kiradi.
+- **Nega `scripts/totp.mjs` bor?** Bu faqat demo/baholovchi uchun yordamchi: authenticator ilovasi o'rnatmasdan `/2fa` dagi kalitdan joriy 6 xonali kodni hisoblab beradi (`node scripts/totp.mjs <kalit | otpauth://…>`, RFC 6238). U **hech qanday sirni saqlamaydi** (kalitni foydalanuvchi o'zi kiritadi), ilova kodi (server yoki brauzer) tomonidan **ishlatilmaydi** va real ishga chiqarishdan oldin olib tashlanadi. 2FA ning o'zi Supabase MFA orqali ishlaydi; kalit faqat foydalanuvchining authenticator ilovasida turadi.
+- **Kirishdan oldin faktorlarni tozalash:** admin panelni tekshirishdan oldin `node scripts/reset_mfa.mjs superadmin@newmall.uz` va `node scripts/reset_mfa.mjs content@newmall.uz` ni ishga tushiring — shunda tekshiruvchi o'z ilovasida `/2fa` dagi yangi QR ni ulaydi (aks holda kod ishlab chiquvchining telefonidagi ilovada bo'ladi).
+- **Rate limiting:** `/api/events` — daqiqada 30 so'rov/IP; login — 10 urinish/10 daqiqa (IP+email); `/api/suggest` — daqiqada 60 so'rov/IP. Doimiy hisoblagich `rate_limits` jadvalida (`hit_rate_limit()` SQL funksiyasi, faqat service-role); baza funksiyasi bo'lmasa in-memory zaxira ishlaydi. `node scripts/check_rls.mjs` jadval/funksiya huquqlarini ham tekshiradi.
+
 ## Qanday yuboriladi
 Shablon repo'sida yangi issue oching: **[Topshiriq yuborish](https://github.com/mohirdev-intensive/ai-era-junior-template/issues/new?template=submission.yml)**
 va formani to'ldiring (repo, sayt, dizayn havolalari, qisqa xulosa).
