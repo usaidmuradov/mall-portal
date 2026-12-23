@@ -27,7 +27,7 @@ export default async function HomePage() {
     <div>
       <section className="border-b border-border bg-surface">
         <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
-          <Reveal>
+          <Reveal eager>
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
               {format(t.home.badge, { count: storesCount })}
             </p>
@@ -39,7 +39,7 @@ export default async function HomePage() {
             </p>
           </Reveal>
 
-          <Reveal delay={120}>
+          <Reveal delay={120} eager>
             <form
               action="/dokonlar"
               method="get"
@@ -67,7 +67,7 @@ export default async function HomePage() {
             </form>
           </Reveal>
 
-          <Reveal delay={200}>
+          <Reveal delay={200} eager>
             <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-6 border-t border-border pt-6">
               {[
                 { label: t.home.statsStores, value: storesCount },

@@ -77,14 +77,17 @@ export default function FilterSelect({
         id={id}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={fieldLabel}
+        // The accessible name contains the visible value (WCAG 2.5.3): «Kategoriya — Barcha kategoriyalar».
+        aria-labelledby={`${id}-label ${id}-value`}
         onClick={() => setOpen((previous) => !previous)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false);
         }}
         className="mt-1.5 flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-ink/15 bg-surface px-3.5 text-left text-sm transition-colors hover:border-ink"
       >
-        <span className="truncate">{selected.label}</span>
+        <span id={`${id}-value`} className="truncate">
+          {selected.label}
+        </span>
         <span
           aria-hidden="true"
           className={`text-muted transition-transform ${open ? "rotate-180" : ""}`}

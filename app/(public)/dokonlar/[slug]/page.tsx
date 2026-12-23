@@ -44,7 +44,7 @@ export default async function StorePage({ params }: { params: StoreParams }) {
         ← {t.store.back}
       </Link>
 
-      <Reveal>
+      <Reveal eager>
         <header className="mt-5 rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-10">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">

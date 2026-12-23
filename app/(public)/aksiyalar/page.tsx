@@ -17,7 +17,7 @@ export default async function PromosPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <Reveal>
+      <Reveal eager>
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
           newmall / {t.nav.promos}
         </p>
@@ -26,6 +26,9 @@ export default async function PromosPage() {
         </h1>
         <p className="mt-3 max-w-xl text-muted">{t.promos.subtitle}</p>
       </Reveal>
+
+      {/* Keeps the heading order h1 → h2 → h3 (card titles) for screen readers. */}
+      <h2 className="sr-only">{t.promos.listHeading}</h2>
 
       {promos.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-muted">

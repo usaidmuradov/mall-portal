@@ -15,13 +15,20 @@ type RevealProps = {
    * filter) instead of waiting for the element to scroll into the viewport.
    */
   immediate?: boolean;
+  /**
+   * Above-the-fold content (Stage 5.4, Lighthouse LCP): render the `is-in`
+   * state already on the server, so the first paint is visible without waiting
+   * for hydration + IntersectionObserver; the rise animation still plays on
+   * load. Keep it off for below-the-fold blocks — they scroll-reveal as before.
+   */
+  eager?: boolean;
 };
 
 /**
  * Reveal wrapper: adds `.is-in` when the element enters the viewport (or on
- * mount in `immediate` mode). CSS plays `revealRise`; `delay` shifts the start;
- * `reveal-list` staggers the children through nth-child delays.
- * `prefers-reduced-motion` disables it.
+ * mount in `immediate` mode, or from the server in `eager` mode). CSS plays
+ * `revealRise`; `delay` shifts the start; `reveal-list` staggers the children
+ * through nth-child delays. `prefers-reduced-motion` disables it.
  */
 export default function Reveal({
   children,
@@ -29,11 +36,13 @@ export default function Reveal({
   delay = 0,
   as = "div",
   immediate = false,
+  eager = false,
 }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(eager);
 
   useEffect(() => {
+    if (eager) return;
     if (immediate) {
       // Next frame, so the first paint is the hidden state and the rise runs.
       const raf = requestAnimationFrame(() => setInView(true));
@@ -61,7 +70,7 @@ export default function Reveal({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [immediate]);
+  }, [immediate, eager]);
 
   const Tag = as;
 

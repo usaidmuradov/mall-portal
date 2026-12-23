@@ -356,6 +356,7 @@ export const ru: Dictionary = {
   promos: {
     title: "Акции",
     subtitle: "Все действующие скидки и предложения.",
+    listHeading: "Действующие акции",
     empty: "Действующих акций пока нет.",
     until: "до {date}",
   },
@@ -379,5 +380,6 @@ export const ru: Dictionary = {
   common: {
     currency: "сум",
     languageLabel: "Язык",
+    skipToContent: "Перейти к основному содержанию",
   },
 };

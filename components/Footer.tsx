@@ -60,7 +60,7 @@ export default async function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto w-full max-w-6xl px-4 py-5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/40 sm:px-6">
+        <p className="mx-auto w-full max-w-6xl px-4 py-5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/60 sm:px-6">
           {t.footer.rights}
         </p>
       </div>

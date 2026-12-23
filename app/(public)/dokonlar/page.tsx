@@ -55,7 +55,7 @@ export default async function CatalogPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <Reveal>
+      <Reveal eager>
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
           newmall / {t.nav.stores}
         </p>

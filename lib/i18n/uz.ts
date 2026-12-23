@@ -357,6 +357,7 @@ export const uz = {
   promos: {
     title: "Aksiyalar",
     subtitle: "Hozir amalda bo'lgan barcha chegirma va takliflar.",
+    listHeading: "Amaldagi aksiyalar",
     empty: "Hozircha amaldagi aksiyalar yo'q.",
     until: "{date} gacha",
   },
@@ -380,6 +381,7 @@ export const uz = {
   common: {
     currency: "so'm",
     languageLabel: "Til",
+    skipToContent: "Asosiy mazmunga o'tish",
   },
 };
 
