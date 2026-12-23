@@ -126,7 +126,7 @@
 - **Nega:** Parol o'g'irlansa ham admin panelga kirib bo'lmaydi — TOTP kodini faqat telefon egasi biladi. Muhimi: `getUser()` kimligini tekshiradi, `aal` esa sessiya qanchalik kuchli ekanini; shuning uchun aal2 talabi UI da emas, umumiy guardda va layoutda (aal1 sessiya Server Action'ni baribir chaqira olmasin). Kodni Supabase MFA tekshiradi — o'zimiz TOTP hisoblamaymiz.
 - **Muqobil:** TOTP ni qo'lda yozish (secret/QR/verifikatsiya — Supabase MFA allaqachon beradi); faqat sahifani yopish (aal1 sessiya action'ni chaqira olardi); faqat `proxy.ts` da tekshirish (rol/AAL tekshiruvlari hozircha sahifa va action yonida).
 - **Tekshiruv savoli:** Nega 2FA tekshiruvi `getUser()` dan keyin `aal` claim bo'yicha qilinadi va nega u `requireAdmin`/`requireSuperadmin` ichida ham takrorlanadi?
-- **Holat:** needs review
+- **Holat:** understood — 2026-12-23: `scripts/totp.mjs` kabi yordamchi fayl 2-bosqich kodini kalitdan hisoblab bera oladi, shuning uchun 2FA maxfiy kaliti faqat xavfsiz authenticator ilovasida (telefonda, Ente/Aegis va h.k.) saqlanishi kerak; skript — faqat demo/sinov vositasi, real loyihada kalit hech qachon `.env`/repo/yonida turmaydi.
 
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)

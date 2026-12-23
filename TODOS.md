@@ -1,5 +1,5 @@
 ## Now
-Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 (admin 2FA) code done, awaiting the developer's browser enrolment: free authenticator app or the demo helper `node scripts/totp.mjs <secret>`; recovery `scripts/reset_mfa.mjs`; the exposed unverified test factor was reset. Not pushed. Next: 5.2 rate limiting (`/api/events`, login attempts) — only after the developer finishes 5.1.
+Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 (admin 2FA) browser-verified by the developer with Ente Auth: superadmin enrolled (QR → code), re-login asks only the code (aal2 → /admin), tenant logs in without 2FA. Open decision: keep the demo-only `scripts/totp.mjs` helper (saves no secret; remove before launch) or drop it before push; reset admin factors before handover (`reset_mfa.mjs`). 4 commits unpushed. Next: 5.2 rate limiting — only after the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
