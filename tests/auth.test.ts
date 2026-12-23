@@ -9,6 +9,12 @@ import {
   loginSchema,
 } from "@/lib/auth";
 import { parseInviteFragment } from "@/lib/auth/invite";
+import {
+  adminNeedsTwoFactor,
+  isTotpCode,
+  splitTotpFactors,
+  twoFactorMode,
+} from "@/lib/auth/mfa";
 
 describe("auth roles", () => {
   it("maps roles to their home pages", () => {
@@ -95,5 +101,53 @@ describe("parseInviteFragment (/parol invite link)", () => {
       refreshToken: "",
       error: "",
     });
+  });
+});
+
+describe("2FA gate for admin roles (lib/auth/mfa)", () => {
+  it("requires aal2 only for admin roles", () => {
+    expect(adminNeedsTwoFactor("superadmin", "aal1")).toBe(true);
+    expect(adminNeedsTwoFactor("content_manager", "aal1")).toBe(true);
+    expect(adminNeedsTwoFactor("superadmin", "aal2")).toBe(false);
+    expect(adminNeedsTwoFactor("content_manager", "aal2")).toBe(false);
+    expect(adminNeedsTwoFactor("tenant", "aal1")).toBe(false);
+    expect(adminNeedsTwoFactor("tenant", "aal2")).toBe(false);
+    expect(adminNeedsTwoFactor("superadmin", null)).toBe(true);
+    expect(adminNeedsTwoFactor("superadmin", undefined)).toBe(true);
+  });
+
+  it("picks the /2fa mode from the session level and the verified factor", () => {
+    expect(twoFactorMode("aal2", true)).toBe("allow");
+    expect(twoFactorMode("aal2", false)).toBe("allow");
+    expect(twoFactorMode("aal1", true)).toBe("challenge");
+    expect(twoFactorMode("aal1", false)).toBe("enroll");
+    expect(twoFactorMode(null, false)).toBe("enroll");
+  });
+
+  it("splits verified and abandoned TOTP factors, ignoring other types", () => {
+    const factors = [
+      { id: "a", factor_type: "totp", status: "verified" },
+      { id: "b", factor_type: "totp", status: "unverified" },
+      { id: "c", factor_type: "phone", status: "verified" },
+      { id: "d", factor_type: "totp", status: "unverified" },
+      { id: "e", factor_type: "totp", status: "verified" },
+    ];
+    expect(splitTotpFactors(factors)).toEqual({
+      verifiedId: "a",
+      unverifiedIds: ["b", "d"],
+    });
+    expect(splitTotpFactors([])).toEqual({
+      verifiedId: null,
+      unverifiedIds: [],
+    });
+  });
+
+  it("accepts only 6-digit TOTP codes", () => {
+    expect(isTotpCode("123456")).toBe(true);
+    expect(isTotpCode(" 654321 ")).toBe(true);
+    expect(isTotpCode("12345")).toBe(false);
+    expect(isTotpCode("1234567")).toBe(false);
+    expect(isTotpCode("12345a")).toBe(false);
+    expect(isTotpCode("")).toBe(false);
   });
 });

@@ -3,13 +3,15 @@ import { redirect } from "next/navigation";
 
 import Forbidden from "@/components/Forbidden";
 import { homePathForRole, isAdminRole } from "@/lib/auth";
+import { adminNeedsTwoFactor } from "@/lib/auth/mfa";
 import { getAuthUser } from "@/lib/auth/session";
 import { format, getDictionary } from "@/lib/i18n";
 
 /**
  * Admin area guard: anonymous → /login; wrong role (tenant) → 403 notice
- * with a link to /kabinet. RLS stays the second layer (page code is guarded
- * here, and sensitive actions re-check the role in Stage 3.3).
+ * with a link to /kabinet; admin with a password-only session (aal1) → /2fa
+ * (Stage 5.1: TOTP is mandatory for admin roles). RLS stays the second layer
+ * (page code is guarded here, and sensitive actions re-check the role).
  */
 export default async function AdminLayout({
   children,
@@ -22,6 +24,7 @@ export default async function AdminLayout({
   if (!isAdminRole(user.role)) {
     return <Forbidden t={t} homeHref={homePathForRole(user.role)} />;
   }
+  if (adminNeedsTwoFactor(user.role, user.aal)) redirect("/2fa");
 
   const roleLabel =
     user.role === "superadmin"

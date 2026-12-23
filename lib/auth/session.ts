@@ -8,6 +8,7 @@ import {
   isSuperadminRole,
   type Role,
 } from "@/lib/auth";
+import { adminNeedsTwoFactor, type MfaLevel } from "@/lib/auth/mfa";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthUser = {
@@ -15,6 +16,8 @@ export type AuthUser = {
   email: string;
   fullName: string;
   role: Role;
+  /** Assurance level of the session JWT (aal2 = password + TOTP, Stage 5.1). */
+  aal: MfaLevel;
 };
 
 /**
@@ -35,11 +38,17 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     .maybeSingle();
   if (profileError || !profile || !isRole(profile.role)) return null;
 
+  // Authenticator assurance level from the session JWT (`aal` claim). Fails
+  // closed: anything other than aal2 is treated as aal1 (password only).
+  const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const aal: MfaLevel = level?.currentLevel === "aal2" ? "aal2" : "aal1";
+
   return {
     id: auth.user.id,
     email: auth.user.email ?? "",
     fullName: (profile.full_name as string | null) ?? "",
     role: profile.role,
+    aal,
   };
 }
 
@@ -52,21 +61,24 @@ export async function requireUser(): Promise<AuthUser> {
 
 /**
  * Guard for admin Server Actions: only superadmin / content_manager. Anyone
- * else is sent to /login. RLS stays the second layer for the actual write.
+ * else is sent to /login; admins with a password-only session (aal1) are sent
+ * to /2fa first (Stage 5.1). RLS stays the second layer for the actual write.
  */
 export async function requireAdmin(): Promise<AuthUser> {
   const user = await getAuthUser();
   if (!user || !isAdminRole(user.role)) redirect("/login");
+  if (adminNeedsTwoFactor(user.role, user.aal)) redirect("/2fa");
   return user;
 }
 
 /**
  * Guard for user/role management actions: superadmin only. Anonymous →
- * /login, other admins → /admin.
+ * /login, other admins → /admin, aal1 admins → /2fa.
  */
 export async function requireSuperadmin(): Promise<AuthUser> {
   const user = await requireUser();
   if (!isSuperadminRole(user.role)) redirect("/admin");
+  if (adminNeedsTwoFactor(user.role, user.aal)) redirect("/2fa");
   return user;
 }
 

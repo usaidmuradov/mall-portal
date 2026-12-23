@@ -51,6 +51,23 @@ export const uz = {
     showPassword: "Parolni ko'rsatish",
     hidePassword: "Parolni yashirish",
   },
+  mfa: {
+    title: "Ikki bosqichli tasdiqlash",
+    subtitle:
+      "Admin hisoblar uchun 2FA majburiy. Hisobingizni authenticator ilovasidagi 6 xonali kod bilan himoyalang.",
+    checking: "Tekshirilmoqda…",
+    enrollTitle: "Authenticator ilovasini ulash",
+    enrollHint:
+      "Google Authenticator, Authy yoki shunga o'xshash ilovada QR kodni skanerlang (yoki kalitni qo'lda kiriting), so'ng ilova bergan 6 xonali kodni yozing.",
+    secret: "Maxfiy kalit (qo'lda kiritish uchun)",
+    challengeTitle: "Kodni kiriting",
+    challengeHint: "Authenticator ilovangizdagi joriy 6 xonali kodni kiriting.",
+    code: "6 xonali kod",
+    submit: "Tasdiqlash",
+    submitting: "Tekshirilmoqda…",
+    errorCode: "Kod noto'g'ri yoki muddati o'tgan. Qayta urinib ko'ring.",
+    errorGeneric: "2FA holatini tekshirib bo'lmadi. Sahifani yangilab ko'ring.",
+  },
   admin: {
     title: "Admin panel",
     welcome: "Xush kelibsiz, {name} ({role}).",
