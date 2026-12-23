@@ -61,5 +61,11 @@ are static; hover lift is allowed on cards.
   (lib/format.ts) — never a hardcoded handle.
 - User/role management is superadmin-only (`/admin/foydalanuvchilar`); a superadmin cannot change
   their own role (lockout guard) and every change writes an `audit_log` row.
+- A store belongs to one tenant: the users page disables stores that another tenant already owns
+  («band: <tenant>») and the Server Action rejects a conflict (`?xato=store_taken`); a
+  `UNIQUE(store_id)` migration backs the rule in the database.
+- Password inputs use `components/PasswordField.tsx` (monochrome eye toggle, `aria-pressed`);
+  forms that validate themselves (JS or Server Action) carry `noValidate` so the styled message
+  box shows instead of the browser's native bubble.
 
 **Before shipping new UI:** search the diff for `<select` and `window.confirm` — both must be absent.

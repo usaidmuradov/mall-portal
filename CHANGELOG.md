@@ -18,7 +18,7 @@ Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
 ## 2026-12-22 — Stage 4: tenant cabinet, moderation, analytics and email invitations (0.4.0)
-Source: developer, 2026-12-22 (stage 4 reviewed step by step; release 0.4.0; push held for the developer)
+Source: developer, 2026-12-22 (stage 4 reviewed step by step; release 0.4.0; push held for the developer), plus the browser review of 2026-12-23 (five issues + analytics depth)
 
 ### Added
 - Tenant cabinet (`/kabinet/dokonlar/[id]`): store card fields, products (add/edit) and promo proposals — every change becomes a `change_requests` row (`pending`) validated by zod allowlists (`lib/tenant/validation.ts`); tenants see the proposal status and the admin's rejection note; only currently active promos are listed (public RLS).
@@ -27,13 +27,23 @@ Source: developer, 2026-12-22 (stage 4 reviewed step by step; release 0.4.0; pus
 - Analytics: all six events are now emitted from the UI (`search`, `store_card_view`, `contact_click` added; `promo_view`, `map_open`, `floor_switch` already existed); `/admin/analitika` — rolling 24 h / 7 d / 30 d reports (`?davr=`) with per-type counts, top-5 stores and top-5 search queries, visible to superadmin and content_manager (`lib/admin/analytics.ts`, 6 tests).
 - Email invitations (ARCHITECTURE §4.4, OPEN_QUESTIONS #23): superadmin invites a new account from `/admin/foydalanuvchilar` (email + full name + role) → `inviteUserByEmail` via the server-only service-role client; the invitee sets their own password on `/parol` (`SetPasswordForm`; the browser client picks up the invite session tokens) and lands on `/kabinet` or `/admin`; pending invitations show a «Taklif yuborilgan» badge (`getAdminUsers`); audit `user.invite`; friendly errors for a taken email, a bad address and the built-in email rate limit (`inviteErrorCode`).
 - Shared UI: `components/pill.ts` action pills, `RequestPayload` diff blocks, `SetPasswordForm`; tests: `tests/tenant.test.ts`, `tests/analytics.test.ts` and the invite schema + error mapping in `tests/admin.test.ts` → 68 tests.
+- Review 2026-12-23 — `/admin/foydalanuvchilar` split into two sections: invite form + **invitation history** (pending «Kutilmoqda» / accepted «Qabul qilingan», name, email, role, date) and the **current users** list, always ordered superadmin → content managers → tenants (alphabetical inside a role; `lib/admin/users.ts`, tested).
+- Review 2026-12-23 — password fields get a show/hide eye toggle (`components/PasswordField.tsx`, monochrome, `aria-pressed`) on `/login` and both `/parol` fields; `/parol` shows which account (email) the new password is for.
+- Review 2026-12-23 — analytics depth on `/admin/analitika`: activity chart (24 hourly bars for the day, 7 / 30 daily bars for week / month), proportional bars for top stores, top queries and floors, event-type share bar + legend with percentages, «Aloqa konversiyasi» card (`contact_click ÷ store_card_view`), «Jami voqealar» card (`activitySeries`, `typeShares`, `contactRate`, `summarizeFloors` in `lib/admin/analytics.ts`; 15 analytics tests).
 
 ### Changed
-- Docs: decisions, lessons and LEARNING entries for moderation, analytics, the invite flow and the Supabase built-in email limits; `docs/DESIGN.md` keeps the no-native-select, centred-modal and pill-links rules.
+- Docs: decisions, lessons and LEARNING entries for moderation, analytics, the invite flow and the Supabase built-in email limits; `docs/DESIGN.md` keeps the no-native-select, centred-modal and pill-links rules, and now records the eye-toggle + `noValidate` rules.
+- Review 2026-12-23 — `/parol` no longer relies on `detectSessionInUrl`: it parses the invite fragment itself (`lib/auth/invite.ts`) and applies the session with `setSession`; the form only unlocks after valid tokens (reload flag in `sessionStorage`), and the tokens are removed from the address bar.
+- Review 2026-12-23 — a store belongs to one tenant: taken stores are disabled in the users page with a «band: <tenant>» note, `updateUserStoresAction` checks conflicts before touching existing links (`?xato=store_taken`, message in `adminErrorText`), and `supabase/migrations/20261223000001_store_tenants_one_tenant.sql` adds `unique(store_id)` (run in the SQL Editor).
+- Review 2026-12-23 — `scripts/seed_users.mjs` resets the password of existing demo accounts to `DEMO_PASSWORD` (Admin API `PUT /auth/v1/admin/users/:id`), so one run repairs demo logins.
+- Tests: 83 (users order / invitation history / store conflicts, invite fragment parsing, analytics series / shares / rate / floors).
 
 ### Fixed
 - `store_update` and `product_update` moderation cards showed only the proposed values — now only the changed fields with before → after, plus the product name.
 - `/admin/moderatsiya` 500 on the `profiles` embed (two FKs) — disambiguated with `profiles!submitted_by(full_name)`.
+- Review 2026-12-23 — `/parol` changed the password of the account already signed in in the browser instead of the invitee: `/auth/v1/verify` returns hash tokens (implicit flow) but the `@supabase/ssr` browser client is PKCE-only, so `detectSessionInUrl` rejected them and `getSession()` kept the existing cookie session (an admin's). Fixed in `/parol`; the broken self-invite test account was removed and the demo passwords restored with `seed_users.mjs`.
+- Review 2026-12-23 — `/parol` showed the browser-native validation bubble for a short/mismatched password: the form now uses `noValidate` and renders the site's own message box (`/login` too).
+- Review 2026-12-23 — a store that already had a tenant could be ticked for a second tenant and saved without an error — rejected now (see Changed), and the duplicate links from the review test were cleaned up.
 
 ## 2026-12-22 — Stage 3: auth, roles and admin panel (0.3.0)
 Source: developer, 2026-12-22 (stages 3.1–3.4 reviewed and confirmed in the browser; release 0.3.0; push held for the developer)

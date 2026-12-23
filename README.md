@@ -19,7 +19,7 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 ## Holat: Faza 4 (Build) — Stage 1–4 tayyor: 0.1.0, 0.2.0, 0.3.0, 0.4.0
 
-Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0): auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 25 ta RLS tekshiruvi. Stage 4 (0.4.0) tayyor: ijarachi kabineti (do'kon ma'lumotlari, mahsulot/narx, aksiya takliflari → `change_requests`, holati va admin izohi ko'rinadi), `/admin/moderatsiya` (tasdiq — payload qayta tekshirilib qo'llanadi; rad — sabab bilan; do'kon va mahsulot tahririda «eski → yangi» farq hamda mahsulot nomi; audit), 6 ta analytics voqeasi UI dan yuboriladi (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`), `/admin/analitika` (24 soat / 7 kun / 30 kun: turlar kesimi, eng faol do'konlar, eng ko'p qidirilganlar) va email orqali foydalanuvchi taklif qilish (`/admin/foydalanuvchilar`: email + ism + rol → Supabase `inviteUserByEmail` → ijarachi `/parol` sahifasida o'z parolini o'rnatadi; kutilayotgan taklif «Taklif yuborilgan» belgisi bilan). Keyingi qadam — Stage 5: xavfsizlik va sayqal (0.5.0), keyin deploy (1.0.0).
+Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0): auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 25 ta RLS tekshiruvi. Stage 4 (0.4.0) tayyor: ijarachi kabineti (do'kon ma'lumotlari, mahsulot/narx, aksiya takliflari → `change_requests`, holati va admin izohi ko'rinadi), `/admin/moderatsiya` (tasdiq — payload qayta tekshirilib qo'llanadi; rad — sabab bilan; do'kon va mahsulot tahririda «eski → yangi» farq hamda mahsulot nomi; audit), 6 ta analytics voqeasi UI dan yuboriladi (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`), `/admin/analitika` (24 soat / 7 kun / 30 kun: turlar kesimi, eng faol do'konlar, eng ko'p qidirilganlar) va email orqali foydalanuvchi taklif qilish (`/admin/foydalanuvchilar`: email + ism + rol → Supabase `inviteUserByEmail` → ijarachi `/parol` sahifasida o'z parolini o'rnatadi; kutilayotgan taklif «Taklif yuborilgan» belgisi bilan). 2026-12-23 ko'rigidan keyin: `/admin/foydalanuvchilar` ikki bo'limga bo'lindi — taklif formasi + takliflar tarixi (kutilmoqda / qabul qilingan) va joriy foydalanuvchilar (doim superadmin → kontent menejer → ijarachilar tartibida); band do'kon boshqa ijarachiga tanlanmaydi. `/parol` sessiyani taklif qilingan akkauntga o'rnatadi (kirgan admin akkauntiga emas), parol maydonlarida ko'z ikonkasi bor; analitikada faollik diagrammasi, ulushlar, aloqa konversiyasi va qavatlar kesimi qo'shildi. Keyingi qadam — Stage 5: xavfsizlik va sayqal (0.5.0), keyin deploy (1.0.0).
 
 ### Demo akkauntlar (Stage 3)
 
@@ -59,12 +59,12 @@ Yangi akkaunt (masalan, ijarachi) superadmin tomonidan `/admin/foydalanuvchilar`
 npm install
 cp .env.example .env   # NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, DEMO_PASSWORD
 npm run dev            # http://localhost:3000
-node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan)
+node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan; mavjudlarining parolini ham tiklaydi)
 ```
 
-Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql` ni ketma-ket ishga tushiring.
+Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql`, `20261223000001_store_tenants_one_tenant.sql` ni ketma-ket ishga tushiring (oxirgisi bitta do'kon faqat bitta ijarachiga tegishli bo'lishini bazada ham qulflaydi).
 
-Tekshiruvlar: `npm test` (Vitest, 68 test) · `npm run check:rls` (25 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
+Tekshiruvlar: `npm test` (Vitest, 83 test) · `npm run check:rls` (25 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
 ## Deploy
 
