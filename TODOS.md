@@ -1,5 +1,5 @@
 ## Now
-Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 done (uncommitted): mandatory TOTP 2FA for admin roles via Supabase MFA — `/2fa` enrol/challenge, aal2 required by the admin layout + `requireAdmin`/`requireSuperadmin`, recovery script `scripts/reset_mfa.mjs`; 87 tests, build OK, live-verified (aal1 blocked on pages and actions, TOTP verify → aal2 → /admin, tenant unaffected). Not pushed — waiting for the developer's check. Next: 5.2 rate limiting (`/api/events`, login attempts).
+Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 (admin 2FA) code done, awaiting the developer's browser enrolment: free authenticator app or the demo helper `node scripts/totp.mjs <secret>`; recovery `scripts/reset_mfa.mjs`; the exposed unverified test factor was reset. Not pushed. Next: 5.2 rate limiting (`/api/events`, login attempts) — only after the developer finishes 5.1.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
