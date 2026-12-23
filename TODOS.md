@@ -1,5 +1,5 @@
 ## Now
-Stage 4 (0.4.0) fully released and pushed (2026-12-23): 83 tests, build, RLS 25/25; `main` + tag `v0.4.0` on origin; the developer confirmed accounts, passwords and analytics in the browser, and the `store_tenants_store_id_key` constraint is applied in the DB. Next: Stage 5 — security & polish (0.5.0), waiting for the developer's go.
+Stage 4 (0.4.0) pushed (2026-12-23). Stage 5.1 done (uncommitted): mandatory TOTP 2FA for admin roles via Supabase MFA — `/2fa` enrol/challenge, aal2 required by the admin layout + `requireAdmin`/`requireSuperadmin`, recovery script `scripts/reset_mfa.mjs`; 87 tests, build OK, live-verified (aal1 blocked on pages and actions, TOTP verify → aal2 → /admin, tenant unaffected). Not pushed — waiting for the developer's check. Next: 5.2 rate limiting (`/api/events`, login attempts).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

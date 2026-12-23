@@ -27,6 +27,8 @@ Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, inter
 
 Yangi akkaunt (masalan, ijarachi) superadmin tomonidan `/admin/foydalanuvchilar` dagi «Yangi foydalanuvchi taklif qilish» formasi orqali email bilan taklif qilinadi — foydalanuvchi xatdagi havola orqali `/parol` sahifasida o'z parolini o'rnatadi. Supabase'ning ichki email xizmati xatni faqat loyiha jamoasi a'zolarining manzillariga yetkazadi va limiti past — demo uchun o'z Supabase akkaunt emailingizni kiriting; prod uchun custom SMTP sozlanadi.
 
+Admin akkauntlar (`superadmin@newmall.uz`, `content@newmall.uz`) uchun **2FA (TOTP) majburiy**: birinchi kirishda `/2fa` sahifasida QR kod chiqadi — Google Authenticator/Authy bilan skanerlab 6 xonali kodni kiritasiz, keyingi kirishlarda shu kod so'raladi. Authenticator yo'qolsa: `node scripts/reset_mfa.mjs <email>` (service-role bilan faktorlarni o'chiradi, keyingi kirishda qaytadan ulanadi).
+
 - Bosqichlar rejasi: `docs/STAGES.md` · Qarorlar: `docs/decisions.md` · O'zgarishlar: `CHANGELOG.md`
 - Talablar: `docs/PRD.md` · Arxitektura: `docs/ARCHITECTURE.md` · Tadqiqot: `docs/RESEARCH.md`
 
@@ -47,7 +49,7 @@ Yangi akkaunt (masalan, ijarachi) superadmin tomonidan `/admin/foydalanuvchilar`
 
 ## How it fits together
 
-- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/login`, `/parol`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, moderatsiya, analitika, foydalanuvchilar) va `/kabinet` (ijarachi)
+- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/login`, `/parol`, `/2fa`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, moderatsiya, analitika, foydalanuvchilar) va `/kabinet` (ijarachi)
 - `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `map.ts`, `promos.ts`, `auth.ts` + `auth/` (sessiya, actionlar), `admin/` (validatsiya, audit, so'rovlar, actionlar)
 - `proxy.ts` — Next.js 16 Proxy: Supabase sessiya cookie'sini yangilaydi
 - `supabase/migrations/` — sxema + RLS; `supabase/seed.sql` + `supabase/seed_more.sql` — demo ma'lumot
@@ -64,7 +66,7 @@ node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan; mavjudl
 
 Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql`, `20261223000001_store_tenants_one_tenant.sql` ni ketma-ket ishga tushiring (oxirgisi bitta do'kon faqat bitta ijarachiga tegishli bo'lishini bazada ham qulflaydi).
 
-Tekshiruvlar: `npm test` (Vitest, 83 test) · `npm run check:rls` (25 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
+Tekshiruvlar: `npm test` (Vitest, 87 test) · `npm run check:rls` (25 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
 ## Deploy
 

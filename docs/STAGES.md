@@ -54,7 +54,7 @@
 ## Stage 5 — Xavfsizlik va sayqal · 0.5.0 · 26 dek
 **Maqsad:** 2FA, rate limiting, CSV import, accessibility/performance, xavfsizlik tekshiruvi.
 **Vazifalar:**
-- [ ] 2FA (TOTP) admin rollarga (superadmin, kontent-menejer) — Supabase MFA; majburiy
+- [x] 2FA (TOTP) admin rollarga (superadmin, kontent-menejer) — Supabase MFA; majburiy
 - [ ] Rate limiting: `/api/events` va login urinishlari
 - [ ] CSV import (do'konlar/kontent)
 - [ ] Lighthouse mobile Performance ≥80; accessibility asoslari

@@ -72,7 +72,7 @@ Barcha jadvallar `public` sxemasida. Matn maydonlari ikki tilda `*_uz` va `*_ru`
 ### 4.4 Kirish (auth) va rollar
 - Supabase Auth: email + parol (`signInWithPassword`); sessiya cookie orqali (`@supabase/ssr`).
 - `profiles.role` — `superadmin`, `content_manager`, `tenant`. Rol server tomonda tekshiriladi (`middleware` + Server Action), RLS — ikkinchi qatlam.
-- Admin rollar (superadmin, kontent-menejer) uchun 2FA (TOTP) — Supabase MFA (Stage 5).
+- Admin rollar (superadmin, kontent-menejer) uchun 2FA (TOTP) — Supabase MFA; majburiy (Stage 5.1): `/2fa` (birinchi kirishda QR orqali ulash, keyin kod so'rash), admin layout va `requireAdmin`/`requireSuperadmin` sessiya `aal2` bo'lishini talab qiladi (`lib/auth/mfa.ts`, `lib/auth/session.ts`).
 - Ijarachi akkaunti — admin panelda email kiritib taklif yuboradi (`inviteUserByEmail`); ijarachi havola orqali o'z parolini o'rnatadi.
 
 ### 4.5 Ijarachi taklifi va moderatsiya
@@ -111,7 +111,8 @@ app/
   (public)/xarita/page.tsx
   (public)/aksiyalar/page.tsx
   (public)/login/page.tsx
-  admin/layout.tsx               # rol tekshiruvi (superadmin / content_manager)
+  (public)/2fa/page.tsx          # admin 2FA (Supabase MFA: enrol + challenge)
+  admin/layout.tsx               # rol tekshiruvi (superadmin / content_manager) + aal2
   admin/page.tsx, admin/dokonlar/, admin/qavatlar/, admin/kategoriyalar/,
   admin/aksiyalar/, admin/moderatsiya/, admin/foydalanuvchilar/, admin/analitika/
   kabinet/layout.tsx             # tenant tekshiruvi
@@ -124,7 +125,7 @@ lib/
   translit.ts                    # kirill -> lotin
   search.ts                      # normalize + search_text
   validation.ts                  # zod sxemalari
-  auth.ts, auth/                 # rollar + login sxemasi; session (getAuthUser) va actions (login/logout)
+  auth.ts, auth/                 # rollar + login sxemasi; session (getAuthUser, aal), mfa (2FA qoidalari), actions
 proxy.ts                         # Next 16 Proxy: Supabase sessiya cookie'sini yangilaydi (rol tekshiruvi emas)
 supabase/
   migrations/*.sql               # sxema + RLS siyosatlari
