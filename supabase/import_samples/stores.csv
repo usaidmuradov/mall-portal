@@ -1,0 +1,3 @@
+slug,name_uz,name_ru,category_slug,floor_number,description_uz,description_ru,phone,telegram_url,hours,is_active
+nur-moda,Nur Moda,Нур Мода,ayollar-kiyimi,1,Zamonaviy ayollar kiyimlari va mavsumiy kolleksiyalar.,Современная женская одежда и сезонные коллекции.,+998 71 200 00 01,https://t.me/newmall_demo,10:00-22:00,true
+yangi-dokon,Yangi Do'kon,Новый магазин,boshqa,2,CSV import namunasi.,Пример CSV-импорта.,+998 71 200 00 99,,10:00-22:00,true

@@ -18,6 +18,19 @@ import {
 } from "@/lib/admin/validation";
 import { requireAdmin, requireSuperadmin } from "@/lib/auth/session";
 import { conflictingStoreIds } from "@/lib/admin/users";
+import {
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_ROWS,
+  PRODUCT_IMPORT_COLUMNS,
+  readImportTable,
+  STORE_IMPORT_COLUMNS,
+  validateProductImport,
+  validateStoreImport,
+  type ImportIssue,
+  type ImportState,
+  type ImportTable,
+} from "@/lib/admin/import";
+import { format, getDictionary, type Dictionary } from "@/lib/i18n";
 import { buildSearchText } from "@/lib/search";
 import { requestOrigin } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -652,4 +665,267 @@ export async function rejectRequestAction(formData: FormData): Promise<void> {
     details: { kind: request.kind as string },
   });
   redirect("/admin/moderatsiya?ok=rejected");
+}
+
+/* ----------------------------- CSV import (Stage 5.3) ----------------------------- */
+
+function importIssueText(t: Dictionary, issue: ImportIssue): string {
+  switch (issue.code) {
+    case "invalid":
+      return `${issue.field}: ${issue.detail}`;
+    case "unknown_category":
+      return format(t.admin.importErrCategory, { value: issue.value });
+    case "unknown_floor":
+      return format(t.admin.importErrFloor, { value: issue.value });
+    case "unknown_store":
+      return format(t.admin.importErrStore, { value: issue.value });
+    case "duplicate":
+      return format(t.admin.importErrDuplicate, { value: issue.value });
+  }
+}
+
+function importError(
+  message: string,
+  issues: ImportState["issues"] = [],
+): ImportState {
+  return { status: "error", created: 0, updated: 0, message, issues };
+}
+
+/** Shared file checks for both imports: presence, size, header, row count. */
+async function readUploadCsv(
+  formData: FormData,
+  columns: readonly string[],
+  t: Dictionary,
+): Promise<{ table: ImportTable } | { state: ImportState }> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { state: importError(t.admin.importErrNoFile) };
+  }
+  if (file.size > MAX_IMPORT_BYTES) {
+    return { state: importError(t.admin.importErrTooBig) };
+  }
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    return { state: importError(t.admin.importErrNoFile) };
+  }
+  const parsed = readImportTable(text, columns);
+  if (!parsed.ok) {
+    if (parsed.error === "missing_columns") {
+      return {
+        state: importError(
+          format(t.admin.importErrColumns, {
+            columns: (parsed.missing ?? []).join(", "),
+          }),
+        ),
+      };
+    }
+    return { state: importError(t.admin.importErrEmpty) };
+  }
+  if (parsed.table.rows.length === 0) {
+    return { state: importError(t.admin.importErrNoRows) };
+  }
+  if (parsed.table.rows.length > MAX_IMPORT_ROWS) {
+    return {
+      state: importError(
+        format(t.admin.importErrTooMany, { max: String(MAX_IMPORT_ROWS) }),
+      ),
+    };
+  }
+  return { table: parsed.table };
+}
+
+/**
+ * CSV import of stores (PRD F10): upsert by slug; zone/category links stay
+ * untouched on updates except category/floor which come from the file, while
+ * the map zone (stores.zone_id) is never written here. All rows are validated
+ * before anything is written; any bad row aborts the whole file.
+ */
+export async function importStoresAction(
+  _prevState: ImportState,
+  formData: FormData,
+): Promise<ImportState> {
+  const actor = await requireAdmin();
+  const { t } = await getDictionary();
+  const upload = await readUploadCsv(formData, STORE_IMPORT_COLUMNS, t);
+  if ("state" in upload) return upload.state;
+
+  const supabase = await createClient();
+  const [categories, floors] = await Promise.all([
+    supabase.from("categories").select("id, slug"),
+    supabase.from("floors").select("id, number"),
+  ]);
+  const categoryId = new Map(
+    (categories.data ?? []).map((row) => [
+      String(row.slug).toLowerCase(),
+      row.id as number,
+    ]),
+  );
+  const floorId = new Map(
+    (floors.data ?? []).map((row) => [row.number as number, row.id as number]),
+  );
+  const { rows, issues } = validateStoreImport(upload.table, {
+    categoryId,
+    floorId,
+  });
+  if (issues.length > 0) {
+    return importError(
+      t.admin.importNothing,
+      issues.map((issue) => ({
+        line: issue.line,
+        message: importIssueText(t, issue),
+      })),
+    );
+  }
+
+  const { data: existing, error: existingError } = await supabase
+    .from("stores")
+    .select("id, slug");
+  if (existingError) return importError(t.admin.importErrSave);
+  const existingId = new Map(
+    (existing ?? []).map((row) => [row.slug as string, row.id as number]),
+  );
+
+  let created = 0;
+  let updated = 0;
+  for (const row of rows) {
+    const payload = {
+      slug: row.slug,
+      name_uz: row.name_uz,
+      name_ru: row.name_ru,
+      category_id: row.category_id,
+      floor_id: row.floor_id,
+      description_uz: nullable(row.description_uz),
+      description_ru: nullable(row.description_ru),
+      phone: nullable(row.phone),
+      telegram_url: nullable(row.telegram_url),
+      hours: nullable(row.hours),
+      is_active: row.is_active,
+      search_text: buildSearchText(
+        row.name_uz,
+        row.name_ru,
+        row.description_uz,
+        row.description_ru,
+      ),
+    };
+    const id = existingId.get(row.slug);
+    const { error } = id
+      ? await supabase.from("stores").update(payload).eq("id", id)
+      : await supabase.from("stores").insert(payload);
+    if (error) {
+      return {
+        status: "error",
+        created,
+        updated,
+        message: format(t.admin.importPartial, { item: row.slug }),
+        issues: [],
+      };
+    }
+    if (id) updated += 1;
+    else created += 1;
+  }
+
+  await logAudit({
+    actorId: actor.id,
+    action: "store.import",
+    entity: "store",
+    entityId: "csv",
+    details: { created, updated },
+  });
+  return { status: "ok", created, updated, message: "", issues: [] };
+}
+
+/**
+ * CSV import of products (PRD F10, the "content" part): upsert by store slug
+ * + name_uz (case-insensitive) — an existing product gets its ru name, price
+ * and availability updated, otherwise it is inserted. Same all-or-nothing row
+ * validation as the store import.
+ */
+export async function importProductsAction(
+  _prevState: ImportState,
+  formData: FormData,
+): Promise<ImportState> {
+  const actor = await requireAdmin();
+  const { t } = await getDictionary();
+  const upload = await readUploadCsv(formData, PRODUCT_IMPORT_COLUMNS, t);
+  if ("state" in upload) return upload.state;
+
+  const supabase = await createClient();
+  const { data: stores, error: storesError } = await supabase
+    .from("stores")
+    .select("id, slug");
+  if (storesError) return importError(t.admin.importErrSave);
+  const storeId = new Map(
+    (stores ?? []).map((row) => [
+      String(row.slug).toLowerCase(),
+      row.id as number,
+    ]),
+  );
+  const { rows, issues } = validateProductImport(upload.table, storeId);
+  if (issues.length > 0) {
+    return importError(
+      t.admin.importNothing,
+      issues.map((issue) => ({
+        line: issue.line,
+        message: importIssueText(t, issue),
+      })),
+    );
+  }
+
+  const storeIds = [...new Set(rows.map((row) => row.store_id))];
+  const { data: products, error: productsError } = await supabase
+    .from("products")
+    .select("id, store_id, name_uz")
+    .in("store_id", storeIds);
+  if (productsError) return importError(t.admin.importErrSave);
+  const existingId = new Map(
+    (products ?? []).map((row) => [
+      `${row.store_id}:${String(row.name_uz).toLowerCase()}`,
+      row.id as number,
+    ]),
+  );
+
+  let created = 0;
+  let updated = 0;
+  for (const row of rows) {
+    const key = `${row.store_id}:${row.name_uz.toLowerCase()}`;
+    const id = existingId.get(key);
+    const { error } = id
+      ? await supabase
+          .from("products")
+          .update({
+            name_ru: row.name_ru,
+            price: row.price,
+            is_available: row.is_available,
+          })
+          .eq("id", id)
+      : await supabase.from("products").insert({
+          store_id: row.store_id,
+          name_uz: row.name_uz,
+          name_ru: row.name_ru,
+          price: row.price,
+          is_available: row.is_available,
+        });
+    if (error) {
+      return {
+        status: "error",
+        created,
+        updated,
+        message: format(t.admin.importPartial, { item: row.name_uz }),
+        issues: [],
+      };
+    }
+    if (id) updated += 1;
+    else created += 1;
+  }
+
+  await logAudit({
+    actorId: actor.id,
+    action: "product.import",
+    entity: "product",
+    entityId: "csv",
+    details: { created, updated },
+  });
+  return { status: "ok", created, updated, message: "", issues: [] };
 }

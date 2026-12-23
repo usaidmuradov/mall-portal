@@ -48,6 +48,7 @@ export default async function AdminHomePage() {
       label: `${t.admin.navModeration} (${pendingCount})`,
     },
     { href: "/admin/analitika", label: t.admin.navAnalytics },
+    { href: "/admin/import", label: t.admin.navImport },
     ...(isSuperadminRole(user.role)
       ? [{ href: "/admin/foydalanuvchilar", label: t.admin.navUsers }]
       : []),

@@ -141,6 +141,38 @@ export const ru: Dictionary = {
     usersCurrent: "Текущие пользователи",
     storeBusy: "занят",
     errStoreTaken: "Этот магазин уже закреплён за другим арендатором.",
+    navImport: "CSV-импорт",
+    importTitle: "CSV-импорт",
+    importHint:
+      "Массовая загрузка магазинов и товаров из CSV-таблицы. Сохраните файл Excel как «CSV UTF-8»; первая строка — названия колонок. Примеры: supabase/import_samples/.",
+    importStoresTitle: "Импорт магазинов",
+    importStoresHint:
+      "Существующий slug обновляется (зона на карте не меняется), новый — добавляется. Категория — по slug, этаж — числом.",
+    importProductsTitle: "Импорт товаров",
+    importProductsHint:
+      "По slug магазина + названию товара: существующий товар обновляется (название ru, цена, наличие), новый — добавляется.",
+    importColumns: "Колонки (первая строка)",
+    importFileLabel: "CSV-файл (макс 256 КБ, {max} строк)",
+    importSubmit: "Импортировать",
+    importSubmitting: "Импорт…",
+    importResult: "Добавлено: {created}, обновлено: {updated}.",
+    importNothing:
+      "Есть ошибки — ничего не импортировано. Исправьте файл и отправьте снова.",
+    importErrorsTitle: "Ошибки",
+    importLine: "строка {line}",
+    importErrNoFile: "CSV-файл не выбран.",
+    importErrTooBig: "Файл слишком большой (макс 256 КБ).",
+    importErrEmpty: "Файл пустой или это не CSV.",
+    importErrColumns: "Не хватает колонок: {columns}",
+    importErrNoRows: "В файле нет строк с данными.",
+    importErrTooMany: "За один раз — не более {max} строк.",
+    importErrSave: "Не удалось сохранить в базу. Попробуйте ещё раз.",
+    importPartial:
+      "Импорт остановлен ({item} не сохранён). Уже сохранённое осталось в базе.",
+    importErrCategory: "Категория не найдена: {value}",
+    importErrFloor: "Этаж не найден: {value}",
+    importErrStore: "Магазин не найден: {value}",
+    importErrDuplicate: "Повтор в файле: {value}",
     errUserExists: "Этот email уже зарегистрирован.",
     errInviteEmail: "Этот email не принят — проверьте адрес.",
     errInviteRate:

@@ -141,6 +141,38 @@ export const uz = {
     usersCurrent: "Hozirgi foydalanuvchilar",
     storeBusy: "band",
     errStoreTaken: "Bu do'kon allaqachon boshqa ijarachiga biriktirilgan.",
+    navImport: "CSV import",
+    importTitle: "CSV import",
+    importHint:
+      "Do'konlar va mahsulotlarni CSV jadvaldan ommaviy yuklash. Excel faylini «CSV UTF-8» qilib saqlang; birinchi qatorda ustun nomlari bo'lsin. Namuna fayllar: supabase/import_samples/.",
+    importStoresTitle: "Do'konlar importi",
+    importStoresHint:
+      "Mavjud slug yangilanadi (xaritadagi zona o'zgarmaydi), yangi slug qo'shiladi. Kategoriya — slug, qavat — raqam bilan.",
+    importProductsTitle: "Mahsulotlar importi",
+    importProductsHint:
+      "Do'kon slug'i + mahsulot nomi bo'yicha: mavjud mahsulot yangilanadi (nomi ru, narx, mavjudlik), yangisi qo'shiladi.",
+    importColumns: "Ustunlar (birinchi qator)",
+    importFileLabel: "CSV fayl (maks 256 KB, {max} qator)",
+    importSubmit: "Import qilish",
+    importSubmitting: "Import qilinmoqda…",
+    importResult: "{created} ta qo'shildi, {updated} ta yangilandi.",
+    importNothing:
+      "Xatolar bor — hech narsa import qilinmadi. Faylni tuzatib qayta yuboring.",
+    importErrorsTitle: "Xatolar",
+    importLine: "{line}-qator",
+    importErrNoFile: "CSV fayl tanlanmadi.",
+    importErrTooBig: "Fayl juda katta (256 KB dan oshmasin).",
+    importErrEmpty: "Fayl bo'sh yoki CSV emas.",
+    importErrColumns: "Ustunlar yetishmaydi: {columns}",
+    importErrNoRows: "Faylda ma'lumot qatori yo'q.",
+    importErrTooMany: "Bir marta ko'pi bilan {max} qator import qilinadi.",
+    importErrSave: "Bazaga saqlab bo'lmadi. Qayta urinib ko'ring.",
+    importPartial:
+      "Import to'xtadi ({item} saqlanmadi). Oldin saqlanganlar bazada qoldi.",
+    importErrCategory: "Kategoriya topilmadi: {value}",
+    importErrFloor: "Qavat topilmadi: {value}",
+    importErrStore: "Do'kon topilmadi: {value}",
+    importErrDuplicate: "Faylda takrorlangan: {value}",
     errUserExists: "Bu email allaqachon ro'yxatdan o'tgan.",
     errInviteEmail: "Bu email manzil qabul qilinmadi — manzilni tekshiring.",
     errInviteRate:
