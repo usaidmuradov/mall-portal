@@ -144,6 +144,14 @@
 - **Tekshiruv savoli:** Nega CSV importda avval hamma qator tekshiriladi, keyin yoziladi va nega do'konlarni `slug` bo'yicha upsert qilamiz (oddiy insert emas)?
 - **Holat:** needs review
 
+## 2026-12-23 — Lighthouse mobile ≥80 va accessibility asoslari: eager reveal, kontrast, label-in-name (Stage 5.4)
+- **Faza / stage:** 5.4 (performance + accessibility)
+- **Qaror / vaziyat:** Lighthouse 12.6.1 (mobile, `next start`, simulyatsiya qilingan throttling) bilan 5 sahifa o'lchandi: boshlang'ich ballar perf 68–91, a11y 93–96. LCP kechikishining sababi: hero bloklari `Reveal` ichida edi — `.reveal:not(.is-in) { opacity: 0 }` hydration + IntersectionObserver'gacha, keyin 0.8s rise → `Reveal` ga `eager` rejimi qo'shildi (SSR'dan `is-in`, animatsiya yuklanishda boshlanadi; scroll-reveal pastdagi bloklarda qoladi) va 5 sahifaning hero'siga qo'llandi. A11y tuzatishlari: footer `text-white/40 → /60` (kontrast), `FilterSelect` tugmalari `aria-labelledby="label value"` (WCAG 2.5.3 label-in-name), `/aksiyalar` ga sr-only `<h2>` (heading order), root layoutga skip-link + `<main id="main" tabIndex={-1}>`.
+- **Nega:** PRD NFR — Lighthouse mobile Performance ≥80, klaviatura va ekran o'qigich asoslari. Birinchi ekran JS'ga bog'liq bo'lmasligi kerak: `opacity: 0` hydration'gacha LCP'ni ~3.5s ga cho'zadi; `eager` bilan birinchi paint darhol ko'rinadi. Label-in-name — ko'rinadigan matn ovozli nomda bo'lishi shart (WCAG 2.5.3).
+- **Muqobil:** reveal animatsiyasini butunlay olib tashlash (dizayn qarori uni saqlash edi); CSS-only opacity animatsiyasi (baribir LCP'ni kechiktiradi); CI'da Lighthouse (hozircha pipeline yo'q, qo'lda o'lchanadi).
+- **Tekshiruv savoli:** Nega birinchi ekran kontentini `IntersectionObserver`/hydration ortiga yashirish LCP'ni yomonlashtiradi va `Reveal eager` buni qanday hal qiladi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**
