@@ -13,6 +13,8 @@ export function adminErrorText(t: Dictionary, code: string | undefined): string 
       return t.admin.errZoneFloor;
     case "self":
       return t.admin.errSelf;
+    case "store_taken":
+      return t.admin.errStoreTaken;
     case "in_use":
       return t.admin.errInUse;
     case "delete":

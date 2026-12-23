@@ -8,6 +8,7 @@ import {
   isSuperadminRole,
   loginSchema,
 } from "@/lib/auth";
+import { parseInviteFragment } from "@/lib/auth/invite";
 
 describe("auth roles", () => {
   it("maps roles to their home pages", () => {
@@ -65,5 +66,34 @@ describe("loginSchema", () => {
     expect(
       loginSchema.safeParse({ email: "a@b.uz", password: "123" }).success,
     ).toBe(false);
+  });
+});
+
+describe("parseInviteFragment (/parol invite link)", () => {
+  it("reads the access and refresh tokens from the URL fragment", () => {
+    const parsed = parseInviteFragment(
+      "#access_token=abc.def.ghi&expires_in=3600&refresh_token=r-123&token_type=bearer&type=invite",
+    );
+    expect(parsed.accessToken).toBe("abc.def.ghi");
+    expect(parsed.refreshToken).toBe("r-123");
+    expect(parsed.error).toBe("");
+  });
+
+  it("accepts a fragment without the leading # and reports errors", () => {
+    const noHash = parseInviteFragment("access_token=abc&refresh_token=r");
+    expect(noHash.accessToken).toBe("abc");
+    const failed = parseInviteFragment(
+      "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",
+    );
+    expect(failed.accessToken).toBe("");
+    expect(failed.error).toBe("Email link is invalid or has expired");
+  });
+
+  it("returns empty fields for an empty fragment", () => {
+    expect(parseInviteFragment("")).toEqual({
+      accessToken: "",
+      refreshToken: "",
+      error: "",
+    });
   });
 });

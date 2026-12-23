@@ -17,8 +17,10 @@ import {
   updateUserStoresAction,
 } from "@/lib/admin/actions";
 import { getAdminStores, getAdminUsers } from "@/lib/admin/queries";
+import { invitationHistory, sortUsersByRole } from "@/lib/admin/users";
 import { isSuperadminRole } from "@/lib/auth";
 import { requireUser } from "@/lib/auth/session";
+import { formatDate } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,6 +44,16 @@ export default async function AdminUsersPage({
     getAdminUsers(),
     getAdminStores(lang),
   ]);
+  // Fixed order: superadmin → content managers → tenants (review 2026-12-23).
+  const sortedUsers = sortUsersByRole(users);
+  const invitations = invitationHistory(users);
+  // Who already has each store — a second tenant cannot take it.
+  const ownerByStore = new Map<number, (typeof users)[number]>();
+  for (const account of users) {
+    for (const storeId of account.storeIds) {
+      if (!ownerByStore.has(storeId)) ownerByStore.set(storeId, account);
+    }
+  }
 
   const roleLabel: Record<string, string> = {
     superadmin: t.auth.roleSuperadmin,
@@ -127,10 +139,56 @@ export default async function AdminUsersPage({
             {t.admin.inviteSubmit}
           </button>
         </form>
+
+        <div className="mt-5 border-t border-border pt-4">
+          <h3 className="font-display text-lg font-semibold tracking-tight">
+            {t.admin.inviteHistoryTitle}
+          </h3>
+          {invitations.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">
+              {t.admin.inviteHistoryEmpty}
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {invitations.map((invite) => (
+                <li
+                  key={invite.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-3.5 py-2.5 text-sm"
+                >
+                  <span className="min-w-0">
+                    <span className="font-medium">{invite.fullName || "—"}</span>{" "}
+                    <span className="font-mono text-[11px] text-muted">
+                      {invite.email}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                    <span>{roleLabel[invite.role] ?? invite.role}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatDate(invite.invitedAt, lang)}</span>
+                    <span
+                      className={
+                        invite.accepted
+                          ? "rounded-full bg-ink px-2.5 py-1 text-white"
+                          : "rounded-full border border-ink/15 px-2.5 py-1"
+                      }
+                    >
+                      {invite.accepted
+                        ? t.admin.inviteAccepted
+                        : t.admin.inviteWaiting}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
-      <ul className="mt-5 grid gap-4">
-        {users.map((account) => (
+      <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
+        {t.admin.usersCurrent}
+      </h3>
+      <ul className="mt-4 grid gap-4">
+        {sortedUsers.map((account) => (
           <li key={account.id} className={adminCard}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
@@ -195,21 +253,31 @@ export default async function AdminUsersPage({
                   {t.admin.fStores}
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {stores.map((store) => (
-                    <label
-                      key={store.id}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        name="store_ids"
-                        value={store.id}
-                        defaultChecked={account.storeIds.includes(store.id)}
-                        className="h-4 w-4 accent-ink"
-                      />
-                      <span className="truncate">{store.name}</span>
-                    </label>
-                  ))}
+                  {stores.map((store) => {
+                    const owner = ownerByStore.get(store.id);
+                    const busy = owner !== undefined && owner.id !== account.id;
+                    return (
+                      <label
+                        key={store.id}
+                        className={`flex items-center gap-2 text-sm ${busy ? "text-muted" : ""}`}
+                      >
+                        <input
+                          type="checkbox"
+                          name="store_ids"
+                          value={store.id}
+                          defaultChecked={account.storeIds.includes(store.id)}
+                          disabled={busy}
+                          className="h-4 w-4 accent-ink disabled:opacity-40"
+                        />
+                        <span className="truncate">
+                          {store.name}
+                          {busy
+                            ? ` · ${t.admin.storeBusy}: ${owner.fullName || owner.email}`
+                            : ""}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
                 <button type="submit" className={`${adminBtnSm} mt-3`}>
                   {t.admin.save}

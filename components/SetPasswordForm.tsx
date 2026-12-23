@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
+import PasswordField from "@/components/PasswordField";
 import { pillPrimary } from "@/components/pill";
+import { parseInviteFragment } from "@/lib/auth/invite";
 import { createClient } from "@/lib/supabase/client";
 
 export type SetPasswordLabels = {
@@ -17,14 +19,15 @@ export type SetPasswordLabels = {
   errorSave: string;
   expired: string;
   goLogin: string;
+  accountLabel: string;
+  showPassword: string;
+  hidePassword: string;
 };
 
 type Phase = "checking" | "ready" | "expired";
 
-const fieldClass =
-  "mt-1.5 h-11 w-full rounded-xl border border-ink/15 bg-surface px-3.5 text-sm outline-none transition-colors focus:border-ink";
-const labelClass =
-  "block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted";
+/** Marks this tab as «invite link already consumed» so a reload keeps the form. */
+const INVITE_FLAG = "nm_parol";
 
 /** Where the new user lands after setting the password (role from profiles). */
 function homeForRole(role: unknown): string {
@@ -34,10 +37,17 @@ function homeForRole(role: unknown): string {
 }
 
 /**
- * Set-password form for invited users (/parol). The invite link redirects
- * here with the session tokens in the URL fragment; the browser client
- * detects them, stores the session in cookies, and `updateUser({ password })`
- * finishes the account. No Server Action: the session lives in the browser.
+ * Set-password form for invited users (/parol).
+ *
+ * The invite email link goes through Supabase `/auth/v1/verify`, which
+ * redirects here with the session tokens in the URL fragment
+ * (`#access_token=…&refresh_token=…`, implicit flow). The @supabase/ssr
+ * browser client is PKCE-only: it ignores hash tokens, so if another account
+ * is signed in in this browser (e.g. the admin who sent the invite) the old
+ * session would stay active and `updateUser` would change THAT account's
+ * password (found in the 2026-12-23 review). The tokens are therefore read
+ * here and applied explicitly with `setSession` before the form unlocks;
+ * without tokens the form never opens (only an unlocked reload keeps it).
  */
 export default function SetPasswordForm({
   labels,
@@ -45,6 +55,7 @@ export default function SetPasswordForm({
   labels: SetPasswordLabels;
 }) {
   const [phase, setPhase] = useState<Phase>("checking");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<"" | "short" | "mismatch" | "save">("");
@@ -52,18 +63,61 @@ export default function SetPasswordForm({
 
   useEffect(() => {
     let active = true;
-    const supabase = createClient();
-    // getSession waits for the client to pick up #access_token from the URL.
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      if (data.session) {
-        setPhase("ready");
-        // Drop the tokens from the address bar once they are in cookies.
+
+    async function boot() {
+      const supabase = createClient();
+      const tokens = parseInviteFragment(window.location.hash);
+
+      if (tokens.error) {
         window.history.replaceState(null, "", window.location.pathname);
-      } else {
         setPhase("expired");
+        return;
       }
-    });
+
+      if (tokens.accessToken && tokens.refreshToken) {
+        // Replace whatever session this browser had with the invited account.
+        const { data, error: sessionError } = await supabase.auth.setSession({
+          access_token: tokens.accessToken,
+          refresh_token: tokens.refreshToken,
+        });
+        // Drop the tokens from the address bar either way.
+        window.history.replaceState(null, "", window.location.pathname);
+        if (!active) return;
+        if (sessionError || !data.session) {
+          setPhase("expired");
+          return;
+        }
+        try {
+          window.sessionStorage.setItem(INVITE_FLAG, "1");
+        } catch {
+          // storage blocked — the form works, a reload just shows «expired»
+        }
+        setEmail(data.session.user.email ?? "");
+        setPhase("ready");
+        return;
+      }
+
+      // No tokens: only a reload of the page we just unlocked may continue.
+      // A signed-in admin opening /parol by hand must not reach updateUser.
+      let unlocked = false;
+      try {
+        unlocked = window.sessionStorage.getItem(INVITE_FLAG) === "1";
+      } catch {
+        unlocked = false;
+      }
+      if (unlocked) {
+        const { data } = await supabase.auth.getUser();
+        if (!active) return;
+        if (data.user) {
+          setEmail(data.user.email ?? "");
+          setPhase("ready");
+          return;
+        }
+      }
+      setPhase("expired");
+    }
+
+    void boot();
     return () => {
       active = false;
     };
@@ -98,6 +152,11 @@ export default function SetPasswordForm({
         .maybeSingle();
       path = homeForRole(profile?.role);
     }
+    try {
+      window.sessionStorage.removeItem(INVITE_FLAG);
+    } catch {
+      // nothing to clean up
+    }
     window.location.assign(path);
   }
 
@@ -116,45 +175,45 @@ export default function SetPasswordForm({
     );
   }
 
+  const passwordLabels = {
+    show: labels.showPassword,
+    hide: labels.hidePassword,
+  };
+
   return (
     <form
+      noValidate
       onSubmit={handleSubmit}
       className="mt-8 grid gap-4 rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-7"
     >
-      <div>
-        <label htmlFor="set-password" className={labelClass}>
-          {labels.passwordLabel}
-        </label>
-        <input
-          id="set-password"
-          name="password"
-          type="password"
-          required
-          minLength={6}
-          maxLength={72}
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          className={fieldClass}
-        />
-      </div>
-      <div>
-        <label htmlFor="set-confirm" className={labelClass}>
-          {labels.confirmLabel}
-        </label>
-        <input
-          id="set-confirm"
-          name="confirm"
-          type="password"
-          required
-          minLength={6}
-          maxLength={72}
-          autoComplete="new-password"
-          value={confirm}
-          onChange={(event) => setConfirm(event.target.value)}
-          className={fieldClass}
-        />
-      </div>
+      {email !== "" && (
+        <p className="rounded-xl border border-border bg-surface-muted px-3.5 py-2.5 text-sm">
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
+            {labels.accountLabel}:{" "}
+          </span>
+          <span className="font-medium">{email}</span>
+        </p>
+      )}
+      <PasswordField
+        id="set-password"
+        name="password"
+        label={labels.passwordLabel}
+        autoComplete="new-password"
+        labels={passwordLabels}
+        value={password}
+        onChange={setPassword}
+        maxLength={72}
+      />
+      <PasswordField
+        id="set-confirm"
+        name="confirm"
+        label={labels.confirmLabel}
+        autoComplete="new-password"
+        labels={passwordLabels}
+        value={confirm}
+        onChange={setConfirm}
+        maxLength={72}
+      />
       {error !== "" && (
         <p
           role="alert"

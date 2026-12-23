@@ -17,6 +17,7 @@ import {
   zoneSchema,
 } from "@/lib/admin/validation";
 import { requireAdmin, requireSuperadmin } from "@/lib/auth/session";
+import { conflictingStoreIds } from "@/lib/admin/users";
 import { buildSearchText } from "@/lib/search";
 import { requestOrigin } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -390,6 +391,19 @@ export async function updateUserStoresAction(formData: FormData): Promise<void> 
   const { user_id: userId, store_ids: storeIds } = parsed.data;
 
   const supabase = await createClient();
+  // One store belongs to one tenant (review fix 2026-12-23): check BEFORE the
+  // old links are deleted, so a rejected save changes nothing.
+  const { data: links, error: linksError } = await supabase
+    .from("store_tenants")
+    .select("store_id, user_id");
+  if (linksError) redirect("/admin/foydalanuvchilar?xato=save");
+  const taken = conflictingStoreIds(
+    storeIds,
+    (links ?? []) as { store_id: number; user_id: string }[],
+    userId,
+  );
+  if (taken.length > 0) redirect("/admin/foydalanuvchilar?xato=store_taken");
+
   const removed = await supabase
     .from("store_tenants")
     .delete()
@@ -399,7 +413,13 @@ export async function updateUserStoresAction(formData: FormData): Promise<void> 
     const inserted = await supabase
       .from("store_tenants")
       .insert(storeIds.map((storeId) => ({ store_id: storeId, user_id: userId })));
-    if (inserted.error) redirect("/admin/foydalanuvchilar?xato=save");
+    if (inserted.error) {
+      // The unique(store_id) migration maps to the same message as the check above.
+      const code = inserted.error.message.includes("store_tenants_store_id_key")
+        ? "store_taken"
+        : "save";
+      redirect(`/admin/foydalanuvchilar?xato=${code}`);
+    }
   }
 
   await logAudit({

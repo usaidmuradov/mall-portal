@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { productFieldChanges, storeFieldChanges } from "@/lib/admin/diff";
 import {
+  conflictingStoreIds,
+  invitationHistory,
+  sortUsersByRole,
+} from "@/lib/admin/users";
+import {
   categorySchema,
   inviteErrorCode,
   moderationRejectSchema,
@@ -282,6 +287,82 @@ describe("userInviteSchema (email invitations)", () => {
         role: "owner",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("user list order, invitation history and store conflicts", () => {
+  const base = {
+    id: "x",
+    email: "",
+    fullName: "",
+    role: "tenant",
+    invitedAt: "",
+    accepted: false,
+  };
+
+  it("always orders superadmin → content_manager → tenant", () => {
+    const users = [
+      { ...base, id: "t2", email: "umar@x.uz", fullName: "umar" },
+      {
+        ...base,
+        id: "c1",
+        email: "content@newmall.uz",
+        fullName: "Dilnoza Rahimova",
+        role: "content_manager",
+      },
+      {
+        ...base,
+        id: "s1",
+        email: "superadmin@newmall.uz",
+        fullName: "Aziz Karimov",
+        role: "superadmin",
+      },
+      {
+        ...base,
+        id: "t1",
+        email: "tenant2@newmall.uz",
+        fullName: "Sardor Aliyev",
+      },
+    ];
+    expect(sortUsersByRole(users).map((user) => user.id)).toEqual([
+      "s1",
+      "c1",
+      "t1",
+      "t2",
+    ]);
+  });
+
+  it("lists invitations newest first with pending and accepted state", () => {
+    const users = [
+      {
+        ...base,
+        id: "a",
+        invitedAt: "2026-12-22T10:00:00Z",
+        accepted: true,
+      },
+      { ...base, id: "b", invitedAt: "" },
+      {
+        ...base,
+        id: "c",
+        invitedAt: "2026-12-23T02:28:07Z",
+        accepted: false,
+      },
+    ];
+    const history = invitationHistory(users);
+    expect(history.map((user) => user.id)).toEqual(["c", "a"]);
+    expect(history[0].accepted).toBe(false);
+    expect(history[1].accepted).toBe(true);
+  });
+
+  it("flags stores already linked to another tenant, never the user's own", () => {
+    const links = [
+      { store_id: 7, user_id: "tenant2" },
+      { store_id: 1, user_id: "tenant1" },
+      { store_id: 11, user_id: "tenant1" },
+    ];
+    expect(conflictingStoreIds([1, 11, 22], links, "tenant2")).toEqual([1, 11]);
+    expect(conflictingStoreIds([7], links, "tenant2")).toEqual([]);
+    expect(conflictingStoreIds([22], links, "tenant2")).toEqual([]);
   });
 });
 

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import PasswordField from "@/components/PasswordField";
 import { loginAction, type LoginState } from "@/lib/auth/actions";
 
 export type LoginFormLabels = {
@@ -11,6 +12,8 @@ export type LoginFormLabels = {
   submitting: string;
   errorInput: string;
   errorInvalid: string;
+  showPassword: string;
+  hidePassword: string;
 };
 
 const initialState: LoginState = { error: "" };
@@ -23,7 +26,9 @@ const labelClass =
 /**
  * Login form — progressive enhancement via `useActionState`: the Server Action
  * validates with zod, signs in through Supabase Auth and redirects; on failure
- * it returns a neutral error code (never which field was wrong).
+ * it returns a neutral error code (never which field was wrong). `noValidate`
+ * keeps browser-native bubbles out: empty fields come back as the styled
+ * «errorInput» message from the action.
  */
 export default function LoginForm({ labels }: { labels: LoginFormLabels }) {
   const [state, formAction, pending] = useActionState(
@@ -33,6 +38,7 @@ export default function LoginForm({ labels }: { labels: LoginFormLabels }) {
 
   return (
     <form
+      noValidate
       action={formAction}
       className="mt-8 grid gap-4 rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-7"
     >
@@ -51,19 +57,13 @@ export default function LoginForm({ labels }: { labels: LoginFormLabels }) {
           className={fieldClass}
         />
       </div>
-      <div>
-        <label htmlFor="login-password" className={labelClass}>
-          {labels.passwordLabel}
-        </label>
-        <input
-          id="login-password"
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className={fieldClass}
-        />
-      </div>
+      <PasswordField
+        id="login-password"
+        name="password"
+        label={labels.passwordLabel}
+        autoComplete="current-password"
+        labels={{ show: labels.showPassword, hide: labels.hidePassword }}
+      />
       {state.error !== "" && (
         <p
           role="alert"

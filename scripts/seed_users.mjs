@@ -8,7 +8,9 @@
  *   tenant1@newmall.uz     → profiles.role = tenant, stores: nur-moda, zilola-libos, malika-boutique
  *   tenant2@newmall.uz     → profiles.role = tenant, stores: choyxona-kafe
  *
- * Idempotent: existing users are kept, role + store links are re-applied.
+ * Idempotent: existing users are kept, their password is reset to
+ * DEMO_PASSWORD and role + store links are re-applied (so the script also
+ * repairs a demo account whose password was changed during a review).
  * Password: comes from DEMO_PASSWORD (environment or local .env) — never
  * stored in the repo or README (docs/OPEN_QUESTIONS.md #25); the credentials
  * are shared only in the submission channel. These are DEMO accounts for the
@@ -153,6 +155,21 @@ for (const acc of ACCOUNTS) {
     user = createdRes.data;
     created += 1;
   } else {
+    // Keep the demo logins usable: reset the password to DEMO_PASSWORD and
+    // make sure the email is confirmed (an account whose password was changed
+    // during a review otherwise locks the demo out).
+    const updatedRes = await api(`/auth/v1/admin/users/${user.id}`, {
+      method: "PUT",
+      body: { password: DEMO_PASSWORD, email_confirm: true },
+    });
+    if (!updatedRes.ok) {
+      console.error(
+        `reset password ${acc.email} failed:`,
+        updatedRes.status,
+        updatedRes.data,
+      );
+      process.exit(1);
+    }
     existing += 1;
   }
 

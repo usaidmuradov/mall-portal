@@ -297,7 +297,7 @@ export async function getAnalyticsEvents(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("events")
-    .select("type, store_id, payload")
+    .select("type, store_id, payload, created_at")
     .gte("created_at", sinceIso)
     .order("created_at", { ascending: false })
     .limit(2000);
@@ -306,6 +306,7 @@ export async function getAnalyticsEvents(
     type: row.type as string,
     store_id: (row.store_id as number | null) ?? null,
     payload: (row.payload as Record<string, unknown> | null) ?? null,
+    created_at: row.created_at as string,
   }));
 }
 
@@ -455,6 +456,10 @@ export type AdminUser = {
   role: string;
   /** Invited by email but the invite link has not been opened yet. */
   invited: boolean;
+  /** `invited_at` from Supabase Auth ("" for accounts never invited). */
+  invitedAt: string;
+  /** Invitation accepted (email confirmed after the invite). */
+  accepted: boolean;
   createdAt: string;
   storeIds: number[];
 };
@@ -480,17 +485,23 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
     throw new Error(`getAdminUsers links: ${linksRes.error.message}`);
   }
 
-  const emailById = new Map<string, string>(
-    (authUsers.data?.users ?? []).map((authUser) => [
-      authUser.id,
-      authUser.email ?? "",
-    ]),
-  );
-  const invitedById = new Map<string, boolean>(
-    (authUsers.data?.users ?? []).map((authUser) => [
-      authUser.id,
-      Boolean(authUser.invited_at) && !authUser.email_confirmed_at,
-    ]),
+  const authById = new Map<
+    string,
+    { email: string; invitedAt: string; pending: boolean; accepted: boolean }
+  >(
+    (authUsers.data?.users ?? []).map((authUser) => {
+      const invitedAt = authUser.invited_at ?? "";
+      const confirmed = Boolean(authUser.email_confirmed_at);
+      return [
+        authUser.id,
+        {
+          email: authUser.email ?? "",
+          invitedAt,
+          pending: invitedAt !== "" && !confirmed,
+          accepted: invitedAt !== "" && confirmed,
+        },
+      ];
+    }),
   );
   const linksByUser = new Map<string, number[]>();
   for (const row of linksRes.data ?? []) {
@@ -500,13 +511,18 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
     linksByUser.set(userId, list);
   }
 
-  return (profilesRes.data ?? []).map((profile) => ({
-    id: profile.id as string,
-    email: emailById.get(profile.id as string) ?? "",
-    fullName: (profile.full_name as string | null) ?? "",
-    role: profile.role as string,
-    invited: invitedById.get(profile.id as string) ?? false,
-    createdAt: profile.created_at as string,
-    storeIds: linksByUser.get(profile.id as string) ?? [],
-  }));
+  return (profilesRes.data ?? []).map((profile) => {
+    const auth = authById.get(profile.id as string);
+    return {
+      id: profile.id as string,
+      email: auth?.email ?? "",
+      fullName: (profile.full_name as string | null) ?? "",
+      role: profile.role as string,
+      invited: auth?.pending ?? false,
+      invitedAt: auth?.invitedAt ?? "",
+      accepted: auth?.accepted ?? false,
+      createdAt: profile.created_at as string,
+      storeIds: linksByUser.get(profile.id as string) ?? [],
+    };
+  });
 }

@@ -32,6 +32,9 @@ export default async function SetPasswordPage() {
           errorSave: t.auth.setErrorSave,
           expired: t.auth.setExpired,
           goLogin: t.auth.setGoLogin,
+          accountLabel: t.auth.setAccount,
+          showPassword: t.auth.showPassword,
+          hidePassword: t.auth.hidePassword,
         }}
       />
     </div>
