@@ -1,9 +1,8 @@
 ## Now
-Stage 4 review fixes are done (2026-12-23): invite session bug on `/parol` fixed (tokens applied explicitly), password eye toggle + styled validation, users page split into invite history + ordered current users, one store = one tenant (server + UI + DB migration file), analytics depth (activity chart, shares, conversion, floors); 83 tests, build OK, tag v0.4.0 moved to this state locally. Awaiting the developer's check, then push Stage 4.
+Stage 4 (0.4.0) fully released and pushed (2026-12-23): 83 tests, build, RLS 25/25; `main` + tag `v0.4.0` on origin; the developer confirmed accounts, passwords and analytics in the browser, and the `store_tenants_store_id_key` constraint is applied in the DB. Next: Stage 5 — security & polish (0.5.0), waiting for the developer's go.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
-- [ ] Run `supabase/migrations/20261223000001_store_tenants_one_tenant.sql` in the Supabase SQL Editor (unique store per tenant; app-level guard already works without it)
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
@@ -23,3 +22,4 @@ Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately
 - [x] 4. Build — Stage 2: /xarita (svg-pan-zoom), /aksiyalar, /api/events (map_open, floor_switch, promo_view), /api/suggest + SearchBox, FilterSelect, Reveal motion, monochrome editorial design, seed_more applied (118 products, 14 active promos), 21 tests; released and pushed (0.2.0)
 - [x] 4. Build — Stage 3: auth (/login, logout, proxy.ts session refresh), role guards (/admin, /kabinet, 403), admin CRUD (stores, categories, promos, floors/zones + audit_log), superadmin user/role management, floor↔zone link, 42 tests, 22 RLS checks; released 0.3.0 (tag local, push pending developer)
 - [x] 4. Build — Stage 4: tenant cabinet (`change_requests` + zod allowlists), moderation (approve re-validates + applies, reject with reason, before → after diff, product name), 6 analytics events + `/admin/analitika` (24h/7d/30d, top stores/queries), email invitations (`inviteUserByEmail` → `/parol`, pending badge), 68 tests; released and tagged locally v0.4.0 (push pending developer); review fixes 2026-12-23: `/parol` session bug, password eye + `noValidate`, users page split + fixed role order, one store per tenant, analytics depth (chart, shares, conversion, floors), 83 tests (0.4.0)
+- [x] Stage 4 pushed to origin: `main` (12 commits) + tag `v0.4.0`; DB constraint `store_tenants_store_id_key` applied (0.4.0)
