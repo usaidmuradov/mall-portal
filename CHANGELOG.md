@@ -17,6 +17,25 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-24 — Stage 5: 2FA, rate limiting, CSV import, Lighthouse pass and security review (0.5.0)
+Source: Stage 5 plan (docs/STAGES.md 5.1–5.6)
+
+### Added
+- Admin 2FA (TOTP via Supabase MFA): `/2fa` enrolment/verify page (QR + secret, works with Ente Auth, Aegis, 2FAS…), `lib/auth/mfa.ts`; the `/admin` layout and `requireAdmin`/`requireSuperadmin` now require an aal2 session; demo helpers `scripts/totp.mjs` and `scripts/reset_mfa.mjs`.
+- Rate limiting with a Postgres counter (`rate_limits` + atomic `hit_rate_limit()`, in-memory fallback): `POST /api/events` 30/min/IP, login 10/10 min per IP+email, `/api/suggest` 60/min/IP; friendly «juda ko'p urinish» message with a retry hint.
+- CSV import at `/admin/import`: stores and products from a CSV file (own RFC 4180 parser, every row validated before any write, upsert by slug / store+name), 256 KB / 200 rows limits, audit entries, sample files in `supabase/import_samples/`.
+- Baseline security headers in `next.config.ts` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, CSP `frame-ancestors 'none'`, `Referrer-Policy`, `Permissions-Policy`, `X-Powered-By` off); `POST /api/events` rejects bodies over 2 KB with 413.
+- `docs/SECURITY_REVIEW.md`: Stage 5.5 independent review (scope, evidence, findings F1–F4, accepted risks).
+
+### Changed
+- Public RLS tightened: `supabase/migrations/20261224000001_active_store_content_rls.sql`; `npm run check:rls` now runs 32 checks (inactive-store product/promo probe).
+- Performance and accessibility (Lighthouse 12.6.1, mobile): `Reveal` gained an `eager` mode for above-the-fold heroes, footer contrast raised, `FilterSelect` label-in-name, skip link + `<main id="main">`; results: Performance 90–93, Accessibility 100, Best-practices 100, SEO 100 on `/`, `/dokonlar`, `/dokonlar/nur-moda`, `/xarita`, `/aksiyalar`.
+- Docs corrected: `@supabase/ssr@0.12.7` session cookies are JS-readable (`httpOnly: false`) by library design — comments and ARCHITECTURE §5 no longer claim httpOnly.
+
+### Fixed
+- Inactive store's products and active promos were readable by anon through a direct Data API query; both public policies now require the parent store to be `is_active` (found and fixed in the Stage 5.5 review).
+- Rate-limit counters no longer reset with serverless instances (durable Postgres store instead of memory only).
+
 ## 2026-12-22 — Stage 4: tenant cabinet, moderation, analytics and email invitations (0.4.0)
 Source: developer, 2026-12-22 (stage 4 reviewed step by step; release 0.4.0; push held for the developer), plus the browser review of 2026-12-23 (five issues + analytics depth)
 

@@ -1,5 +1,5 @@
 ## Now
-Stage 4 (0.4.0) pushed. Stage 5 progress (unpushed, 13 commits): 5.1 admin 2FA, 5.2 rate limiting (migration applied), 5.3 CSV import, 5.4 Lighthouse mobile pass (perf 90–93, a11y 100), 5.5 independent security review (`docs/SECURITY_REVIEW.md`: F1–F4 — RLS fix migration, security headers, `/api/events` 413) — apply `supabase/migrations/20261224000001_active_store_content_rls.sql` then `npm run check:rls` → 32/32. Next: 5.6 full tests + README refresh — only after the developer's OK; push only at the end of Stage 5.
+Stage 5 (0.5.0) complete locally: 5.1–5.6 done, 2FA + rate limiting + CSV import + Lighthouse pass (perf 90–93, a11y 100) + security review; 101 tests, `check:rls` 32/32, VERSION 0.5.0, CHANGELOG, tag `v0.5.0` (push pending developer). Next: Phase 5 (Ship) — Vercel deploy, `docs/DEPLOY.md` with rollback, VERSION 1.0.0 — only after the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
@@ -8,7 +8,6 @@ Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
 
 ## Phases
-- [ ] 4. Build: stage by stage, VERSION + CHANGELOG + git tag per stage
 - [ ] 5. Ship: live URL, docs/DEPLOY.md with rollback steps
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
@@ -23,3 +22,5 @@ Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately
 - [x] 4. Build — Stage 3: auth (/login, logout, proxy.ts session refresh), role guards (/admin, /kabinet, 403), admin CRUD (stores, categories, promos, floors/zones + audit_log), superadmin user/role management, floor↔zone link, 42 tests, 22 RLS checks; released 0.3.0 (tag local, push pending developer)
 - [x] 4. Build — Stage 4: tenant cabinet (`change_requests` + zod allowlists), moderation (approve re-validates + applies, reject with reason, before → after diff, product name), 6 analytics events + `/admin/analitika` (24h/7d/30d, top stores/queries), email invitations (`inviteUserByEmail` → `/parol`, pending badge), 68 tests; released and tagged locally v0.4.0 (push pending developer); review fixes 2026-12-23: `/parol` session bug, password eye + `noValidate`, users page split + fixed role order, one store per tenant, analytics depth (chart, shares, conversion, floors), 83 tests (0.4.0)
 - [x] Stage 4 pushed to origin: `main` (12 commits) + tag `v0.4.0`; DB constraint `store_tenants_store_id_key` applied (0.4.0)
+- [x] 4. Build — Stage 5: admin 2FA (TOTP), rate limiting (Postgres), CSV import, Lighthouse mobile pass (perf 90–93, a11y 100), independent security review (RLS active-store policies, headers, `/api/events` 413), 101 tests, 32 RLS checks; released and tagged locally v0.5.0 (push pending developer) (0.5.0)
+- [x] 4. Build: all five stages released — 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0 (0.5.0)

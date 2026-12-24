@@ -59,7 +59,7 @@
 - [x] CSV import (do'konlar/kontent)
 - [x] Lighthouse mobile Performance ≥80; accessibility asoslari
 - [x] Xavfsizlik bo'yicha independent review (yangi sessiya/vosita) va natijani yozish
-- [ ] Testlar to'liq; README yangilash
+- [x] Testlar to'liq; README yangilash
 **DoD:** barcha testlar o'tadi; Lighthouse ≥80; xavfsizlik ro'yxati bajarilgan; VERSION 0.5.0 + CHANGELOG + tag.
 
 **Keyin (Faza 5 — Ship, 27 dek):** Vercel'ga deploy, `docs/DEPLOY.md` (rollback bilan), VERSION **1.0.0**.
