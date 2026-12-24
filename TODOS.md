@@ -1,5 +1,5 @@
 ## Now
-Stage 5 (0.5.0) complete locally: 5.1–5.6 done, 2FA + rate limiting + CSV import + Lighthouse pass (perf 90–93, a11y 100) + security review; 101 tests, `check:rls` 32/32, VERSION 0.5.0, CHANGELOG, tag `v0.5.0` (push pending developer). Next: Phase 5 (Ship) — Vercel deploy, `docs/DEPLOY.md` with rollback, VERSION 1.0.0 — only after the developer's OK.
+Stage 5 (0.5.0) and Phase 4 pushed to origin: `main` (20 commits) + tag `v0.5.0`; Phase 4 costs recorded in `ai-log/COSTS.md`. Next: Phase 5 (Ship) — Vercel deploy, `/health`, `docs/DEPLOY.md` with rollback, VERSION 1.0.0 — only after the developer's OK.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
@@ -24,3 +24,4 @@ Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately
 - [x] Stage 4 pushed to origin: `main` (12 commits) + tag `v0.4.0`; DB constraint `store_tenants_store_id_key` applied (0.4.0)
 - [x] 4. Build — Stage 5: admin 2FA (TOTP), rate limiting (Postgres), CSV import, Lighthouse mobile pass (perf 90–93, a11y 100), independent security review (RLS active-store policies, headers, `/api/events` 413), 101 tests, 32 RLS checks; released and tagged locally v0.5.0 (push pending developer) (0.5.0)
 - [x] 4. Build: all five stages released — 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0 (0.5.0)
+- [x] Stage 5 + Phase 4 pushed to origin: `main` (20 commits) + tag `v0.5.0`; Phase 4 costs in `ai-log/COSTS.md` (0.5.0)
