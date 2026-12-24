@@ -9,6 +9,7 @@ import {
   adminLabel,
   adminTextarea,
 } from "@/components/admin/styles";
+import ImageField from "@/components/admin/ImageField";
 import StoreHeader from "@/components/tenant/StoreHeader";
 import { toLocalInput } from "@/lib/admin/validation";
 import { requireTenant } from "@/lib/auth/session";
@@ -39,7 +40,11 @@ export default async function TenantPromosPage({
   if (!store) notFound();
   const query = await searchParams;
   const errorText =
-    query.xato === "input" ? t.cabinet.errInput : t.cabinet.errSave;
+    query.xato === "input"
+      ? t.cabinet.errInput
+      : query.xato === "photo"
+        ? t.admin.errPhoto
+        : t.cabinet.errSave;
   const now = new Date();
   const defaultStart = toLocalInput(now.toISOString());
   const defaultEnd = toLocalInput(
@@ -148,6 +153,17 @@ export default async function TenantPromosPage({
               required
               defaultValue={defaultEnd}
               className={adminInput}
+            />
+          </div>
+        </div>
+        <div className="mt-6">
+          <p className={adminLabel}>{t.admin.fPhoto}</p>
+          <div className="mt-2">
+            <ImageField
+              name="image_file"
+              removeName="image_remove_tenant"
+              currentUrl=""
+              t={t}
             />
           </div>
         </div>

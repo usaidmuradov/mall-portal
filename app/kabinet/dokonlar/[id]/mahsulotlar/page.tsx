@@ -10,6 +10,7 @@ import {
   adminInputSm,
   adminLabel,
 } from "@/components/admin/styles";
+import ImageField from "@/components/admin/ImageField";
 import StoreHeader from "@/components/tenant/StoreHeader";
 import { requireTenant } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
@@ -41,7 +42,11 @@ export default async function TenantProductsPage({
   if (!store) notFound();
   const query = await searchParams;
   const errorText =
-    query.xato === "input" ? t.cabinet.errInput : t.cabinet.errSave;
+    query.xato === "input"
+      ? t.cabinet.errInput
+      : query.xato === "photo"
+        ? t.admin.errPhoto
+        : t.cabinet.errSave;
 
   return (
     <section>
@@ -111,6 +116,14 @@ export default async function TenantProductsPage({
           <button type="submit" className={adminBtn}>
             {t.cabinet.submit}
           </button>
+        </div>
+        <div className="mt-4">
+          <ImageField
+            name="image_file"
+            removeName="image_remove_tenant"
+            currentUrl=""
+            t={t}
+          />
         </div>
       </form>
 
@@ -188,6 +201,12 @@ export default async function TenantProductsPage({
                     />
                     {t.cabinet.fAvailable}
                   </label>
+                  <ImageField
+                    name="image_file"
+                    removeName="image_remove_tenant"
+                    currentUrl=""
+                    t={t}
+                  />
                   <button type="submit" className={adminBtnSm}>
                     {t.cabinet.submit}
                   </button>

@@ -78,6 +78,32 @@ describe("product schemas", () => {
     const off = productUpdateSchema.safeParse(base);
     expect(off.success && off.data.is_available).toBe(false);
   });
+
+  it("accepts our media URLs and rejects external image links (Stage 6.3)", () => {
+    const ok = storeFieldsSchema.safeParse({
+      name_uz: "Nur Moda",
+      name_ru: "Нур Мода",
+      photo_url: "/images/stores/nur-moda.jpg",
+    });
+    expect(ok.success).toBe(true);
+    if (ok.success) expect(ok.data.photo_url).toBe("/images/stores/nur-moda.jpg");
+
+    const withImage = productAddSchema.safeParse({
+      name_uz: "Koylak",
+      name_ru: "Платье",
+      price: "450000",
+      image_url: "/images/products/namuna.jpg",
+    });
+    expect(withImage.success).toBe(true);
+
+    const external = productAddSchema.safeParse({
+      name_uz: "A",
+      name_ru: "Б",
+      price: "1000",
+      image_url: "https://evil.example.com/x.jpg",
+    });
+    expect(external.success).toBe(false);
+  });
 });
 
 describe("promoCreateSchema", () => {

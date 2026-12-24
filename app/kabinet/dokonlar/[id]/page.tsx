@@ -9,6 +9,7 @@ import {
   adminLabel,
   adminTextarea,
 } from "@/components/admin/styles";
+import ImageField from "@/components/admin/ImageField";
 import StoreHeader from "@/components/tenant/StoreHeader";
 import { requireTenant } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
@@ -61,7 +62,11 @@ export default async function TenantStorePage({
     promo_create: t.cabinet.kindPromo,
   };
   const errorText =
-    query.xato === "input" ? t.cabinet.errInput : t.cabinet.errSave;
+    query.xato === "input"
+      ? t.cabinet.errInput
+      : query.xato === "photo"
+        ? t.admin.errPhoto
+        : t.cabinet.errSave;
 
   return (
     <section>
@@ -179,6 +184,17 @@ export default async function TenantStorePage({
               defaultValue={store.hours}
               maxLength={60}
               className={adminInput}
+            />
+          </div>
+        </div>
+        <div className="mt-6">
+          <p className={adminLabel}>{t.admin.fPhoto}</p>
+          <div className="mt-2">
+            <ImageField
+              name="photo_file"
+              removeName="photo_remove_tenant"
+              currentUrl=""
+              t={t}
             />
           </div>
         </div>

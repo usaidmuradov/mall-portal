@@ -611,6 +611,7 @@ export async function approveRequestAction(formData: FormData): Promise<void> {
           phone: nullable(d.data.phone),
           telegram_url: nullable(d.data.telegram_url),
           hours: nullable(d.data.hours),
+          ...(d.data.photo_url !== "" ? { photo_url: d.data.photo_url } : {}),
           search_text: buildSearchText(
             d.data.name_uz,
             d.data.name_ru,
@@ -631,6 +632,7 @@ export async function approveRequestAction(formData: FormData): Promise<void> {
         name_uz: d.data.name_uz,
         name_ru: d.data.name_ru,
         price: d.data.price,
+        image_url: nullable(d.data.image_url),
       });
       if (error) applyError = "apply";
     }
@@ -655,6 +657,9 @@ export async function approveRequestAction(formData: FormData): Promise<void> {
             name_ru: d.data.name_ru,
             price: d.data.price,
             is_available: d.data.is_available,
+            ...(d.data.image_url !== ""
+              ? { image_url: d.data.image_url }
+              : {}),
           })
           .eq("id", d.data.product_id);
         if (error) applyError = "apply";
@@ -673,6 +678,7 @@ export async function approveRequestAction(formData: FormData): Promise<void> {
         description_ru: nullable(d.data.description_ru),
         starts_at: d.data.starts_at,
         ends_at: d.data.ends_at,
+        image_url: nullable(d.data.image_url),
         is_active: true,
       });
       if (error) applyError = "apply";

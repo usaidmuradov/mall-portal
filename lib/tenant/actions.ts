@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { requireTenant } from "@/lib/auth/session";
+import { uploadImage } from "@/lib/media-upload";
 import { createClient } from "@/lib/supabase/server";
 
 import {
@@ -39,6 +40,24 @@ function backPath(storeId: number, formData: FormData): string {
   return base;
 }
 
+/**
+ * Stage 6.3: optional image upload from a cabinet form. The file is written to
+ * the tenant's own store folder (Storage RLS: stores|products|promos/<id>/).
+ * Returns "" when no file was picked and null when the upload failed.
+ */
+async function uploadedImage(
+  formData: FormData,
+  storeId: number,
+  kind: "stores" | "products" | "promos",
+  fileField: string,
+): Promise<string | null> {
+  const file = formData.get(fileField);
+  if (!(file instanceof File) || file.size === 0) return "";
+  const supabase = await createClient();
+  const uploaded = await uploadImage(supabase, kind, storeId, file);
+  return uploaded.ok ? uploaded.url : null;
+}
+
 /** Shared tail: validate ownership, insert the pending request, redirect. */
 async function submitRequest(
   userId: string,
@@ -66,7 +85,12 @@ export async function submitStoreFieldsAction(formData: FormData): Promise<void>
   const back = backPath(storeId, formData);
   const parsed = storeFieldsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect(`${back}?xato=input`);
-  await submitRequest(user.id, storeId, back, "store_update", parsed.data);
+  if (!(await ownsStore(user.id, storeId))) redirect("/kabinet");
+  const photoUrl = await uploadedImage(formData, storeId, "stores", "photo_file");
+  if (photoUrl === null) redirect(`${back}?xato=photo`);
+  const payload =
+    photoUrl !== "" ? { ...parsed.data, photo_url: photoUrl } : parsed.data;
+  await submitRequest(user.id, storeId, back, "store_update", payload);
 }
 
 export async function submitProductAddAction(formData: FormData): Promise<void> {
@@ -76,7 +100,12 @@ export async function submitProductAddAction(formData: FormData): Promise<void> 
   const back = backPath(storeId, formData);
   const parsed = productAddSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect(`${back}?xato=input`);
-  await submitRequest(user.id, storeId, back, "product_add", parsed.data);
+  if (!(await ownsStore(user.id, storeId))) redirect("/kabinet");
+  const imageUrl = await uploadedImage(formData, storeId, "products", "image_file");
+  if (imageUrl === null) redirect(`${back}?xato=photo`);
+  const payload =
+    imageUrl !== "" ? { ...parsed.data, image_url: imageUrl } : parsed.data;
+  await submitRequest(user.id, storeId, back, "product_add", payload);
 }
 
 export async function submitProductUpdateAction(formData: FormData): Promise<void> {
@@ -97,7 +126,11 @@ export async function submitProductUpdateAction(formData: FormData): Promise<voi
     .maybeSingle();
   if (!product) redirect(`${back}?xato=input`);
 
-  await submitRequest(user.id, storeId, back, "product_update", parsed.data);
+  const imageUrl = await uploadedImage(formData, storeId, "products", "image_file");
+  if (imageUrl === null) redirect(`${back}?xato=photo`);
+  const payload =
+    imageUrl !== "" ? { ...parsed.data, image_url: imageUrl } : parsed.data;
+  await submitRequest(user.id, storeId, back, "product_update", payload);
 }
 
 export async function submitPromoCreateAction(formData: FormData): Promise<void> {
@@ -107,5 +140,10 @@ export async function submitPromoCreateAction(formData: FormData): Promise<void>
   const back = backPath(storeId, formData);
   const parsed = promoCreateSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect(`${back}?xato=input`);
-  await submitRequest(user.id, storeId, back, "promo_create", parsed.data);
+  if (!(await ownsStore(user.id, storeId))) redirect("/kabinet");
+  const imageUrl = await uploadedImage(formData, storeId, "promos", "image_file");
+  if (imageUrl === null) redirect(`${back}?xato=photo`);
+  const payload =
+    imageUrl !== "" ? { ...parsed.data, image_url: imageUrl } : parsed.data;
+  await submitRequest(user.id, storeId, back, "promo_create", payload);
 }
