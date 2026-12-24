@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 import { pillGhostSm } from "@/components/pill";
 import type { Dictionary } from "@/lib/i18n";
@@ -27,9 +30,42 @@ export default function StoreCard({
   store: StoreListItem;
   t: Dictionary;
 }) {
+  const cardRef = useRef<HTMLLIElement | null>(null);
+  const [inView, setInView] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  // One observer per card (same as PromoCard): each card rises when it enters
+  // the viewport while scrolling — the old list-level `immediate` reveal played
+  // at mount, while the grid was still below the fold (docs/lessons.md 2026-12-24).
+  useEffect(() => {
+    const node = cardRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = requestAnimationFrame(() => setInView(true));
+      return () => cancelAnimationFrame(raf);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setInView(true);
+            observer.disconnect();
+          }
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <li className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift">
-      {store.photoUrl !== "" ? (
+    <li
+      ref={cardRef}
+      className={`reveal${inView ? " is-in" : ""} group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift`}
+    >
+      {store.photoUrl !== "" && !imageFailed ? (
         <div aria-hidden="true" className="relative h-28 overflow-hidden bg-[#eceae4]">
           <Image
             src={store.photoUrl}
@@ -37,6 +73,7 @@ export default function StoreCard({
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover [filter:saturate(.55)_contrast(1.02)]"
+            onError={() => setImageFailed(true)}
           />
         </div>
       ) : (

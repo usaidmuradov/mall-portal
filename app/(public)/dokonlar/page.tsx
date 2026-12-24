@@ -137,16 +137,14 @@ export default async function CatalogPage({
           {t.catalog.empty}
         </p>
       ) : (
-        <Reveal
+        <ul
           key={`${filters.q}|${filters.category}|${filters.floor}`}
-          as="ul"
-          immediate
-          className="reveal-list mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {stores.map((store) => (
             <StoreCard key={store.id} store={store} t={t} />
           ))}
-        </Reveal>
+        </ul>
       )}
     </div>
   );
