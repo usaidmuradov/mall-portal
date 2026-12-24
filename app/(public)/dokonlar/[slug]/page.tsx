@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -46,6 +47,18 @@ export default async function StorePage({ params }: { params: StoreParams }) {
 
       <Reveal eager>
         <header className="mt-5 rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-10">
+          {store.photoUrl !== "" && (
+            <div className="relative mb-6 h-44 overflow-hidden rounded-2xl bg-[#eceae4] sm:h-60">
+              <Image
+                src={store.photoUrl}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1152px) 1024px, 100vw"
+                className="object-cover [filter:saturate(.55)_contrast(1.02)]"
+              />
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
               {store.categoryName}

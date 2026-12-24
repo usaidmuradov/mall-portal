@@ -115,6 +115,8 @@ export type StoreListItem = {
   categoryName: string;
   categorySlug: string;
   floorNumber: number;
+  /** Store cover: seed path `/images/stores/<slug>.jpg` or a Storage URL; "" → gradient cover. */
+  photoUrl: string;
 };
 
 export type StoreProduct = {
@@ -137,6 +139,7 @@ export type StoreDetail = {
   slug: string;
   name: string;
   description: string;
+  photoUrl: string;
   hours: string;
   phone: string;
   telegramUrl: string;
@@ -208,7 +211,7 @@ export async function getCatalogStores(
   let query = supabase
     .from("stores")
     .select(
-      "id, slug, name_uz, name_ru, description_uz, description_ru, hours, category:categories(slug, name_uz, name_ru), floor:floors(number)",
+      "id, slug, name_uz, name_ru, description_uz, description_ru, hours, photo_url, category:categories(slug, name_uz, name_ru), floor:floors(number)",
     )
     .eq("is_active", true)
     .order("name_uz");
@@ -232,6 +235,7 @@ export async function getCatalogStores(
       categoryName: category ? pick(lang, category.name_uz, category.name_ru) : "",
       categorySlug: category ? (category.slug as string) : "",
       floorNumber: floor ? (floor.number as number) : 0,
+      photoUrl: (row.photo_url as string) ?? "",
     };
   });
 }
@@ -245,7 +249,7 @@ export async function getStoreBySlug(
   const { data: storeRow, error } = await supabase
     .from("stores")
     .select(
-      "id, slug, name_uz, name_ru, description_uz, description_ru, hours, phone, telegram_url, category:categories(slug, name_uz, name_ru), floor:floors(number), zone:zones(code)",
+      "id, slug, name_uz, name_ru, description_uz, description_ru, hours, phone, telegram_url, photo_url, category:categories(slug, name_uz, name_ru), floor:floors(number), zone:zones(code)",
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -284,6 +288,7 @@ export async function getStoreBySlug(
     name: pick(lang, storeRow.name_uz, storeRow.name_ru),
     description: pick(lang, storeRow.description_uz, storeRow.description_ru),
     hours: (storeRow.hours as string) ?? "",
+    photoUrl: (storeRow.photo_url as string) ?? "",
     phone: (storeRow.phone as string) ?? "",
     telegramUrl: (storeRow.telegram_url as string) ?? "",
     categoryName: category ? pick(lang, category.name_uz, category.name_ru) : "",

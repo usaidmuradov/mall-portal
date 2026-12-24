@@ -1,10 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { pillGhostSm } from "@/components/pill";
 import type { Dictionary } from "@/lib/i18n";
 import type { StoreListItem } from "@/lib/queries";
 
-/** Deterministic monochrome cover (no photos yet — ASSUMPTION-3 in docs/PRD.md). */
+/** Fallback monochrome cover when a store has no photo (Stage 6: photos first). */
 const COVERS = [
   ["#f4f4f1", "#e3e3dd"],
   ["#efefec", "#d8d8d1"],
@@ -28,15 +29,27 @@ export default function StoreCard({
 }) {
   return (
     <li className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift">
-      <div
-        aria-hidden="true"
-        className="flex h-28 items-center justify-center"
-        style={{ backgroundImage: coverFor(store.slug) }}
-      >
-        <span className="font-display text-4xl font-semibold text-ink/60">
-          {store.name.charAt(0).toUpperCase()}
-        </span>
-      </div>
+      {store.photoUrl !== "" ? (
+        <div aria-hidden="true" className="relative h-28 overflow-hidden bg-[#eceae4]">
+          <Image
+            src={store.photoUrl}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover [filter:saturate(.55)_contrast(1.02)]"
+          />
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className="flex h-28 items-center justify-center"
+          style={{ backgroundImage: coverFor(store.slug) }}
+        >
+          <span className="font-display text-4xl font-semibold text-ink/60">
+            {store.name.charAt(0).toUpperCase()}
+          </span>
+        </div>
+      )}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">

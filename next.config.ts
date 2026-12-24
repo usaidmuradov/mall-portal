@@ -2,6 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Stage 6: uploaded images live in the public Supabase Storage bucket `media`.
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/media/**",
+      },
+    ],
+  },
   // Dev-only: allow the phone on the LAN to reach the HMR dev resources
   // (Next blocks cross-origin /_next/hmr requests from unknown hosts).
   allowedDevOrigins: ["192.168.21.146"],

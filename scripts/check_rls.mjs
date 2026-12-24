@@ -257,6 +257,47 @@ check(
 );
 await rest(`rate_limits?key=eq.${encodeURIComponent(rlsLimitKey)}`, { method: "DELETE", service: true });
 
+/* ----------------------------- storage (6.1) ----------------------------- */
+// 1x1 transparent PNG — the `media` bucket only accepts image/jpeg|png|webp.
+const probePng = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7Z0ioAAAAASUVORK5CYII=",
+  "base64",
+);
+async function storageUpload(objectPath, token) {
+  const res = await fetch(`${base}/storage/v1/object/media/${objectPath}`, {
+    method: "POST",
+    headers: {
+      apikey: anonKey,
+      Authorization: `Bearer ${token ?? anonKey}`,
+      "Content-Type": "image/png",
+      "x-upsert": "true",
+    },
+    body: probePng,
+  });
+  return res.ok;
+}
+async function storageDelete(objectPath) {
+  await fetch(`${base}/storage/v1/object/media/${objectPath}`, {
+    method: "DELETE",
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+  });
+}
+const ownLinksRes = await rest(
+  `store_tenants?select=store_id&user_id=eq.${uid["tenant1@newmall.uz"]}`,
+  { service: true },
+);
+const ownStoreIds = (ownLinksRes.data ?? []).map((row) => row.store_id);
+const ownStoreId = ownStoreIds[0];
+const foreignStoreId = Object.values(sid).find((id) => !ownStoreIds.includes(id));
+check("anon cannot upload to media", !(await storageUpload(`stores/${foreignStoreId}/rls-anon.png`, null)));
+const ownPath = `stores/${ownStoreId}/rls-tenant.png`;
+const ownUpload = await storageUpload(ownPath, tenant1);
+check("tenant uploads to own store folder", ownUpload);
+if (ownUpload) await storageDelete(ownPath);
+const foreignUpload = await storageUpload(`stores/${foreignStoreId}/rls-tenant.png`, tenant1);
+check("tenant cannot upload to another store folder", !foreignUpload);
+if (foreignUpload) await storageDelete(`stores/${foreignStoreId}/rls-tenant.png`);
+
 console.log(failures === 0 ? "\nRLS check: all checks passed" : `\nRLS check: ${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);
 
