@@ -265,3 +265,52 @@ Sayt hozircha rasmsiz ishlaydi: do'kon kartochkasida monoxrom gradient + monogra
 - SQB AI Careers (dasturchi taklifi; xalqaro uslub referansi) — https://ai.sqb.uz/en/careers?vacancy=data-scientist — tekshirildi 2026-12-21 (HTML/CSS curl bilan tahlil qilindi)
 - Nielsen Norman Group — Dark Mode vs. Light Mode: Which Is Better? (Raluca Budiu, 2020-02-02) — https://www.nngroup.com/articles/dark-mode/ — tekshirildi 2026-12-21
 - web.dev — prefers-color-scheme: Hello darkness, my old friend (Thomas Steiner, 2019-06-27) — https://web.dev/articles/prefers-color-scheme — tekshirildi 2026-12-21
+
+## 7. Stage 6 taklifi — rasmlar va xarita (2026-12-24, dasturchi so'rovi; hali tasdiqlanmagan)
+
+> Taklif: Ship (1.0.0) dan oldin vizual bosqich — **Stage 6 (0.6.0)**: do'kon/mahsulot/mall rasmlari va qavat xaritasini qayta chizish. Kod hozircha o'zgartirilmadi.
+
+### 7.1 Rasmlar
+
+**Hozirgi holat:** `stores.photo_url` va `promos.image_url` sxemada bor, lekin UI ishlatmaydi; `StoreCard` gradient + monogramma (`COVERS`), `products` da rasm ustuni yo'q, `next/image` ishlatilmaydi. Eski qaror (RESEARCH §6.5, 2026-12-21): rasmsiz dizayn ham yetadi — endi o'zgaradi (dasturchi taklifi).
+
+**Saqlash variantlari:**
+
+| Variant | Plyus | Minus |
+|---|---|---|
+| **Supabase Storage `media` bucket (tavsiya)** | Stackda bor, bepul 1 GB; public URL; upload'ni admin/tenant oqimida ishlatish mumkin; RLS bilan papka nazorati | Public bucket (fayl URL ochiq — kontent uchun normal); `next/image` uchun `remotePatterns` kerak |
+| Repo `public/images/` | CDN, deploy bilan keladi, kod talab qilmaydi | Foydalanuvchi yuklay olmaydi — faqat seed/demo |
+| Tashqi URL (hotlink) | 0 xarajat | Ishonchsiz (o'chib ketadi), CORS, ruxsat noaniq — rad etiladi |
+| Cloudinary free | Transformatsiya | Yana bitta xizmat/kalit — hozircha ortiqcha |
+
+**Tavsiya:** ikki qatlam — (1) **seed rasmlar** `public/images/...` da repo bilan (30 do'kon cover, 4–6 mall, kategoriya va namuna mahsulotlar) — darhol chiroyli ko'rinish, CDN; (2) **yuklangan rasmlar** Supabase Storage `media` bucketda (`media/stores/<store_id>/...`, `media/products/<store_id>/...`) — admin va ijarachi almashtira oladi.
+
+**Ruxsatlar (Storage RLS):** bucket public read; INSERT/UPDATE/DELETE: admin (`is_admin()`) — istalgan `media/...`; tenant — faqat `media/stores/<o'z store_id>/...` va `media/products/<o'z store_id>/...` (`store_tenants` orqali `exists`). Bucket sozlamasi: `file_size_limit` 2 MB, `allowed_mime_types` `image/jpeg, image/png, image/webp`. Server action ham mime/hajmni qayta tekshiradi; URL whitelist — faqat o'z loyiha Storage public URL i yoki `/images/...`.
+
+**Oqimlar:** admin — `/admin` do'kon muharriri (cover), aksiya muharriri (`image_url` bor), mahsulot rasmi (import'da ixtiyoriy `image_url` ustuni); tenant — `/kabinet` da rasm yuklaydi → `change_requests` payload'iga `photo_url`/`image_url` (zod allowlist) → moderator tasdiqlaganda asosiy jadvalga yoziladi. Yangi migration: `products.image_url text`; mavjud `photo_url`/`image_url` ishlatiladi.
+
+**UI:** rasm bo'lsa `<img>`/`next/image` `object-cover` + dizaynga mos `saturate(.55)`/grayscale; bo'lmasa hozirgi gradient + monogramma fallback; cover alt — dekorativ (`alt=""`), hero'dan tashqari `loading="lazy"`. Lighthouse'ni buzmaslik: tayyor o'lcham (1200×800), webp/jpg, lazy.
+
+**Rasmlar ro'yxati (Google/Unsplash qidiruvlari):** `public/images/mall/` — `hero.jpg` (savdo markazi tashqi/ichki keng kadr), `interior-1.jpg`, `exterior.jpg`, `parking.jpg`; `public/images/stores/<slug>.jpg` — 30 do'kon (kategoriya bo'yicha: kiyim do'koni interyeri, poyabzal javoni, kosmetika, sport, kafe, optika, o'yinchoq...); `public/images/products/` — 20–30 namuna (krossovka, ko'ylak, atir, soat, sumka, kofe...); ixtiyoriy `public/images/categories/<slug>.jpg` (9 ta). Litsenziya: Google rasmlari — demo uchun, noaniq litsenziya (portfolioda qayd etish); afzal — Unsplash/Pexels bepul stok (tijoratga ruxsat).
+
+### 7.2 Xarita — yangi yondashuv
+
+**Hozirgi:** 800×500 inline SVG, 40px grid fon, 8 ta to'rtburchak zona + nom, tanlangan — qora; svg-pan-zoom (bitta `<g>` qoidasi); `?floor`, `?store`. Kontekst yo'q: koridor, kirish/chiqish, zinapoya, lift, WC, parkovka, foto, legenda yo'q.
+
+**Variantlar:**
+- **A — Kontekst qatlami:** zonalar o'sha qoladi; ustiga statik belgilar qatlami: kirish/chiqish, zinapoya, lift, WC, parkovka, atrium, koridor chiziqlari (inline SVG ikonkalar + i18n yorliqlar); zona ichida do'kon `photo_url` thumbnailsi (clipPath) yoki monogramma; legenda; tanlangan do'kon uchun pastda/yonda mini karta.
+- **B — Qavat rejasi (tavsiya):** seed'da zonalar qayta chiziladi — markaziy atrium, koridorlar, ikki tomonda do'konlar, burchaklarda zinapoya/lift, chetda parkovka va kirishlar; yangi `floor_features` jadvali (`id, floor_id, kind, label_uz, label_ru, polygon, sort_order`; `kind`: `entrance|exit|stairs|escalator|lift|wc|parking|info|atrium|corridor`) + RLS (public read, admin write) + seed 4 qavat uchun; `FloorMap` yangilanadi: features render, kategoriya ranglari (monoxrom + aksent), rasm thumbnails, hover/fokus, `?store=` da avtomatik zoom, legenda, tanlangan do'kon kartasi; svg-pan-zoom saqlanadi.
+- **C — To'liq interaktiv (keyinga):** A→B marshrut, qidiruv natijalarini xaritada yoritish, parkovka joylari soni — alohida katta ish.
+
+**Tavsiya:** **B** (A hamma elementlari + qayta chizilgan plan + `floor_features`). Yangi kutubxona kerak emas (inline SVG ikonkalar; svg-pan-zoom qoladi); testlar `lib/map.ts` uchun (features, tanlov), RLS check'ga `floor_features` (anon read, anon write blocked) qo'shiladi.
+
+### 7.3 Bosqichlarga bo'lish (taklif)
+
+1. **6.1 Media asosi** — `media` bucket + storage RLS, upload helper (mime/hajm), `products.image_url` migration, seed rasmlar `public/images/`, StoreCard rasm + fallback.
+2. **6.2 Admin boshqaruvi** — do'kon cover, promo rasmi, mahsulot rasmi; import'da ixtiyoriy `image_url`; audit.
+3. **6.3 Ijarachi oqimi** — rasm yuklash → `change_requests` (payload allowlist) → moderatsiya.
+4. **6.4 Xarita redesign** — `floor_features` migration + seed + yangi `FloorMap` (belgilar, fotolar, legenda, karta paneli) + testlar.
+5. **6.5 Reliz** — RLS check'lar, README/skrinshotlar, CHANGELOG 0.6.0, tag.
+
+Keyin **Faza 5 — Ship (1.0.0)**: deploy yangi vizual bilan.
+
