@@ -12,7 +12,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * browser), so the insert runs here after zod validation, using the
  * service-role client (server only). Rate limited since Stage 5.2:
  * 30 events per minute per IP, 429 + Retry-After beyond that.
+ * Bodies over 2 KB are rejected before parsing (Stage 5.5 security review).
  */
+const MAX_BODY_BYTES = 2048;
 const EVENT_TYPES = [
   "search",
   "store_card_view",
@@ -49,9 +51,18 @@ export async function POST(request: Request) {
     );
   }
 
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (declaredLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "payload too large" }, { status: 413 });
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "payload too large" }, { status: 413 });
+    }
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
   }

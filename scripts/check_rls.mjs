@@ -126,10 +126,37 @@ check("anon cannot read rate_limits", blocked(await rest("rate_limits?select=key
 const anonLimit = await rest("rpc/hit_rate_limit", { method: "POST", body: { p_key: "rls-anon", p_limit: 5, p_window_seconds: 60 } });
 check("anon cannot call hit_rate_limit", !anonLimit.ok);
 
-// an inactive store is hidden from anon (temporary flip, restored below)
-await rest(`stores?id=eq.${sid["optika-plyus"]}`, { method: "PATCH", service: true, headers: { Prefer: "return=minimal" }, body: { is_active: false } });
+// an inactive store — and its products and active promos — is hidden from anon
+// (temporary flip + probe promo, restored below). The last two checks need
+// migration 20261224000001_active_store_content_rls.sql (Stage 5.5).
+const optika = sid["optika-plyus"];
+const optikaProduct = await rest(`products?select=id&store_id=eq.${optika}&limit=1`, { service: true });
+const optikaProductId = optikaProduct.data?.[0]?.id ?? 0;
+const probePromo = await rest("promos", {
+  method: "POST",
+  service: true,
+  headers: { Prefer: "return=representation" },
+  body: {
+    store_id: optika,
+    title_uz: "RLS probe",
+    title_ru: "RLS probe",
+    description_uz: "",
+    description_ru: "",
+    starts_at: new Date(Date.now() - 3_600_000).toISOString(),
+    ends_at: new Date(Date.now() + 86_400_000).toISOString(),
+    is_active: true,
+  },
+});
+const probePromoId = probePromo.data?.[0]?.id ?? 0;
+check("anon reads an active promo before the flip", probePromoId > 0 && count(await rest(`promos?select=id&id=eq.${probePromoId}`)) === 1);
+await rest(`stores?id=eq.${optika}`, { method: "PATCH", service: true, headers: { Prefer: "return=minimal" }, body: { is_active: false } });
 check("anon does not see an inactive store", count(await rest("stores?select=id&slug=eq.optika-plyus")) === 0);
-await rest(`stores?id=eq.${sid["optika-plyus"]}`, { method: "PATCH", service: true, headers: { Prefer: "return=minimal" }, body: { is_active: true } });
+check("anon cannot read products of an inactive store", optikaProductId > 0 && count(await rest(`products?select=id&id=eq.${optikaProductId}`)) === 0);
+check("anon cannot read active promos of an inactive store", probePromoId > 0 && count(await rest(`promos?select=id&id=eq.${probePromoId}`)) === 0);
+await rest(`stores?id=eq.${optika}`, { method: "PATCH", service: true, headers: { Prefer: "return=minimal" }, body: { is_active: true } });
+if (probePromoId > 0) {
+  await rest(`promos?id=eq.${probePromoId}`, { method: "DELETE", service: true, headers: { Prefer: "return=minimal" } });
+}
 
 /* -------------------------------- tenant -------------------------------- */
 check(

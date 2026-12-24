@@ -1,9 +1,29 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Dev-only: allow the phone on the LAN to reach the HMR dev resources
   // (Next blocks cross-origin /_next/hmr requests from unknown hosts).
   allowedDevOrigins: ["192.168.21.146"],
+  // Baseline security headers (Stage 5.5 security review). A full nonce-based
+  // CSP is deferred: Next.js inline scripts need a nonce, see docs/SECURITY_REVIEW.md.
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
   // Cache Components are intentionally off: every public page reads the `lang`
   // cookie and live Supabase data per request (docs/decisions.md 2026-12-19).
   turbopack: {

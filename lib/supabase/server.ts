@@ -5,7 +5,9 @@ import { assertEnv } from "@/lib/env";
 
 /**
  * Server client for Server Components, Route Handlers and Server Actions.
- * Reads the session from httpOnly cookies, so create it per request (never cache it).
+ * Reads the session from the auth cookies, so create it per request (never cache it).
+ * Note: @supabase/ssr keeps these cookies JS-readable (httpOnly: false) because
+ * the browser client refreshes/uses the session too — see docs/SECURITY_REVIEW.md.
  * With the anon key it only sees what the RLS policies allow (Stage 1: read-only).
  */
 export async function createClient() {

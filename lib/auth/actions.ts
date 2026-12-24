@@ -13,7 +13,8 @@ export type LoginState = { error: "" | "invalid" | "input" | "rate_limited" };
 
 /**
  * Sign in with email + password (Supabase Auth). @supabase/ssr writes the
- * session into httpOnly cookies, so the next request is signed in.
+ * session cookies, so the next request is signed in (JS-readable by design of
+ * @supabase/ssr — see docs/SECURITY_REVIEW.md).
  * The message never says which field was wrong (no account probing).
  * Rate limited since Stage 5.2: 10 attempts / 10 min per IP + email.
  */
