@@ -1,10 +1,9 @@
 ## Now
-Stage 5 (0.5.0) and Phase 4 pushed to origin: `main` (20 commits) + tag `v0.5.0`; Phase 4 costs recorded in `ai-log/COSTS.md`. Next: Phase 5 (Ship) — Vercel deploy, `/health`, `docs/DEPLOY.md` with rollback, VERSION 1.0.0 — only after the developer's OK.
+Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0, media + map redesign, Ship oldidan) boshlandi: 6.1 media asosi yozildi (`20261224000002_stage6_media.sql`, `20261224000003_seed_store_photos.sql`, `lib/media.ts`, `StoreCard`/do'kon cover) — migratsiyalar SQL Editor'da qo'llanadi va rasmlar `public/images/` ga qo'yilgach `check:rls` 35/35. Next: rasmlar → seed SQL → 6.2 admin yuklash; keyin Faza 5 (Ship → 1.0.0).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
-- [ ] Images: decide source — none (gradient covers) vs free stock (Unsplash/Pexels) vs AI (Gemini/Bing/Designer); queries + prompts in RESEARCH §6.5
 - [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
 
 ## Phases
