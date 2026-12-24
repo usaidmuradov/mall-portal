@@ -269,6 +269,7 @@ export const uz = {
     noProducts: "Mahsulotlar hali yo'q.",
     productNew: "Yangi mahsulot taklifi",
     promosTab: "Aksiyalar",
+    photoHint: "Yangi rasm moderatsiya tasdig'idan keyin saytga chiqadi.",
     promosTitle: "Aksiya taklifi",
     promosListTitle: "Amaldagi aksiyalar",
     promosHint:

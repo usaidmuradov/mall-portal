@@ -373,6 +373,7 @@ export type AdminRequest = {
     name_ru: string;
     price: number;
     is_available: boolean;
+    image_url: string;
   } | null;
   /** Current store card fields — the «before» side of a `store_update` diff. */
   storeFields: Record<string, string>;
@@ -389,6 +390,7 @@ function mapRequest(lang: Lang, row: Record<string, unknown>): AdminRequest {
       phone?: string | null;
       telegram_url?: string | null;
       hours?: string | null;
+      photo_url?: string | null;
     } | null,
   );
   const submitter = first(row.submitter as { full_name?: string | null } | null);
@@ -413,6 +415,7 @@ function mapRequest(lang: Lang, row: Record<string, unknown>): AdminRequest {
       phone: store?.phone ?? "",
       telegram_url: store?.telegram_url ?? "",
       hours: store?.hours ?? "",
+      photo_url: store?.photo_url ?? "",
     },
   };
 }
@@ -428,7 +431,7 @@ export async function getAdminRequests(
   const { data, error } = await supabase
     .from("change_requests")
     .select(
-      "id, kind, status, payload, review_note, created_at, reviewed_at, store_id, store:stores(slug, name_uz, name_ru, description_uz, description_ru, phone, telegram_url, hours), submitter:profiles!submitted_by(full_name)",
+      "id, kind, status, payload, review_note, created_at, reviewed_at, store_id, store:stores(slug, name_uz, name_ru, description_uz, description_ru, phone, telegram_url, hours, photo_url), submitter:profiles!submitted_by(full_name)",
     )
     .order("created_at", { ascending: false })
     .limit(200);
@@ -447,7 +450,7 @@ export async function getAdminRequests(
   if (productIds.length > 0) {
     const { data: products } = await supabase
       .from("products")
-      .select("id, name_uz, name_ru, price, is_available")
+      .select("id, name_uz, name_ru, price, is_available, image_url")
       .in("id", productIds);
     const byId = new Map(
       (products ?? []).map((product) => [
@@ -458,6 +461,7 @@ export async function getAdminRequests(
           name_ru: product.name_ru as string,
           price: Number(product.price),
           is_available: Boolean(product.is_available),
+          image_url: (product.image_url as string | null) ?? "",
         },
       ]),
     );

@@ -30,6 +30,7 @@ export type TenantProduct = {
   name_ru: string;
   price: number;
   isAvailable: boolean;
+  imageUrl: string;
 };
 
 export type TenantPromo = {
@@ -51,6 +52,7 @@ export type TenantStoreForEdit = {
   phone: string;
   telegram_url: string;
   hours: string;
+  photoUrl: string;
   products: TenantProduct[];
   promos: TenantPromo[];
   requests: TenantRequest[];
@@ -77,13 +79,13 @@ export async function getTenantStoreForEdit(
     supabase
       .from("stores")
       .select(
-        "id, slug, name_uz, name_ru, description_uz, description_ru, phone, telegram_url, hours",
+        "id, slug, name_uz, name_ru, description_uz, description_ru, phone, telegram_url, hours, photo_url",
       )
       .eq("id", storeId)
       .maybeSingle(),
     supabase
       .from("products")
-      .select("id, name_uz, name_ru, price, is_available")
+      .select("id, name_uz, name_ru, price, is_available, image_url")
       .eq("store_id", storeId)
       .order("name_uz"),
     supabase
@@ -130,6 +132,7 @@ export async function getTenantStoreForEdit(
     phone: (store.phone as string | null) ?? "",
     telegram_url: (store.telegram_url as string | null) ?? "",
     hours: (store.hours as string | null) ?? "",
+    photoUrl: (store.photo_url as string | null) ?? "",
     products: (productsRes.data ?? []).map((product) => ({
       id: product.id as number,
       name: pick(lang, product.name_uz as string, product.name_ru as string),
@@ -137,6 +140,7 @@ export async function getTenantStoreForEdit(
       name_ru: (product.name_ru as string | null) ?? "",
       price: Number(product.price),
       isAvailable: Boolean(product.is_available),
+      imageUrl: (product.image_url as string | null) ?? "",
     })),
     promos: (promosRes.data ?? []).map((promo) => ({
       id: promo.id as number,

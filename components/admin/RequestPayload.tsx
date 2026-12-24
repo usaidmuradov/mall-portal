@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import {
   productFieldChanges,
   storeFieldChanges,
@@ -15,12 +17,22 @@ function text(payload: Record<string, unknown>, key: string): string {
   return "";
 }
 
+/** Small image preview for image fields in the moderation cards (Stage 6.3). */
+function MediaThumb({ url }: { url: string }) {
+  if (url === "") return <span>—</span>;
+  return (
+    <span className="relative inline-block h-14 w-20 overflow-hidden rounded-lg border border-border bg-[#eceae4] align-middle">
+      <Image src={url} alt="" fill sizes="80px" className="object-cover" />
+    </span>
+  );
+}
+
 function DiffBlock({
   title,
   rows,
 }: {
   title: string;
-  rows: { label: string; before: string; after: string }[];
+  rows: { label: string; before: string; after: string; media?: boolean }[];
 }) {
   return (
     <div className="mt-3">
@@ -29,20 +41,34 @@ function DiffBlock({
       </p>
       <dl className="mt-2 grid gap-y-2 text-sm">
         {rows.map((row) => (
-          <div key={row.label} className="flex flex-wrap items-baseline gap-2">
+          <div key={row.label} className="flex flex-wrap items-center gap-2">
             <dt className="w-40 shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               {row.label}
             </dt>
             <dd className="min-w-0 break-words">
-              <span className="text-muted line-through">
-                {row.before === "" ? "—" : row.before}
-              </span>{" "}
-              <span aria-hidden="true" className="text-muted">
-                →
-              </span>{" "}
-              <span className="font-medium">
-                {row.after === "" ? "—" : row.after}
-              </span>
+              {row.media ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="opacity-60">
+                    <MediaThumb url={row.before} />
+                  </span>
+                  <span aria-hidden="true" className="text-muted">
+                    →
+                  </span>
+                  <MediaThumb url={row.after} />
+                </span>
+              ) : (
+                <>
+                  <span className="text-muted line-through">
+                    {row.before === "" ? "—" : row.before}
+                  </span>{" "}
+                  <span aria-hidden="true" className="text-muted">
+                    →
+                  </span>{" "}
+                  <span className="font-medium">
+                    {row.after === "" ? "—" : row.after}
+                  </span>
+                </>
+              )}
             </dd>
           </div>
         ))}
@@ -67,7 +93,7 @@ export default function RequestPayload({
   lang: Lang;
 }) {
   const p = request.payload;
-  const rows: { label: string; value: string }[] = [];
+  const rows: { label: string; value: string; media?: boolean }[] = [];
 
   const fieldLabel: Record<StoreFieldKey, string> = {
     name_uz: t.cabinet.fNameUz,
@@ -77,12 +103,14 @@ export default function RequestPayload({
     phone: t.cabinet.fPhone,
     telegram_url: t.cabinet.fTelegram,
     hours: t.cabinet.fHours,
+    photo_url: t.admin.fPhoto,
   };
   const productLabel: Record<ProductFieldKey, string> = {
     name_uz: t.cabinet.fNameUz,
     name_ru: t.cabinet.fNameRu,
     price: t.cabinet.fPrice,
     is_available: t.cabinet.fAvailable,
+    image_url: t.admin.fPhoto,
   };
 
   if (request.kind === "store_update") {
@@ -99,6 +127,7 @@ export default function RequestPayload({
           label: fieldLabel[change.key],
           before: change.before,
           after: change.after,
+          media: change.key === "photo_url",
         }))}
       />
     );
@@ -122,6 +151,7 @@ export default function RequestPayload({
       name_ru: product.name_ru,
       price: product.price,
       is_available: product.is_available,
+      image_url: product.image_url,
     });
     if (changes.length === 0) {
       return (
@@ -146,6 +176,7 @@ export default function RequestPayload({
             label: productLabel[change.key],
             before: display(change.key, change.before),
             after: display(change.key, change.after),
+            media: change.key === "image_url",
           }))}
         />
       </div>
@@ -157,6 +188,7 @@ export default function RequestPayload({
       { label: t.cabinet.fNameUz, value: text(p, "name_uz") },
       { label: t.cabinet.fNameRu, value: text(p, "name_ru") },
       { label: t.cabinet.fPrice, value: text(p, "price") },
+      { label: t.admin.fPhoto, value: text(p, "image_url"), media: true },
     );
   } else if (request.kind === "product_update") {
     // The product row is gone — show the proposed values only.
@@ -168,6 +200,7 @@ export default function RequestPayload({
         label: t.cabinet.fAvailable,
         value: p.is_available === true ? t.admin.active : t.admin.inactive,
       },
+      { label: t.admin.fPhoto, value: text(p, "image_url"), media: true },
     );
   } else if (request.kind === "promo_create") {
     rows.push(
@@ -183,6 +216,7 @@ export default function RequestPayload({
         label: t.cabinet.fEndsAt,
         value: formatDate(text(p, "ends_at"), lang),
       },
+      { label: t.admin.fPhoto, value: text(p, "image_url"), media: true },
     );
   }
 
@@ -193,7 +227,9 @@ export default function RequestPayload({
           <dt className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
             {row.label}
           </dt>
-          <dd className="min-w-0 break-words font-medium">{row.value}</dd>
+          <dd className="min-w-0 break-words font-medium">
+            {row.media ? <MediaThumb url={row.value} /> : row.value}
+          </dd>
         </div>
       ))}
     </dl>

@@ -164,6 +164,7 @@ export default async function TenantPromosPage({
               removeName="image_remove_tenant"
               currentUrl=""
               t={t}
+              note={t.cabinet.photoHint}
             />
           </div>
         </div>

@@ -123,6 +123,7 @@ export default async function TenantProductsPage({
             removeName="image_remove_tenant"
             currentUrl=""
             t={t}
+            note={t.cabinet.photoHint}
           />
         </div>
       </form>
@@ -204,8 +205,9 @@ export default async function TenantProductsPage({
                   <ImageField
                     name="image_file"
                     removeName="image_remove_tenant"
-                    currentUrl=""
+                    currentUrl={product.imageUrl}
                     t={t}
+                    note={t.cabinet.photoHint}
                   />
                   <button type="submit" className={adminBtnSm}>
                     {t.cabinet.submit}

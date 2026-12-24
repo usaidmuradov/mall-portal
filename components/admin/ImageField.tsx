@@ -19,19 +19,31 @@ export default function ImageField({
   removeName,
   currentUrl,
   t,
+  note,
 }: {
   name: string;
   removeName: string;
   currentUrl: string;
   t: Dictionary;
+  /** Small helper line under the buttons (e.g. «after moderation»). */
+  note?: string;
 }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [remove, setRemove] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
   const [open, setOpen] = useState(false);
 
   const shownUrl = remove ? "" : currentUrl;
+  // A picked (not yet uploaded) file is previewed immediately from a blob URL.
+  const displayUrl = previewUrl !== "" ? previewUrl : shownUrl;
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl !== "") URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   useEffect(() => {
     if (!open) return;
@@ -44,6 +56,7 @@ export default function ImageField({
 
   const onFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    setPreviewUrl(file ? URL.createObjectURL(file) : "");
     setFileName(file ? file.name : "");
     if (file) setRemove(false);
   };
@@ -51,6 +64,7 @@ export default function ImageField({
   const clearImage = () => {
     setRemove(true);
     setFileName("");
+    setPreviewUrl("");
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -67,7 +81,7 @@ export default function ImageField({
         className="sr-only"
       />
 
-      {shownUrl !== "" ? (
+      {displayUrl !== "" ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -75,9 +89,10 @@ export default function ImageField({
           className="group relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-[#eceae4]"
         >
           <Image
-            src={shownUrl}
+            src={displayUrl}
             alt=""
             fill
+            unoptimized={previewUrl !== ""}
             sizes="112px"
             className="object-cover transition-transform group-hover:scale-105"
           />
@@ -95,7 +110,7 @@ export default function ImageField({
             onClick={() => inputRef.current?.click()}
             className={adminBtnSm}
           >
-            {shownUrl !== "" ? t.admin.photoReplace : t.admin.photoUpload}
+            {displayUrl !== "" ? t.admin.photoReplace : t.admin.photoUpload}
           </button>
           {shownUrl !== "" && (
             <button type="button" onClick={clearImage} className={adminBtnGhostSm}>
@@ -109,9 +124,10 @@ export default function ImageField({
         {remove && (
           <p className="mt-2 text-xs text-muted">{t.admin.photoSaveHint}</p>
         )}
+        {note && <p className="mt-2 max-w-64 text-xs text-muted">{note}</p>}
       </div>
 
-      {open && shownUrl !== "" && (
+      {open && displayUrl !== "" && (
         <div
           role="dialog"
           aria-modal="true"
@@ -125,9 +141,10 @@ export default function ImageField({
           >
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl bg-[#eceae4]">
               <Image
-                src={shownUrl}
+                src={displayUrl}
                 alt=""
                 fill
+                unoptimized={previewUrl !== ""}
                 sizes="(min-width: 768px) 768px, 100vw"
                 className="object-contain"
               />

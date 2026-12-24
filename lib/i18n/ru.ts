@@ -268,6 +268,7 @@ export const ru: Dictionary = {
     noProducts: "Товаров пока нет.",
     productNew: "Предложить новый товар",
     promosTab: "Акции",
+    photoHint: "Новое фото появится на сайте после модерации.",
     promosTitle: "Предложить акцию",
     promosListTitle: "Действующие акции",
     promosHint:

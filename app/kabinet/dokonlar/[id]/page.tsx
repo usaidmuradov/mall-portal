@@ -193,8 +193,9 @@ export default async function TenantStorePage({
             <ImageField
               name="photo_file"
               removeName="photo_remove_tenant"
-              currentUrl=""
+              currentUrl={store.photoUrl}
               t={t}
+              note={t.cabinet.photoHint}
             />
           </div>
         </div>

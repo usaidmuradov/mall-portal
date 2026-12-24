@@ -11,6 +11,7 @@ export const STORE_FIELD_KEYS = [
   "phone",
   "telegram_url",
   "hours",
+  "photo_url",
 ] as const;
 
 export type StoreFieldKey = (typeof STORE_FIELD_KEYS)[number];
@@ -31,6 +32,9 @@ export function storeFieldChanges(
   const changes: FieldChange[] = [];
   for (const key of STORE_FIELD_KEYS) {
     const after = text(payload[key]);
+    // An empty image URL in the payload means "no new image" (Stage 6.3) —
+    // it must not show up as a change to «—».
+    if (key === "photo_url" && after === "") continue;
     const before = current[key] ?? "";
     if (after !== before) changes.push({ key, before, after });
   }
@@ -42,6 +46,7 @@ export const PRODUCT_FIELD_KEYS = [
   "name_ru",
   "price",
   "is_available",
+  "image_url",
 ] as const;
 
 export type ProductFieldKey = (typeof PRODUCT_FIELD_KEYS)[number];
@@ -57,6 +62,7 @@ export type ProductCurrent = {
   name_ru: string;
   price: number;
   is_available: boolean;
+  image_url?: string;
 };
 
 /** Fields whose proposed value differs from the current product row. */
@@ -74,6 +80,10 @@ export function productFieldChanges(
     } else if (key === "price") {
       before = String(current.price);
       after = text(payload.price);
+    } else if (key === "image_url") {
+      after = text(payload.image_url);
+      if (after === "") continue; // no new image proposed
+      before = current.image_url ?? "";
     } else {
       before = current[key];
       after = text(payload[key]);
