@@ -23,8 +23,10 @@ Options:
 
 It never reads API keys or .env, makes no network requests, and never invents
 numbers: a day without requests for this repo gets no row. Time comes from
-the journal entries: gaps longer than 2 hours count as breaks and are skipped;
+the journal entries: gaps longer than 1 hour count as breaks and are skipped;
 if no working gap remains the cell says "unknown" unless --hours is given.
+Manual rows (no "auto:" mark) are never overwritten and may repeat a date
+(e.g. a day split between two phases: 2026-12-19 3 and 4).
 """
 import argparse
 import datetime as dt
@@ -129,7 +131,7 @@ def load_sessions(sessions_dir: Path):
     return sessions
 
 
-MAX_BREAK_MIN = 120
+MAX_BREAK_MIN = 60
 
 
 def journal_hours(date: str):
@@ -262,17 +264,26 @@ def write_costs(new_rows):
     start, end = table_bounds(lines)
     if start is None:
         raise SystemExit("ai-log/COSTS.md: table header '| Sana |' not found")
-    rows = {}
+    manual = {}
+    autos = {}
     for line in lines[start:end]:
         cells = split_row(line)
         if cells and DATE_RE.match(cells[0]):
-            rows[cells[0]] = line
+            if AUTO_MARK in line:
+                autos[cells[0]] = line
+            else:
+                manual.setdefault(cells[0], []).append(line)
     for date, line in new_rows.items():
-        if date in rows and AUTO_MARK not in rows[date]:
-            print(f"skip {date}: row exists and is manual (not overwritten)")
+        if date in manual:
+            print(f"skip {date}: manual row(s) exist (not overwritten)")
             continue
-        rows[date] = line
-    data_lines = [rows[d] for d in sorted(rows)]
+        autos[date] = line
+    data_lines = []
+    for date in sorted(set(manual) | set(autos)):
+        if date in manual:
+            data_lines.extend(manual[date])
+        else:
+            data_lines.append(autos[date])
     hours, tokens, cost = totals(data_lines)
     hours_text = fmt_hours(hours) if hours is not None else "unknown"
     total_line = f"**Jami:** {hours_text} soat · {tokens:,} token · {fmt_money(cost)}"
