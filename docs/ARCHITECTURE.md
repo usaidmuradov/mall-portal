@@ -90,7 +90,7 @@ Barcha jadvallar `public` sxemasida. Matn maydonlari ikki tilda `*_uz` va `*_ru`
 
 ## 5. Xavfsizlik (dasturchining o'rganish maqsadi)
 
-- **Autentifikatsiya:** Supabase Auth; parollar Supabase tomonida xeshlanadi; sessiya httpOnly cookie (`@supabase/ssr`).
+- **Autentifikatsiya:** Supabase Auth; parollar Supabase tomonida xeshlanadi; sessiya cookie'da (`@supabase/ssr`; kutubxona standarti bo'yicha `httpOnly: false` — brauzer klienti MFA/invite oqimida sessiyani o'qiydi; XSS yuzasi nolga yaqin, to'liq CSP keyingi qadam — `docs/SECURITY_REVIEW.md`).
 - **RBAC (rolga asoslangan ruxsat):** `superadmin` — hamma narsa (foydalanuvchi/rollar faqat u); `content_manager` — kontent + moderatsiya + analitika; `tenant` — faqat o'z do'koni. Tekshiruv server tomonda; RLS — qo'shimcha himoya qatlami.
 - **2FA (TOTP):** superadmin va kontent-menejer uchun majburiy (Stage 5); ijarachilarga shart emas.
 - **RLS siyosatlari:** ommaviy jadvallar (`floors`, `zones`, `categories`, `stores`, `products`, `promos`) — anon foydalanuvchi faqat `SELECT` (faol do'konlar, amaldagi aksiyalar); yozish — server (service key) yoki admin rollar; `change_requests` — ijarachi faqat o'zining `pending` taklifini yaratadi va o'z do'koni takliflarini ko'radi.

@@ -152,6 +152,14 @@
 - **Tekshiruv savoli:** Nega birinchi ekran kontentini `IntersectionObserver`/hydration ortiga yashirish LCP'ni yomonlashtiradi va `Reveal eager` buni qanday hal qiladi?
 - **Holat:** needs review
 
+## 2026-12-24 — Independent xavfsizlik review: bola jadval RLS siyosati ota jadval holatini takrorlashi shart; `@supabase/ssr` cookie'si httpOnly emas (Stage 5.5)
+- **Faza / stage:** 5.5 (xavfsizlik review)
+- **Qaror / vaziyat:** `products` va `promos` ning public-read siyosatlari `stores.is_active` ni tekshirmasdi — nofaol do'konga tegishli mahsulot va faol aksiya to'g'ridan-to'g'ri Data API'dan anon o'qilardi (`check_rls`: 30 PASS, 2 FAIL bilan qayta chiqarildi). `20261224000001_active_store_content_rls.sql` ikkala siyosatga `exists (select 1 from stores s where s.id = ...store_id and s.is_active)` qo'shdi; `check_rls` ga vaqtincha nofaol qilish probe'i (3 yangi tekshiruv → 32). `next.config.ts`: baseline headerlar (`nosniff`, `X-Frame-Options: DENY`, CSP `frame-ancestors 'none'`, `Referrer-Policy`, `Permissions-Policy`, `X-Powered-By` o'chirildi). `/api/events`: 2 KB body chegarasi (413). Ikkinchi topilma: `@supabase/ssr@0.12.7` sessiya cookie'sini `httpOnly: false` bilan yozadi (brauzer klienti `/2fa` MFA va `/parol` invite oqimlarida sessiyani o'qiydi) — docs/izohlar tuzatildi, risk qabul qilindi.
+- **Nega:** RLS har bir jadvalda alohida ishlaydi: ota jadval (`stores_public_read`) nofaol do'konni yashirsa ham, `using (true)` bo'lgan bola jadval o'z qatorlarini baribir beradi — shuning uchun «ko'rinadigan qator = ota yozuvi ham faol» qoidasini bola siyosatida takrorlash kerak. Headerlar va body limiti — arzon mudofaa qatlamlari (clickjacking, MIME sniffing, kichik DoS). httpOnly'ni majburlash MFA/invite oqimlarini server action'ga ko'chirishni talab qiladi — o'shanga qadar XSS sink yo'qligi + headerlar bilan yopamiz.
+- **Muqobil:** faqat UI'da yashirish (yetarli emas — Data API to'g'ridan-to'g'ri ochiq); cookie'ni darhol httpOnly qilish (2FA/invite refactor — keyinga); to'liq nonce-based CSP (keyinga).
+- **Tekshiruv savoli:** Nega nofaol do'konni yashirish uchun `stores` siyosatini tuzatish yetmaydi va nega `@supabase/ssr` cookie'si `httpOnly: false`?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

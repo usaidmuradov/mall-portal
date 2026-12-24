@@ -58,7 +58,7 @@
 - [x] Rate limiting: `/api/events` va login urinishlari
 - [x] CSV import (do'konlar/kontent)
 - [x] Lighthouse mobile Performance ≥80; accessibility asoslari
-- [ ] Xavfsizlik bo'yicha independent review (yangi sessiya/vosita) va natijani yozish
+- [x] Xavfsizlik bo'yicha independent review (yangi sessiya/vosita) va natijani yozish
 - [ ] Testlar to'liq; README yangilash
 **DoD:** barcha testlar o'tadi; Lighthouse ≥80; xavfsizlik ro'yxati bajarilgan; VERSION 0.5.0 + CHANGELOG + tag.
 

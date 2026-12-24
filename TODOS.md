@@ -1,5 +1,5 @@
 ## Now
-Stage 4 (0.4.0) pushed. Stage 5 progress (unpushed, 10 commits): 5.1 admin 2FA, 5.2 rate limiting (migration applied; `check_rls` 29/29), 5.3 CSV import (`/admin/import`), 5.4 Lighthouse mobile pass — baseline 68–91 → after `Reveal eager` + a11y fixes: Performance 90–93, Accessibility 100, BP 100, SEO 100 on `/`, `/dokonlar`, `/dokonlar/nur-moda`, `/xarita`, `/aksiyalar` (local `next start`, mobile). Next: 5.5 independent security review + full tests + README — only after the developer's OK; push only at the end of Stage 5.
+Stage 4 (0.4.0) pushed. Stage 5 progress (unpushed, 13 commits): 5.1 admin 2FA, 5.2 rate limiting (migration applied), 5.3 CSV import, 5.4 Lighthouse mobile pass (perf 90–93, a11y 100), 5.5 independent security review (`docs/SECURITY_REVIEW.md`: F1–F4 — RLS fix migration, security headers, `/api/events` 413) — apply `supabase/migrations/20261224000001_active_store_content_rls.sql` then `npm run check:rls` → 32/32. Next: 5.6 full tests + README refresh — only after the developer's OK; push only at the end of Stage 5.
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
