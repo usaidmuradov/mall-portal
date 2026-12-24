@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import DeleteForm from "@/components/admin/DeleteForm";
+import ProductImages from "@/components/admin/ProductImages";
 import StoreEditor from "@/components/admin/StoreEditor";
 import { deleteStoreAction } from "@/lib/admin/actions";
 import {
   getAdminCategories,
   getAdminFloors,
   getAdminStore,
+  getAdminStoreProducts,
   getAdminZones,
 } from "@/lib/admin/queries";
 import { isAdminRole } from "@/lib/auth";
@@ -34,11 +36,12 @@ export default async function EditStorePage({
   if (!Number.isInteger(storeId) || storeId <= 0) notFound();
 
   const query = await searchParams;
-  const [store, categories, floors, zones] = await Promise.all([
+  const [store, categories, floors, zones, products] = await Promise.all([
     getAdminStore(storeId),
     getAdminCategories(),
     getAdminFloors(),
     getAdminZones(),
+    getAdminStoreProducts(storeId),
   ]);
   if (!store) notFound();
 
@@ -57,6 +60,9 @@ export default async function EditStorePage({
           store={store}
           errorCode={query.xato}
         />
+      </div>
+      <div className="mt-4">
+        <ProductImages t={t} storeId={store.id} products={products} />
       </div>
       <div className="mt-4">
         <DeleteForm

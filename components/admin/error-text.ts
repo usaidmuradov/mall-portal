@@ -27,6 +27,8 @@ export function adminErrorText(t: Dictionary, code: string | undefined): string 
       return t.admin.errInviteRate;
     case "invite":
       return t.admin.errInvite;
+    case "photo":
+      return t.admin.errPhoto;
     default:
       return t.admin.errSave;
   }

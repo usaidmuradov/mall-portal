@@ -22,6 +22,7 @@ import {
   MAX_IMPORT_BYTES,
   MAX_IMPORT_ROWS,
   PRODUCT_IMPORT_COLUMNS,
+  PRODUCT_IMPORT_OPTIONAL_COLUMNS,
   readImportTable,
   STORE_IMPORT_COLUMNS,
   validateProductImport,
@@ -31,6 +32,7 @@ import {
   type ImportTable,
 } from "@/lib/admin/import";
 import { format, getDictionary, type Dictionary } from "@/lib/i18n";
+import { uploadImage } from "@/lib/media-upload";
 import { buildSearchText } from "@/lib/search";
 import { requestOrigin } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -112,9 +114,21 @@ export async function saveStoreAction(formData: FormData): Promise<void> {
     }
   }
   if (id > 0) {
+    // Stage 6.2: cover image — upload to the media bucket (RLS: admin = any path)
+    // or clear it when the remove checkbox is ticked. No file → photo untouched.
+    const photoFile = formData.get("photo_file");
+    const removePhoto = formData.get("photo_remove") === "on";
+    const changes: Record<string, unknown> = { ...payload };
+    if (photoFile instanceof File && photoFile.size > 0) {
+      const uploaded = await uploadImage(supabase, "stores", id, photoFile);
+      if (!uploaded.ok) redirect(`${back}?xato=photo`);
+      changes.photo_url = uploaded.url;
+    } else if (removePhoto) {
+      changes.photo_url = null;
+    }
     const { error } = await supabase
       .from("stores")
-      .update(payload)
+      .update(changes)
       .eq("id", id);
     if (error) redirect(`${back}?xato=${mapDbError(error.message)}`);
     await logAudit({
@@ -163,6 +177,57 @@ export async function deleteStoreAction(formData: FormData): Promise<void> {
     details: { slug: before?.slug ?? "" },
   });
   redirect("/admin/dokonlar");
+}
+
+/**
+ * Stage 6.2: upload or clear one product image (admin store page). The file
+ * goes to `products/<store_id>/…` in the media bucket, the product row gets
+ * the public URL; audit `product.image`.
+ */
+export async function saveProductImageAction(formData: FormData): Promise<void> {
+  const user = await requireAdmin();
+  const productId = Number(formData.get("id"));
+  const storeId = Number(formData.get("store_id"));
+  if (
+    !Number.isInteger(productId) ||
+    productId <= 0 ||
+    !Number.isInteger(storeId) ||
+    storeId <= 0
+  ) {
+    redirect("/admin/dokonlar");
+  }
+  const back = `/admin/dokonlar/${storeId}?ok=photo#products`;
+
+  const file = formData.get("image_file");
+  const remove = formData.get("image_remove") === "on";
+  let imageUrl: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    const supabase = await createClient();
+    const uploaded = await uploadImage(supabase, "products", storeId, file);
+    if (!uploaded.ok) redirect(`/admin/dokonlar/${storeId}?xato=photo#products`);
+    imageUrl = uploaded.url;
+  } else if (remove) {
+    imageUrl = null;
+  } else {
+    redirect(back);
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("products")
+    .update({ image_url: imageUrl })
+    .eq("id", productId)
+    .eq("store_id", storeId);
+  if (error) redirect(`/admin/dokonlar/${storeId}?xato=save#products`);
+
+  await logAudit({
+    actorId: user.id,
+    action: "product.image",
+    entity: "product",
+    entityId: productId,
+    details: { store_id: storeId, image_url: imageUrl },
+  });
+  redirect(back);
 }
 
 /* ------------------------------ categories ------------------------------ */
@@ -260,9 +325,19 @@ export async function savePromoAction(formData: FormData): Promise<void> {
 
   const supabase = await createClient();
   if (id > 0) {
+    const imageFile = formData.get("image_file");
+    const removeImage = formData.get("image_remove") === "on";
+    const changes: Record<string, unknown> = { ...payload };
+    if (imageFile instanceof File && imageFile.size > 0) {
+      const uploaded = await uploadImage(supabase, "promos", d.store_id, imageFile);
+      if (!uploaded.ok) redirect(`${back}?xato=photo`);
+      changes.image_url = uploaded.url;
+    } else if (removeImage) {
+      changes.image_url = null;
+    }
     const { error } = await supabase
       .from("promos")
-      .update(payload)
+      .update(changes)
       .eq("id", id);
     if (error) redirect(`${back}?xato=${mapDbError(error.message)}`);
     await logAudit({
@@ -696,6 +771,7 @@ async function readUploadCsv(
   formData: FormData,
   columns: readonly string[],
   t: Dictionary,
+  optional: readonly string[] = [],
 ): Promise<{ table: ImportTable } | { state: ImportState }> {
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
@@ -710,7 +786,7 @@ async function readUploadCsv(
   } catch {
     return { state: importError(t.admin.importErrNoFile) };
   }
-  const parsed = readImportTable(text, columns);
+  const parsed = readImportTable(text, columns, optional);
   if (!parsed.ok) {
     if (parsed.error === "missing_columns") {
       return {
@@ -848,7 +924,12 @@ export async function importProductsAction(
 ): Promise<ImportState> {
   const actor = await requireAdmin();
   const { t } = await getDictionary();
-  const upload = await readUploadCsv(formData, PRODUCT_IMPORT_COLUMNS, t);
+  const upload = await readUploadCsv(
+    formData,
+    PRODUCT_IMPORT_COLUMNS,
+    t,
+    PRODUCT_IMPORT_OPTIONAL_COLUMNS,
+  );
   if ("state" in upload) return upload.state;
 
   const supabase = await createClient();
@@ -862,7 +943,11 @@ export async function importProductsAction(
       row.id as number,
     ]),
   );
-  const { rows, issues } = validateProductImport(upload.table, storeId);
+  const { rows, issues } = validateProductImport(
+    upload.table,
+    storeId,
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  );
   if (issues.length > 0) {
     return importError(
       t.admin.importNothing,
@@ -898,6 +983,7 @@ export async function importProductsAction(
             name_ru: row.name_ru,
             price: row.price,
             is_available: row.is_available,
+            ...(row.image_url !== "" ? { image_url: row.image_url } : {}),
           })
           .eq("id", id)
       : await supabase.from("products").insert({
@@ -906,6 +992,7 @@ export async function importProductsAction(
           name_ru: row.name_ru,
           price: row.price,
           is_available: row.is_available,
+          image_url: nullable(row.image_url),
         });
     if (error) {
       return {

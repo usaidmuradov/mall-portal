@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Stage 6: image uploads travel through Server Actions (default body limit 1 MB).
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "3mb",
+    },
+  },
   // Stage 6: uploaded images live in the public Supabase Storage bucket `media`.
   images: {
     remotePatterns: [

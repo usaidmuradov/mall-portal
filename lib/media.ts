@@ -29,7 +29,7 @@ export function isAllowedImageFile(file: { type: string; size: number }): boolea
  * `store_tenants`, so keep the layout in sync with that policy.
  */
 export function mediaPath(
-  kind: "stores" | "products",
+  kind: "stores" | "products" | "promos",
   storeId: number,
   mime: string,
   fileId: string,

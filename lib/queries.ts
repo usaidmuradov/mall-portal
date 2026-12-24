@@ -125,6 +125,7 @@ export type StoreProduct = {
   price: number;
   currency: string;
   isAvailable: boolean;
+  imageUrl: string;
 };
 
 export type StorePromo = {
@@ -261,7 +262,7 @@ export async function getStoreBySlug(
   const [productsRes, promosRes] = await Promise.all([
     supabase
       .from("products")
-      .select("id, name_uz, name_ru, price, currency, is_available")
+      .select("id, name_uz, name_ru, price, currency, is_available, image_url")
       .eq("store_id", storeRow.id)
       .order("name_uz"),
     supabase
@@ -301,6 +302,7 @@ export async function getStoreBySlug(
       price: Number(product.price),
       currency: (product.currency as string) ?? "UZS",
       isAvailable: Boolean(product.is_available),
+      imageUrl: (product.image_url as string | null) ?? "",
     })),
     promos: (promosRes.data ?? [])
       .filter((promo) =>

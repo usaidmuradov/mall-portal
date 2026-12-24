@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { slugField } from "@/lib/admin/validation";
 import { parseCsv } from "@/lib/csv";
+import { isAllowedMediaUrl } from "@/lib/media";
 
 /**
  * CSV import helpers (Stage 5.3, PRD F10): "stores and content from a table
@@ -33,6 +34,9 @@ export const PRODUCT_IMPORT_COLUMNS = [
   "is_available",
 ] as const;
 
+/** Optional product columns (Stage 6.2): present in the file → validated and saved. */
+export const PRODUCT_IMPORT_OPTIONAL_COLUMNS = ["image_url"] as const;
+
 export const MAX_IMPORT_ROWS = 200;
 export const MAX_IMPORT_BYTES = 256 * 1024;
 
@@ -51,6 +55,7 @@ export type ReadTableResult =
 export function readImportTable(
   text: string,
   expected: readonly string[],
+  optional: readonly string[] = [],
 ): ReadTableResult {
   const rows = parseCsv(text);
   if (rows.length === 0) return { ok: false, error: "empty" };
@@ -59,10 +64,11 @@ export function readImportTable(
   if (missing.length > 0) {
     return { ok: false, error: "missing_columns", missing };
   }
+  const wanted = [...expected, ...optional];
   const tableRows: ImportTableRow[] = rows.slice(1).map((cells, index) => {
     const record: Record<string, string> = {};
     header.forEach((column, columnIndex) => {
-      if ((expected as readonly string[]).includes(column)) {
+      if (wanted.includes(column)) {
         record[column] = (cells[columnIndex] ?? "").trim();
       }
     });
@@ -103,6 +109,7 @@ const productImportSchema = z.object({
   name_ru: z.string().trim().min(1).max(80),
   price: z.coerce.number().finite().nonnegative().max(9_999_999_999),
   is_available: boolText,
+  image_url: z.string().trim().max(300).optional().default(""),
 });
 
 export type ImportIssue =
@@ -132,6 +139,7 @@ export type ProductImportRow = {
   name_ru: string;
   price: number;
   is_available: boolean;
+  image_url: string;
 };
 
 function invalidIssue(line: number, error: z.ZodError): ImportIssue {
@@ -204,6 +212,7 @@ export function validateStoreImport(
 export function validateProductImport(
   table: ImportTable,
   storeId: Map<string, number>,
+  supabaseUrl = "",
 ): { rows: ProductImportRow[]; issues: ImportIssue[] } {
   const rows: ProductImportRow[] = [];
   const issues: ImportIssue[] = [];
@@ -215,6 +224,15 @@ export function validateProductImport(
       continue;
     }
     const data = parsed.data;
+    if (data.image_url !== "" && !isAllowedMediaUrl(data.image_url, supabaseUrl)) {
+      issues.push({
+        line: row.line,
+        code: "invalid",
+        field: "image_url",
+        detail: "use /images/... or this project's media bucket URL",
+      });
+      continue;
+    }
     const id = storeId.get(data.store_slug.toLowerCase());
     if (id === undefined) {
       issues.push({
@@ -240,6 +258,7 @@ export function validateProductImport(
       name_ru: data.name_ru,
       price: data.price,
       is_available: data.is_available,
+      image_url: data.image_url,
     });
   }
   return { rows, issues };

@@ -65,6 +65,7 @@ export type AdminStore = {
   phone: string;
   telegram_url: string;
   hours: string;
+  photo_url: string;
   is_active: boolean;
 };
 
@@ -73,7 +74,7 @@ export async function getAdminStore(id: number): Promise<AdminStore | null> {
   const { data, error } = await supabase
     .from("stores")
     .select(
-      "id, slug, name_uz, name_ru, category_id, floor_id, zone_id, description_uz, description_ru, phone, telegram_url, hours, is_active",
+      "id, slug, name_uz, name_ru, category_id, floor_id, zone_id, description_uz, description_ru, phone, telegram_url, hours, photo_url, is_active",
     )
     .eq("id", id)
     .maybeSingle();
@@ -93,8 +94,40 @@ export async function getAdminStore(id: number): Promise<AdminStore | null> {
     phone: (data.phone as string | null) ?? "",
     telegram_url: (data.telegram_url as string | null) ?? "",
     hours: (data.hours as string | null) ?? "",
+    photo_url: (data.photo_url as string | null) ?? "",
     is_active: Boolean(data.is_active),
   };
+}
+
+export type AdminProduct = {
+  id: number;
+  name_uz: string;
+  name_ru: string;
+  price: number;
+  is_available: boolean;
+  image_url: string;
+};
+
+/** Products of one store for the admin image section (Stage 6.2). */
+export async function getAdminStoreProducts(
+  storeId: number,
+): Promise<AdminProduct[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, name_uz, name_ru, price, is_available, image_url")
+    .eq("store_id", storeId)
+    .order("name_uz");
+  if (error) throw new Error(`getAdminStoreProducts: ${error.message}`);
+
+  return (data ?? []).map((row) => ({
+    id: row.id as number,
+    name_uz: row.name_uz as string,
+    name_ru: row.name_ru as string,
+    price: Number(row.price),
+    is_available: Boolean(row.is_available),
+    image_url: (row.image_url as string | null) ?? "",
+  }));
 }
 
 export type AdminCategory = {
@@ -215,6 +248,7 @@ export type AdminPromo = {
   starts_at: string;
   ends_at: string;
   is_active: boolean;
+  image_url: string;
   status: PromoStatus;
   storeSlug: string;
   storeName: string;
@@ -249,6 +283,7 @@ function mapPromo(lang: Lang, row: Record<string, unknown>): AdminPromo {
     starts_at: startsAt,
     ends_at: endsAt,
     is_active: isActive,
+    image_url: (row.image_url as string | null) ?? "",
     status: promoStatus(isActive, startsAt, endsAt),
     storeSlug: store?.slug ?? "",
     storeName: store
@@ -262,7 +297,7 @@ export async function getAdminPromos(lang: Lang): Promise<AdminPromo[]> {
   const { data, error } = await supabase
     .from("promos")
     .select(
-      "id, store_id, title_uz, title_ru, description_uz, description_ru, starts_at, ends_at, is_active, store:stores(slug, name_uz, name_ru)",
+      "id, store_id, title_uz, title_ru, description_uz, description_ru, starts_at, ends_at, image_url, is_active, store:stores(slug, name_uz, name_ru)",
     )
     .order("ends_at", { ascending: false });
   if (error) throw new Error(`getAdminPromos: ${error.message}`);
@@ -277,7 +312,7 @@ export async function getAdminPromo(
   const { data, error } = await supabase
     .from("promos")
     .select(
-      "id, store_id, title_uz, title_ru, description_uz, description_ru, starts_at, ends_at, is_active, store:stores(slug, name_uz, name_ru)",
+      "id, store_id, title_uz, title_ru, description_uz, description_ru, starts_at, ends_at, image_url, is_active, store:stores(slug, name_uz, name_ru)",
     )
     .eq("id", id)
     .maybeSingle();

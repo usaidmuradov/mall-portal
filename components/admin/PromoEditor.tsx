@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { savePromoAction } from "@/lib/admin/actions";
@@ -38,7 +39,7 @@ export default function PromoEditor({
   );
 
   return (
-    <form action={savePromoAction} className={adminCard}>
+    <form action={savePromoAction} encType="multipart/form-data" className={adminCard}>
       <input type="hidden" name="id" value={promo?.id ?? 0} />
       {errorCode && (
         <p role="alert" className={`${adminErrorBox} mb-5 mt-0`}>
@@ -160,6 +161,45 @@ export default function PromoEditor({
           />
         </div>
       </div>
+
+      {promo && (
+        <div className="mt-6">
+          <p className={adminLabel}>{t.admin.fPhoto}</p>
+          <div className="mt-2 flex flex-wrap items-start gap-4">
+            {promo.image_url !== "" ? (
+              <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-[#eceae4]">
+                <Image
+                  src={promo.image_url}
+                  alt=""
+                  fill
+                  sizes="112px"
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              <p className="text-sm text-muted">{t.admin.photoNone}</p>
+            )}
+            <div className="min-w-0">
+              <input
+                type="file"
+                name="image_file"
+                accept="image/jpeg,image/png,image/webp"
+                className="block text-sm"
+              />
+              {promo.image_url !== "" && (
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name="image_remove"
+                    className="h-4 w-4 accent-ink"
+                  />
+                  {t.admin.fPhotoRemove}
+                </label>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button type="submit" className={adminBtn}>

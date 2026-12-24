@@ -140,6 +140,7 @@ describe("validateProductImport", () => {
         name_ru: "Шелковый шарф",
         price: 320000,
         is_available: true,
+        image_url: "",
       },
     ]);
     expect(issues.map((issue) => [issue.line, issue.code])).toEqual([
@@ -147,5 +148,27 @@ describe("validateProductImport", () => {
       [4, "duplicate"],
       [5, "invalid"],
     ]);
+  });
+
+  it("accepts an optional image_url column and validates its host (Stage 6.2)", () => {
+    const base = "https://abc.supabase.co";
+    const result = readImportTable(
+      PRODUCT_IMPORT_COLUMNS.join(",") +
+        ",image_url\n" +
+        [
+          "nur-moda,Sharf,Шарф,1000,true,/images/products/sharf.jpg",
+          `nur-moda,Soat,Часы,2000,true,${base}/storage/v1/object/public/media/products/1/x.jpg`,
+          "nur-moda,Kofe,Кофе,3000,true,https://evil.example.com/x.jpg",
+        ].join("\n"),
+      PRODUCT_IMPORT_COLUMNS,
+      ["image_url"],
+    );
+    if (!result.ok) throw new Error("table should parse");
+    const { rows, issues } = validateProductImport(result.table, new Map([["nur-moda", 1]]), base);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].image_url).toBe("/images/products/sharf.jpg");
+    expect(rows[1].image_url).toContain("/storage/v1/object/public/media/products/1/x.jpg");
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ line: 4, code: "invalid", field: "image_url" });
   });
 });

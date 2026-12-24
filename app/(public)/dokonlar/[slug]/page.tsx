@@ -186,17 +186,30 @@ export default async function StorePage({ params }: { params: StoreParams }) {
                   key={product.id}
                   className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 last:border-b-0"
                 >
-                  <div>
-                    <p className="font-medium">{product.name}</p>
-                    <p
-                      className={
-                        product.isAvailable
-                          ? "mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-success"
-                          : "mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted"
-                      }
-                    >
-                      {product.isAvailable ? t.store.inStock : t.store.outOfStock}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    {product.imageUrl !== "" && (
+                      <span className="relative block size-12 shrink-0 overflow-hidden rounded-lg border border-border bg-[#eceae4]">
+                        <Image
+                          src={product.imageUrl}
+                          alt=""
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-medium">{product.name}</p>
+                      <p
+                        className={
+                          product.isAvailable
+                            ? "mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-success"
+                            : "mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted"
+                        }
+                      >
+                        {product.isAvailable ? t.store.inStock : t.store.outOfStock}
+                      </p>
+                    </div>
                   </div>
                   <p
                     className={

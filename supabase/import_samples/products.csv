@@ -1,4 +1,4 @@
-store_slug,name_uz,name_ru,price,is_available
-nur-moda,Yozgi kiyim,Летнее платье,450000,true
-nur-moda,Ipak sharf,Шелковый шарф,320000,true
-nur-moda,CSV namuna mahsulot,Товар из CSV,99000,true
+store_slug,name_uz,name_ru,price,is_available,image_url
+nur-moda,Yozgi kiyim,Летнее платье,450000,true,
+nur-moda,Ipak sharf,Шелковый шарф,320000,true,
+nur-moda,CSV namuna mahsulot,Товар из CSV,99000,true,/images/products/namuna.jpg
