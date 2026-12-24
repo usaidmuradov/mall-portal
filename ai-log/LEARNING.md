@@ -158,7 +158,8 @@
 - **Nega:** RLS har bir jadvalda alohida ishlaydi: ota jadval (`stores_public_read`) nofaol do'konni yashirsa ham, `using (true)` bo'lgan bola jadval o'z qatorlarini baribir beradi — shuning uchun «ko'rinadigan qator = ota yozuvi ham faol» qoidasini bola siyosatida takrorlash kerak. Headerlar va body limiti — arzon mudofaa qatlamlari (clickjacking, MIME sniffing, kichik DoS). httpOnly'ni majburlash MFA/invite oqimlarini server action'ga ko'chirishni talab qiladi — o'shanga qadar XSS sink yo'qligi + headerlar bilan yopamiz.
 - **Muqobil:** faqat UI'da yashirish (yetarli emas — Data API to'g'ridan-to'g'ri ochiq); cookie'ni darhol httpOnly qilish (2FA/invite refactor — keyinga); to'liq nonce-based CSP (keyinga).
 - **Tekshiruv savoli:** Nega nofaol do'konni yashirish uchun `stores` siyosatini tuzatish yetmaydi va nega `@supabase/ssr` cookie'si `httpOnly: false`?
-- **Holat:** needs review
+- **Javob (2026-12-24):** to'g'ri: RLS har jadvalda alohida ishlaydi — `stores` yashirilgani bilan `products`/`promos` ochiq qolaveradi, shuning uchun bola siyosatda ota holatini takrorlash kerak; `@supabase/ssr` esa 2FA va parol kabi client-side oqimlarda brauzer JS sessiyani o'qishi kerakligi uchun cookie'ni `httpOnly: false` qiladi.
+- **Holat:** understood
 
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
