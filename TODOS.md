@@ -1,5 +1,5 @@
 ## Now
-Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0, media + map redesign, Ship oldidan) boshlandi: 6.1 media asosi yozildi (`20261224000002_stage6_media.sql`, `20261224000003_seed_store_photos.sql`, `lib/media.ts`, `StoreCard`/do'kon cover) — migratsiyalar SQL Editor'da qo'llanadi va rasmlar `public/images/` ga qo'yilgach `check:rls` 35/35. Next: rasmlar → seed SQL → 6.2 admin yuklash; keyin Faza 5 (Ship → 1.0.0).
+Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media asosi tayyor (rasmlar `public/images/`, `check:rls` 35/35, scroll-reveal tuzatildi); 6.2 admin boshqaruvi yozildi — do'kon/aksiya cover yuklash, mahsulot rasmlari bo'limi (`/admin/dokonlar/[id]`), CSV `image_url`, audit; tekshirish sizda (dev server + admin panel). Next: 6.3 ijarachi oqimi — ruxsatingiz bilan; keyin 6.4 xarita redesign, 6.5 reliz, Faza 5 (Ship → 1.0.0).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
