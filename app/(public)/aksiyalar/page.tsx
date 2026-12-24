@@ -43,6 +43,7 @@ export default async function PromosPage() {
               storeId={promo.storeId}
               storeSlug={promo.storeSlug}
               storeName={promo.storeName}
+              imageUrl={promo.imageUrl}
               title={promo.title}
               description={promo.description}
               endsAtLabel={format(t.promos.until, {

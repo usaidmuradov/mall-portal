@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -14,6 +15,7 @@ export type PromoCardProps = {
   description: string;
   endsAtLabel: string;
   viewStoreLabel: string;
+  imageUrl?: string;
 };
 
 /**
@@ -30,6 +32,7 @@ export default function PromoCard({
   description,
   endsAtLabel,
   viewStoreLabel,
+  imageUrl = "",
 }: PromoCardProps) {
   const cardRef = useRef<HTMLLIElement | null>(null);
   const [inView, setInView] = useState(false);
@@ -81,6 +84,17 @@ export default function PromoCard({
       ref={cardRef}
       className={`reveal${inView ? " is-in" : ""} flex flex-col rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-lift`}
     >
+      {imageUrl !== "" && (
+        <div aria-hidden="true" className="relative mb-4 h-32 overflow-hidden rounded-xl bg-[#eceae4]">
+          <Image
+            src={imageUrl}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover [filter:saturate(.55)_contrast(1.02)]"
+          />
+        </div>
+      )}
       <span className="w-fit rounded-full bg-ink px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white">
         {endsAtLabel}
       </span>

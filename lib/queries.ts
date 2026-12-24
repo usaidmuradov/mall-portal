@@ -20,6 +20,7 @@ export type PromoCard = {
   endsAt: string;
   storeSlug: string;
   storeName: string;
+  imageUrl: string;
 };
 
 export function pick(lang: Lang, uz: string | null, ru: string | null): string {
@@ -57,7 +58,7 @@ export async function getActivePromos(
   let query = supabase
     .from("promos")
     .select(
-      "id, is_active, starts_at, ends_at, title_uz, title_ru, description_uz, description_ru, stores(id, slug, name_uz, name_ru)",
+      "id, is_active, starts_at, ends_at, title_uz, title_ru, description_uz, description_ru, image_url, stores(id, slug, name_uz, name_ru)",
     )
     .eq("is_active", true)
     .lte("starts_at", nowIso)
@@ -88,6 +89,7 @@ export async function getActivePromos(
         endsAt: row.ends_at as string,
         storeSlug: store.slug as string,
         storeName: pick(lang, store.name_uz, store.name_ru),
+        imageUrl: (row.image_url as string | null) ?? "",
       },
     ];
   });
