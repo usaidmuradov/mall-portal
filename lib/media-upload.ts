@@ -22,7 +22,8 @@ export async function uploadImage(
 ): Promise<UploadImageResult> {
   if (!isAllowedImageFile(file)) return { ok: false, error: "file" };
   const path = mediaPath(kind, storeId, file.type, crypto.randomUUID());
-  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, bytes, {
     contentType: file.type,
     upsert: false,
   });

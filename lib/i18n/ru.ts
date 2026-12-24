@@ -206,6 +206,11 @@ export const ru: Dictionary = {
     fPhoto: "Фото (jpg/png/webp, до 2 МБ)",
     fPhotoRemove: "Убрать фото",
     photoNone: "Фото не выбрано",
+    photoUpload: "Загрузить фото",
+    photoReplace: "Заменить фото",
+    photoZoom: "Увеличить фото",
+    photoClose: "Закрыть",
+    photoSaveHint: "Нажмите «Сохранить».",
     productsImagesTitle: "Фото товаров",
     productsImagesHint:
       "Загрузите фото для каждого товара или уберите текущее (jpg/png/webp, до 2 МБ).",

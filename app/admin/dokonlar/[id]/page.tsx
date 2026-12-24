@@ -62,7 +62,7 @@ export default async function EditStorePage({
         />
       </div>
       <div className="mt-4">
-        <ProductImages t={t} storeId={store.id} products={products} />
+        <ProductImages t={t} storeId={store.id} products={products} errorCode={query.xato} />
       </div>
       <div className="mt-4">
         <DeleteForm

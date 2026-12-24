@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { saveStoreAction } from "@/lib/admin/actions";
@@ -11,6 +10,7 @@ import type {
 import type { Dictionary } from "@/lib/i18n";
 
 import { adminErrorText } from "./error-text";
+import ImageField from "./ImageField";
 import SelectField from "./SelectField";
 import StoreLocationFields from "./StoreLocationFields";
 import {
@@ -45,7 +45,7 @@ export default function StoreEditor({
   errorCode,
 }: StoreEditorProps) {
   return (
-    <form action={saveStoreAction} encType="multipart/form-data" className={adminCard}>
+    <form action={saveStoreAction} className={adminCard}>
       <input type="hidden" name="id" value={store?.id ?? 0} />
       {errorCode && (
         <p role="alert" className={`${adminErrorBox} mb-5 mt-0`}>
@@ -222,38 +222,13 @@ export default function StoreEditor({
       {store && (
         <div className="mt-6">
           <p className={adminLabel}>{t.admin.fPhoto}</p>
-          <div className="mt-2 flex flex-wrap items-start gap-4">
-            {store.photo_url !== "" ? (
-              <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-[#eceae4]">
-                <Image
-                  src={store.photo_url}
-                  alt=""
-                  fill
-                  sizes="112px"
-                  className="object-cover"
-                />
-              </div>
-            ) : (
-              <p className="text-sm text-muted">{t.admin.photoNone}</p>
-            )}
-            <div className="min-w-0">
-              <input
-                type="file"
-                name="photo_file"
-                accept="image/jpeg,image/png,image/webp"
-                className="block text-sm"
-              />
-              {store.photo_url !== "" && (
-                <label className="mt-2 flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    name="photo_remove"
-                    className="h-4 w-4 accent-ink"
-                  />
-                  {t.admin.fPhotoRemove}
-                </label>
-              )}
-            </div>
+          <div className="mt-2">
+            <ImageField
+              name="photo_file"
+              removeName="photo_remove"
+              currentUrl={store.photo_url}
+              t={t}
+            />
           </div>
         </div>
       )}

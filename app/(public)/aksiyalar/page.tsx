@@ -36,9 +36,10 @@ export default async function PromosPage() {
         </p>
       ) : (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {promos.map((promo) => (
+          {promos.map((promo, index) => (
             <PromoCard
               key={promo.id}
+              eager={index < 3}
               promoId={promo.id}
               storeId={promo.storeId}
               storeSlug={promo.storeSlug}

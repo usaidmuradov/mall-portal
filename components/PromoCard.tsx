@@ -16,6 +16,8 @@ export type PromoCardProps = {
   endsAtLabel: string;
   viewStoreLabel: string;
   imageUrl?: string;
+  /** First row cards: load the cover eagerly so it can be the LCP image. */
+  eager?: boolean;
 };
 
 /**
@@ -33,6 +35,7 @@ export default function PromoCard({
   endsAtLabel,
   viewStoreLabel,
   imageUrl = "",
+  eager = false,
 }: PromoCardProps) {
   const cardRef = useRef<HTMLLIElement | null>(null);
   const [inView, setInView] = useState(false);
@@ -90,6 +93,7 @@ export default function PromoCard({
             src={imageUrl}
             alt=""
             fill
+            loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover [filter:saturate(.55)_contrast(1.02)]"
           />

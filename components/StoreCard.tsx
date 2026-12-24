@@ -26,9 +26,12 @@ function coverFor(seed: string): string {
 export default function StoreCard({
   store,
   t,
+  eager = false,
 }: {
   store: StoreListItem;
   t: Dictionary;
+  /** First row cards: load the cover eagerly so it can be the LCP image. */
+  eager?: boolean;
 }) {
   const cardRef = useRef<HTMLLIElement | null>(null);
   const [inView, setInView] = useState(false);
@@ -71,6 +74,7 @@ export default function StoreCard({
             src={store.photoUrl}
             alt=""
             fill
+            loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover [filter:saturate(.55)_contrast(1.02)]"
             onError={() => setImageFailed(true)}

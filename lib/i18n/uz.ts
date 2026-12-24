@@ -206,6 +206,11 @@ export const uz = {
     fPhoto: "Rasm (jpg/png/webp, 2 MB gacha)",
     fPhotoRemove: "Rasmni olib tashlash",
     photoNone: "Rasm tanlanmagan",
+    photoUpload: "Rasm yuklash",
+    photoReplace: "Rasmni almashtirish",
+    photoZoom: "Rasmni kattalashtirish",
+    photoClose: "Yopish",
+    photoSaveHint: "Saqlash tugmasini bosing.",
     productsImagesTitle: "Mahsulot rasmlari",
     productsImagesHint:
       "Har bir mahsulotga rasm yuklang yoki mavjudini olib tashlang (jpg/png/webp, 2 MB gacha).",
