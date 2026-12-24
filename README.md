@@ -68,7 +68,7 @@ node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan; mavjudl
 
 Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql`, `20261223000001_store_tenants_one_tenant.sql`, `20261223000002_rate_limits.sql`, `20261224000001_active_store_content_rls.sql` ni ketma-ket ishga tushiring (oxirgi uchtasi: bitta do'kon — bitta ijarachi, rate limiting hisoblagichi, nofaol do'kon mahsulot/aksiyalarini anondan yashirish).
 
-Tekshiruvlar: `npm test` (Vitest, 109 test) · `npm run check:rls` (35 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
+Tekshiruvlar: `npm test` (Vitest, 110 test) · `npm run check:rls` (35 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
 Lighthouse (mobile, lokal `next start`): Performance 90–93 · Accessibility 100 · Best-practices 100 · SEO 100 — `/`, `/dokonlar`, `/dokonlar/nur-moda`, `/xarita`, `/aksiyalar` (Stage 5.4).
 

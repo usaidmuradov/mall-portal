@@ -1,5 +1,5 @@
 ## Now
-Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media asosi tayyor (rasmlar `public/images/`, `check:rls` 35/35, scroll-reveal tuzatildi); 6.2 admin boshqaruvi yozildi — do'kon/aksiya cover yuklash, mahsulot rasmlari bo'limi (`/admin/dokonlar/[id]`), CSV `image_url`, audit; tekshirish sizda (dev server + admin panel). Next: 6.3 ijarachi oqimi — ruxsatingiz bilan; keyin 6.4 xarita redesign, 6.5 reliz, Faza 5 (Ship → 1.0.0).
+Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media asosi, 6.2 admin rasm boshqaruvi (do'kon/aksiya/mahsulot rasmlari, CSV `image_url`), 6.3 ijarachi oqimi yozildi — kabinet formalarida rasm yuklash → `change_requests` (`photo_url`/`image_url`, URL whitelist) → moderatsiya tasdig'ida qo'llanadi; `20261224000004_tenant_promo_media.sql` migratsiyasi SQL Editor'da qo'llanadi, tekshirish sizda. Next: 6.4 xarita redesign — ruxsatingiz bilan; keyin 6.5 reliz, Faza 5 (Ship → 1.0.0).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

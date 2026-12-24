@@ -67,7 +67,7 @@
 **Vazifalar:**
 - [x] 6.1 Media asosi: `products.image_url`; `media` Storage bucket + RLS (public read; admin hammasi; tenant faqat o'z do'koni papkasiga); `lib/media.ts` (mime/hajm/URL whitelist) + testlar; `next/image` (remotePatterns); `StoreCard`/do'kon sahifasi rasm + gradient fallback; seed rasmlar `public/images/` (30 do'kon, mall, mahsulot namunalari); `check_rls` Storage tekshiruvlari
 - [x] 6.2 Admin boshqaruvi: do'kon cover va aksiya rasmi yuklash (StoreEditor/PromoEditor), mahsulot rasmi (importda `image_url` + tahrir), audit
-- [ ] 6.3 Ijarachi oqimi: rasm yuklash → `change_requests` payload (zod allowlist, URL whitelist) → moderatsiya tasdig'ida qo'llanadi
+- [x] 6.3 Ijarachi oqimi: rasm yuklash → `change_requests` payload (zod allowlist, URL whitelist) → moderatsiya tasdig'ida qo'llanadi
 - [ ] 6.4 Xarita redesign: `floor_features` jadvali + RLS + seed (kirish/chiqish, zinapoya, eskalator, lift, WC, parkovka, info, atrium, koridor); zonalar qayta chiziladi; `FloorMap` — belgilar, do'kon rasmlari/monogramma, kategoriya ranglari, legenda, tanlangan do'kon kartasi; `lib/map.ts` testlari
 - [ ] 6.5 Reliz: RLS check'lar, README/skrinshotlar, CHANGELOG, VERSION 0.6.0, tag
 **DoD:** rasmlar ko'rinadi va ruxsat doirasida almashtiriladi; xarita 4 qavatda to'liq kontekst bilan; testlar/`check:rls`/Lighthouse yashil; VERSION 0.6.0 + CHANGELOG + tag.
