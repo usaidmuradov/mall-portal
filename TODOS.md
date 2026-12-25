@@ -1,5 +1,5 @@
 ## Now
-Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media asosi, 6.2 admin rasm boshqaruvi (do'kon/aksiya/mahsulot rasmlari, CSV `image_url`), 6.3 ijarachi oqimi yozildi — kabinet formalarida rasm yuklash → `change_requests` (`photo_url`/`image_url`, URL whitelist) → moderatsiya tasdig'ida qo'llanadi; `20261224000004_tenant_promo_media.sql` migratsiyasi SQL Editor'da qo'llanadi, tekshirish sizda. Next: 6.4 xarita redesign — ruxsatingiz bilan; keyin 6.5 reliz, Faza 5 (Ship → 1.0.0).
+Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media, 6.2 admin rasm boshqaruvi, 6.3 ijarachi oqimi tayyor (tekshirilgan). 2026-12-25: TZ xarita bo'yicha tekshirildi — 6.4 reja kengaytirildi va 6.4–6.7 ga bo'lindi (6.4 ma'lumot qatlami: `floor_features` + seed + zonalar qayta chiziladi; 6.5 xarita UI; 6.6 «Xaritada ko'rish» havolalari + QR demo; 6.7 reliz 0.6.0). Next: 6.4 ni boshlash — dasturchi ruxsatini kutamiz; keyin Faza 5 (Ship → 1.0.0).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open

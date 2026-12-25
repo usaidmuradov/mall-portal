@@ -62,14 +62,16 @@
 - [x] Testlar to'liq; README yangilash
 **DoD:** barcha testlar o'tadi; Lighthouse ≥80; xavfsizlik ro'yxati bajarilgan; VERSION 0.5.0 + CHANGELOG + tag.
 
-## Stage 6 — Media va xarita · 0.6.0 · 24–25 dek (Ship oldidan; dasturchi taklifi, 2026-12-24)
-**Maqsad:** saytga do'kon/mahsulot/mall rasmlari va qayta chizilgan interaktiv qavat xaritasi (izlanish: `docs/RESEARCH.md` §7).
+## Stage 6 — Media va xarita · 0.6.0 · 24–26 dek (Ship oldidan; dasturchi taklifi, 2026-12-24; TZ tekshiruvi 2026-12-25)
+**Maqsad:** saytga do'kon/mahsulot/mall rasmlari va qayta chizilgan interaktiv qavat xaritasi (izlanish: `docs/RESEARCH.md` §7; TZ: `projects/mall-portal/inputs/tz/TZ_UZ_RU.md` §2, §3, §6, §8, §12).
 **Vazifalar:**
 - [x] 6.1 Media asosi: `products.image_url`; `media` Storage bucket + RLS (public read; admin hammasi; tenant faqat o'z do'koni papkasiga); `lib/media.ts` (mime/hajm/URL whitelist) + testlar; `next/image` (remotePatterns); `StoreCard`/do'kon sahifasi rasm + gradient fallback; seed rasmlar `public/images/` (30 do'kon, mall, mahsulot namunalari); `check_rls` Storage tekshiruvlari
 - [x] 6.2 Admin boshqaruvi: do'kon cover va aksiya rasmi yuklash (StoreEditor/PromoEditor), mahsulot rasmi (importda `image_url` + tahrir), audit
 - [x] 6.3 Ijarachi oqimi: rasm yuklash → `change_requests` payload (zod allowlist, URL whitelist) → moderatsiya tasdig'ida qo'llanadi
-- [ ] 6.4 Xarita redesign: `floor_features` jadvali + RLS + seed (kirish/chiqish, zinapoya, eskalator, lift, WC, parkovka, info, atrium, koridor); zonalar qayta chiziladi; `FloorMap` — belgilar, do'kon rasmlari/monogramma, kategoriya ranglari, legenda, tanlangan do'kon kartasi; `lib/map.ts` testlari
-- [ ] 6.5 Reliz: RLS check'lar, README/skrinshotlar, CHANGELOG, VERSION 0.6.0, tag
-**DoD:** rasmlar ko'rinadi va ruxsat doirasida almashtiriladi; xarita 4 qavatda to'liq kontekst bilan; testlar/`check:rls`/Lighthouse yashil; VERSION 0.6.0 + CHANGELOG + tag.
+- [ ] 6.4 Xarita ma'lumot qatlami: `floor_features` jadvali + RLS (public read, admin write) + seed (4 qavat: kirish/chiqish, zinapoya, eskalator, lift, WC, parkovka, info, atrium, koridor); `zones.polygon` lar qayta chiziladi (atrium, koridor, do'konlar; mavjud zona kodlari va do'kon bog'lanishi saqlanadi); `lib/map.ts` — features, kategoriya palitrasi, markazlash helperlari + testlar; `check_rls` ga `floor_features` tekshiruvlari
+- [ ] 6.5 Xarita UI redesign: `FloorMap` — feature ikonkalar (inline SVG + i18n), do'kon rasmlari/monogramma, kategoriya ranglari, hover/fokus, tanlangan do'kon kartasi, `?store=` da avtomatik zoom/markaz, `?store=` berilganda qavatni do'kondan aniqlash (xato slug — belgilanmaydi), legenda; klaviatura fokusi; xarita sahifasi yangilanadi
+- [ ] 6.6 Havolalar va QR demo: do'kon kartochkasida «Xaritada ko'rish», katalog kartochkalarida xarita havolasi (TZ: «натижа харитага боғланган»); `/qr` demo sahifasi — kirish/lift/eskalator uchun tayyor QR SVG lar (`public/qr/`, `scripts/gen_qr.mjs`, dev `qrcode`), `map_open` payloadiga `qr`; 360px mobil tekshiruv
+- [ ] 6.7 Reliz: Lighthouse mobile qayta o'lchash, README/skrinshotlar, CHANGELOG, VERSION 0.6.0, tag
+**DoD:** rasmlar ko'rinadi va ruxsat doirasida almashtiriladi; xarita 4 qavatda to'liq kontekst bilan; TZ qabul mezonlari (qavat almashtirish, to'g'ri do'konni ko'rsatish, mobil 360px, klaviatura asoslari) bajarilgan; testlar/`check:rls`/Lighthouse yashil; VERSION 0.6.0 + CHANGELOG + tag. Telegram bot (TZ §4) — dasturchi qarori bilan bu bosqichga kirmaydi.
 
 **Keyin (Faza 5 — Ship, 27 dek):** Vercel'ga deploy, `docs/DEPLOY.md` (rollback bilan), VERSION **1.0.0**.
