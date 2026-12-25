@@ -385,6 +385,7 @@ export const ru: Dictionary = {
     floorInfo: "Магазинов: {count}",
     legendStore: "Зона магазина",
     legendSelected: "Выбранный магазин",
+    quickPick: "Быстрый выбор",
   },
   notFound: {
     title: "Страница не найдена",

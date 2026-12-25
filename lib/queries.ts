@@ -377,7 +377,9 @@ export async function getFloorZones(
 
   const { data, error } = await supabase
     .from("zones")
-    .select("code, polygon, stores(slug, name_uz, name_ru, is_active)")
+    .select(
+      "code, polygon, stores(slug, name_uz, name_ru, is_active, photo_url, category:categories(slug, name_uz, name_ru))",
+    )
     .eq("floor_id", floor.id)
     .order("code");
   if (error) throw new Error(`map zones: ${error.message}`);
@@ -385,11 +387,17 @@ export async function getFloorZones(
   return (data ?? []).map((row) => {
     const rawStore = row.stores;
     const storeRow = Array.isArray(rawStore) ? rawStore[0] : rawStore;
+    const category = storeRow ? first(storeRow.category) : null;
     const store =
       storeRow && storeRow.is_active !== false
         ? {
             slug: storeRow.slug as string,
             name: pick(lang, storeRow.name_uz, storeRow.name_ru),
+            photoUrl: (storeRow.photo_url as string | null) ?? "",
+            categorySlug: category ? (category.slug as string) : "",
+            categoryName: category
+              ? pick(lang, category.name_uz as string, category.name_ru as string)
+              : "",
           }
         : null;
     return {
@@ -398,6 +406,23 @@ export async function getFloorZones(
       store,
     };
   });
+}
+
+/**
+ * Floor number of an active store by slug (Stage 6.5: `?store=slug` without a
+ * `floor` param opens the store's own floor). Unknown/inactive → null.
+ */
+export async function getStoreFloor(slug: string): Promise<number | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("stores")
+    .select("floor:floors(number)")
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (error) throw new Error(`store floor: ${error.message}`);
+  const floor = data ? first(data.floor) : null;
+  return floor ? (floor.number as number) : null;
 }
 
 /** Non-store objects of one floor plan (Stage 6.4: `floor_features`). */

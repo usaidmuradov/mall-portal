@@ -21,7 +21,13 @@ export function polygonCentre(points: string): { x: number; y: number } {
 export type MapZoneInput = {
   code: string;
   polygon: string;
-  store: { slug: string; name: string } | null;
+  store: {
+    slug: string;
+    name: string;
+    photoUrl?: string;
+    categorySlug?: string;
+    categoryName?: string;
+  } | null;
 };
 
 export type MapZone = {
@@ -33,6 +39,12 @@ export type MapZone = {
   href: string | null;
   selected: boolean;
   centre: { x: number; y: number };
+  /** Store slug ("" for an empty zone) — for the quick-select chips. */
+  slug: string;
+  photoUrl: string;
+  categoryName: string;
+  /** Category accent hue (`CATEGORY_ACCENTS`; muted grey fallback). */
+  accent: string;
 };
 
 /** Zones of a floor → SVG polygons with store links and the selected highlight. */
@@ -47,6 +59,10 @@ export function buildMapZones(
     href: zone.store ? `/dokonlar/${zone.store.slug}` : null,
     selected: zone.store !== null && zone.store.slug === selectedSlug,
     centre: polygonCentre(zone.polygon),
+    slug: zone.store?.slug ?? "",
+    photoUrl: zone.store?.photoUrl ?? "",
+    categoryName: zone.store?.categoryName ?? "",
+    accent: categoryAccent(zone.store?.categorySlug ?? ""),
   }));
 }
 
@@ -148,4 +164,23 @@ export function polygonBounds(points: string): PolygonBounds {
       y: Math.round((minY + maxY) / 2),
     },
   };
+}
+
+/**
+ * Legend entries of a floor (Stage 6.5): one row per feature kind present,
+ * in a stable order; `corridor` is a floor fill, not an icon chip, so it is
+ * left out of the legend.
+ */
+export function legendFeatures(
+  features: MapFeature[],
+): { kind: FeatureKind; label: string }[] {
+  const labels = new Map<FeatureKind, string>();
+  for (const feature of features) {
+    if (feature.kind === "corridor") continue;
+    if (!labels.has(feature.kind)) labels.set(feature.kind, feature.label);
+  }
+  return FEATURE_KINDS.filter((kind) => labels.has(kind)).map((kind) => ({
+    kind,
+    label: labels.get(kind) ?? "",
+  }));
 }

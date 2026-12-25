@@ -96,3 +96,23 @@ button:not(:disabled),
 [role="button"]:not([aria-disabled="true"]) {
   cursor: pointer;
 }
+
+/* Stage 6.5: floor-map zone interactions (SVG polygon links). */
+.map-zone .zone-shape {
+  transition:
+    fill 150ms ease,
+    stroke 150ms ease,
+    stroke-opacity 150ms ease;
+}
+.map-zone:not(.is-selected):hover .zone-shape {
+  fill: #f4f3ee;
+  stroke-opacity: 0.5;
+}
+.map-zone:focus-visible {
+  outline: none;
+}
+.map-zone:focus-visible .zone-shape {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-opacity: 1;
+}

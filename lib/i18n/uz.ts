@@ -386,6 +386,7 @@ export const uz = {
     floorInfo: "{count} ta do'kon",
     legendStore: "Do'kon zonasi",
     legendSelected: "Tanlangan do'kon",
+    quickPick: "Tez tanlash",
   },
   notFound: {
     title: "Sahifa topilmadi",

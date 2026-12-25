@@ -7,6 +7,7 @@ import {
   CATEGORY_ACCENTS,
   categoryAccent,
   FEATURE_KINDS,
+  legendFeatures,
   polygonBounds,
   polygonCentre,
 } from "@/lib/map";
@@ -96,6 +97,58 @@ describe("Stage 6.4 map helpers", () => {
     expect(categoryAccent("sport")).toBe(CATEGORY_ACCENTS.sport);
     expect(categoryAccent("unknown-cat")).toBe(CATEGORY_ACCENT_FALLBACK);
     expect(Object.keys(CATEGORY_ACCENTS)).toHaveLength(9);
+  });
+
+  it("carries the store slug, photo and category accent on a zone", () => {
+    const [zone] = buildMapZones(
+      [
+        {
+          code: "f1-z08",
+          polygon: "545,315 680,315 680,442 545,442",
+          store: {
+            slug: "sport-faol",
+            name: "Sport Faol",
+            photoUrl: "/images/stores/sport-faol.jpg",
+            categorySlug: "sport",
+            categoryName: "Sport",
+          },
+        },
+        {
+          code: "f1-z09",
+          polygon: "110,58 245,58 245,185 110,185",
+          store: null,
+        },
+      ],
+      "sport-faol",
+    );
+    expect(zone.slug).toBe("sport-faol");
+    expect(zone.photoUrl).toBe("/images/stores/sport-faol.jpg");
+    expect(zone.categoryName).toBe("Sport");
+    expect(zone.accent).toBe(CATEGORY_ACCENTS.sport);
+    expect(zone.selected).toBe(true);
+    const empty = buildMapZones(
+      [{ code: "f1-z10", polygon: "110,58 245,58 245,185 110,185", store: null }],
+      "",
+    )[0];
+    expect(empty.accent).toBe(CATEGORY_ACCENT_FALLBACK);
+    expect(empty.slug).toBe("");
+  });
+
+  it("legendFeatures keeps unique kinds in a stable order without corridor", () => {
+    const features = buildMapFeatures([
+      { kind: "corridor", label: "Koridor", polygon: "35,210 765,210 765,290 35,290" },
+      { kind: "wc", label: "WC", polygon: "35,300 95,300 95,390 35,390" },
+      { kind: "atrium", label: "Atrium", polygon: "330,170 470,170 500,200 500,300 470,330 330,330 300,300 300,200" },
+      { kind: "lift", label: "Lift", polygon: "705,215 765,215 765,285 705,285" },
+      { kind: "stairs", label: "Zinapoya", polygon: "35,58 95,58 95,150 35,150" },
+      { kind: "wc", label: "WC", polygon: "35,300 95,300 95,390 35,390" },
+    ]);
+    expect(legendFeatures(features)).toEqual([
+      { kind: "stairs", label: "Zinapoya" },
+      { kind: "lift", label: "Lift" },
+      { kind: "wc", label: "WC" },
+      { kind: "atrium", label: "Atrium" },
+    ]);
   });
 
   it("polygonBounds returns the bounding box and its centre", () => {
