@@ -437,6 +437,9 @@ export default function FloorMap({
               );
             }
             if (feature.kind === "atrium") {
+              // Label near the top edge: the route line runs along y = 250
+              // and used to cross the label in the middle (feedback 2026-12-25).
+              const atriumBounds = polygonBounds(feature.polygon);
               return (
                 <g key={`atrium-${index}`} className="pointer-events-none">
                   <title>{feature.label}</title>
@@ -449,7 +452,7 @@ export default function FloorMap({
                   />
                   <text
                     x={feature.centre.x}
-                    y={feature.centre.y}
+                    y={atriumBounds.minY + 26}
                     textAnchor="middle"
                     dominantBaseline="middle"
                     fontSize="10"
@@ -570,8 +573,7 @@ export default function FloorMap({
                 onKeyDown={(event) => handleZoneKey(event, zone.slug)}
               >
                 <title>
-                  {zone.name}
-                  {zone.categoryName ? ` · ${zone.categoryName}` : ""}
+                  {`${zone.name}${zone.categoryName ? ` · ${zone.categoryName}` : ""}`}
                 </title>
                 {body}
               </g>

@@ -101,6 +101,7 @@ export default function MapExplorer({
                     alt=""
                     fill
                     sizes="272px"
+                    loading="eager"
                     className="object-cover [filter:saturate(.55)_contrast(1.02)]"
                   />
                 </span>

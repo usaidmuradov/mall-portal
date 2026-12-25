@@ -28,6 +28,7 @@
     "@types/svg-pan-zoom": "^3.4.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "^6.3.5",
