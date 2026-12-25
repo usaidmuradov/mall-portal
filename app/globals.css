@@ -113,23 +113,14 @@ button:not(:disabled),
   stroke-opacity: 0.55;
   stroke-width: 2;
 }
+.map-zone:focus,
 .map-zone:focus-visible {
   outline: none;
 }
 .map-zone.is-selected .zone-shape {
-  stroke: var(--color-accent);
+  stroke: #0a0a0a;
   stroke-width: 3;
   stroke-opacity: 1;
-  animation: zonePulse 1.8s ease-in-out infinite;
-}
-@keyframes zonePulse {
-  0%,
-  100% {
-    stroke-opacity: 1;
-  }
-  50% {
-    stroke-opacity: 0.4;
-  }
 }
 @keyframes routeMarch {
   to {
@@ -141,8 +132,7 @@ button:not(:disabled),
   animation: routeMarch 1.1s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .map-route,
-  .map-zone.is-selected .zone-shape {
+  .map-route {
     animation: none;
   }
 }

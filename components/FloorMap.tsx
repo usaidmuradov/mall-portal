@@ -32,7 +32,8 @@ type FloorMapProps = {
 const OUTSIDE = "#e3e1d9";
 const SLAB = "#efede8";
 const CORRIDOR = "#e1ded5";
-const ACCENT = "#0B57D0";
+/** Route/selection colour: the site's ink (monochrome editorial palette). */
+const INK = "#0a0a0a";
 
 /** Access point of the floor for the route line: entrance, else lift/escalator. */
 function entryPoint(features: MapFeature[]): MapFeature | null {
@@ -75,7 +76,7 @@ function FeatureBlock({ feature }: { feature: MapFeature }) {
       width={rect.width}
       height={rect.height}
       rx={10}
-      fill="#f4f3ee"
+      fill={CORRIDOR}
       stroke="#0a0a0a"
       strokeOpacity="0.14"
       strokeWidth="1"
@@ -83,7 +84,7 @@ function FeatureBlock({ feature }: { feature: MapFeature }) {
   ) : (
     <polygon
       points={feature.polygon}
-      fill="#f4f3ee"
+      fill={CORRIDOR}
       stroke="#0a0a0a"
       strokeOpacity="0.14"
       strokeWidth="1"
@@ -464,7 +465,32 @@ export default function FloorMap({
             return null;
           })}
 
-          {/* Icon chips (label on hover/focus): stairs, escalator, lift, wc… */}
+          {/* Animated route from the floor entry point to the selected store.
+              Drawn BEFORE the feature blocks so their labels stay readable. */}
+          {route !== "" && destBounds && (
+            <g className="pointer-events-none">
+              <polyline
+                points={route}
+                fill="none"
+                stroke={INK}
+                strokeWidth={3.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity={0.9}
+                className="map-route"
+              />
+              <circle
+                cx={destBounds.centre.x}
+                cy={destY}
+                r={5}
+                fill={INK}
+                stroke="#ffffff"
+                strokeWidth={2}
+              />
+            </g>
+          )}
+
+          {/* Service blocks (stairs, escalator, lift, wc, parking, info…). */}
           {features
             .filter(
               (feature) =>
@@ -473,38 +499,6 @@ export default function FloorMap({
             .map((feature, index) => (
               <FeatureBlock key={`${feature.kind}-${index}`} feature={feature} />
             ))}
-
-          {/* Animated route from the floor entry point to the selected store. */}
-          {route !== "" && entry && destBounds && (
-            <g className="pointer-events-none">
-              <polyline
-                points={route}
-                fill="none"
-                stroke={ACCENT}
-                strokeWidth={3.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity={0.9}
-                className="map-route"
-              />
-              <circle
-                cx={entry.centre.x}
-                cy={entry.centre.y}
-                r={5}
-                fill={ACCENT}
-                stroke="#ffffff"
-                strokeWidth={2}
-              />
-              <circle
-                cx={destBounds.centre.x}
-                cy={destY}
-                r={5}
-                fill={ACCENT}
-                stroke="#ffffff"
-                strokeWidth={2}
-              />
-            </g>
-          )}
 
           {/* Store cards: rounded white cards, photo inset + accent dot. */}
           {zones.map((zone) => {
