@@ -1,11 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
-import type { MouseEvent, PointerEvent } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 
 import FeatureIcon from "@/components/map/FeatureIcon";
-import { polygonBounds, type MapFeature, type MapZone } from "@/lib/map";
+import {
+  buildRoute,
+  polygonBounds,
+  polygonRect,
+  type MapFeature,
+  type MapZone,
+} from "@/lib/map";
 
 type PanZoom = {
   zoomIn(): void;
@@ -29,11 +34,23 @@ type FloorMapProps = {
   features: MapFeature[];
   floorNumber: number;
   labels: { zoomIn: string; zoomOut: string; reset: string; mapLabel: string };
+  onSelect: (slug: string) => void;
 };
 
 const OUTSIDE = "#e3e1d9";
 const SLAB = "#efede8";
 const CORRIDOR = "#e1ded5";
+const ACCENT = "#0B57D0";
+
+/** Access point of the floor for the route line: entrance, else lift/escalator. */
+function entryPoint(features: MapFeature[]): MapFeature | null {
+  return (
+    features.find((feature) => feature.kind === "entrance") ??
+    features.find((feature) => feature.kind === "lift") ??
+    features.find((feature) => feature.kind === "escalator") ??
+    null
+  );
+}
 
 /** Centre the selected store at a readable zoom; no selection → full view. */
 function focusView(instance: PanZoom, zones: MapZone[]) {
@@ -43,7 +60,7 @@ function focusView(instance: PanZoom, zones: MapZone[]) {
     const selected = zones.find((zone) => zone.selected);
     if (!selected) return;
     const bounds = polygonBounds(selected.polygon);
-    instance.zoom(1.75);
+    instance.zoom(1.6);
     const sizes = instance.getSizes();
     instance.panBy({
       x: -(bounds.centre.x - 400) * sizes.realZoom,
@@ -54,112 +71,102 @@ function focusView(instance: PanZoom, zones: MapZone[]) {
   }
 }
 
-/** Icon chip for one floor feature (stairs, lift, wc, parking, entrance…). */
+/** Compact icon chip; the label appears on hover / keyboard focus (CSS tip). */
 function FeatureChip({ feature }: { feature: MapFeature }) {
   const bounds = polygonBounds(feature.polygon);
-  const w = Math.max(42, Math.min(96, bounds.width - 8));
-  const h = Math.max(22, Math.min(30, bounds.height - 8));
+  const w = Math.max(30, Math.min(44, bounds.width - 8));
+  const h = Math.max(22, Math.min(34, bounds.height - 8));
   const x = bounds.centre.x - w / 2;
   const y = bounds.centre.y - h / 2;
-  const showLabel = h >= 28 && w >= 46 && feature.label !== "";
+  const tipWidth = Math.max(34, feature.label.length * 4.7 + 14);
   return (
-    <g transform={`translate(${x}, ${y})`} className="pointer-events-none">
+    <g
+      transform={`translate(${x}, ${y})`}
+      className="feature-chip"
+      tabIndex={0}
+      role="img"
+      aria-label={feature.label}
+    >
       <title>{feature.label}</title>
       <rect
         width={w}
         height={h}
         rx={Math.min(10, h / 2)}
         fill="#ffffff"
-        fillOpacity="0.96"
         stroke="#0a0a0a"
-        strokeOpacity="0.18"
+        strokeOpacity="0.16"
         strokeWidth="1"
       />
       <svg
-        x={(w - 14) / 2}
-        y={showLabel ? 2 : (h - 14) / 2}
-        width="14"
-        height="14"
+        x={(w - 16) / 2}
+        y={(h - 16) / 2}
+        width="16"
+        height="16"
         viewBox="0 0 16 16"
         className="text-ink/75"
       >
         <FeatureIcon kind={feature.kind} />
       </svg>
-      {showLabel && (
+      <g
+        className="chip-tip"
+        transform={`translate(${w / 2 - tipWidth / 2}, -22)`}
+      >
+        <rect
+          width={tipWidth}
+          height="17"
+          rx="8.5"
+          fill="#0a0a0a"
+          fillOpacity="0.92"
+        />
         <text
-          x={w / 2}
-          y={h - 5}
+          x={tipWidth / 2}
+          y="11.5"
           textAnchor="middle"
-          fontSize="7.4"
-          letterSpacing="0.5"
-          fill="#5c5c5c"
-          className="font-mono uppercase"
+          fontSize="8.5"
+          fill="#ffffff"
+          className="font-mono"
         >
           {feature.label}
         </text>
-      )}
+      </g>
     </g>
   );
 }
 
-/** Selected store: white name + category on the ink fill. */
-function SelectedLabels({ zone }: { zone: MapZone }) {
+/** Zone caption: bottom-pill name over photos, monogram otherwise. */
+function ZoneText({ zone }: { zone: MapZone }) {
   const b = polygonBounds(zone.polygon);
-  return (
-    <>
+  if (!zone.href) {
+    return (
       <text
         x={b.centre.x}
-        y={b.centre.y - 1}
+        y={b.centre.y}
         textAnchor="middle"
         dominantBaseline="middle"
-        fontSize="13.5"
-        fontWeight={600}
-        fill="#ffffff"
+        fontSize="12"
+        fill="#5c5c5c"
         className="pointer-events-none select-none font-display"
       >
         {zone.name}
       </text>
-      {zone.categoryName !== "" && (
-        <text
-          x={b.centre.x}
-          y={b.centre.y + 15}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontSize="9"
-          letterSpacing="1"
-          fill="#ffffff"
-          fillOpacity="0.7"
-          className="pointer-events-none select-none font-mono uppercase"
-        >
-          {zone.categoryName}
-        </text>
-      )}
-    </>
-  );
-}
-
-/** Zone with a photo: the name sits in a white pill at the bottom edge. */
-function PhotoZoneLabel({ zone }: { zone: MapZone }) {
-  const b = polygonBounds(zone.polygon);
-  return (
-    <text
-      x={b.centre.x}
-      y={b.maxY - 12}
-      textAnchor="middle"
-      dominantBaseline="middle"
-      fontSize="11.5"
-      fontWeight={600}
-      fill="#111111"
-      className="pointer-events-none select-none font-display"
-    >
-      {zone.name}
-    </text>
-  );
-}
-
-/** Zone without a photo: faint monogram + the store name. */
-function MonoZoneLabel({ zone }: { zone: MapZone }) {
-  const b = polygonBounds(zone.polygon);
+    );
+  }
+  if (zone.photoUrl !== "") {
+    return (
+      <text
+        x={b.centre.x}
+        y={b.maxY - 13}
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize="11.5"
+        fontWeight={600}
+        fill="#111111"
+        className="pointer-events-none select-none font-display"
+      >
+        {zone.name}
+      </text>
+    );
+  }
   return (
     <>
       <text
@@ -167,10 +174,10 @@ function MonoZoneLabel({ zone }: { zone: MapZone }) {
         y={b.centre.y - 10}
         textAnchor="middle"
         dominantBaseline="middle"
-        fontSize="32"
+        fontSize="30"
         fontWeight={700}
         fill="#0a0a0a"
-        fillOpacity="0.14"
+        fillOpacity="0.12"
         className="pointer-events-none select-none font-display"
       >
         {zone.name.charAt(0).toUpperCase()}
@@ -191,24 +198,6 @@ function MonoZoneLabel({ zone }: { zone: MapZone }) {
   );
 }
 
-/** Zone without an active store: muted code label. */
-function EmptyZoneLabel({ zone }: { zone: MapZone }) {
-  const b = polygonBounds(zone.polygon);
-  return (
-    <text
-      x={b.centre.x}
-      y={b.centre.y}
-      textAnchor="middle"
-      dominantBaseline="middle"
-      fontSize="12"
-      fill="#5c5c5c"
-      className="pointer-events-none select-none font-display"
-    >
-      {zone.name}
-    </text>
-  );
-}
-
 /**
  * Inline SVG floor map with pan/zoom (Stage 6.5 redesign).
  * Two svg-pan-zoom details drive this markup (docs/decisions.md 2026-12-19):
@@ -217,21 +206,33 @@ function EmptyZoneLabel({ zone }: { zone: MapZone }) {
  *    node (no removeChild errors on a floor switch).
  * 2. svg-pan-zoom REMOVES the svg `viewBox` attribute — the wrapper keeps the
  *    height with `aspect-[8/5]` and the svg fills it (`h-full w-full`).
- * Layers (bottom → top): outside → floor slab + wall → corridor/atrium fills →
- * feature chips → store zones (photo or monogram + category accent; ink fill
- * when selected).
+ * Layers: outside → floor slab + wall → corridor/atrium fills → feature chips
+ * → route line (selected store) → store cards (rounded, photo or monogram +
+ * accent dot; accent ring when selected).
  */
 export default function FloorMap({
   zones,
   features,
   floorNumber,
   labels,
+  onSelect,
 }: FloorMapProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const panZoomRef = useRef<PanZoom | null>(null);
   const zonesRef = useRef(zones);
   const initialFloor = useRef(floorNumber);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
+
+  const selected = zones.find((zone) => zone.selected) ?? null;
+  const entry = entryPoint(features);
+  const route =
+    selected && entry ? buildRoute(selected.polygon, entry.centre) : "";
+  const destBounds = selected ? polygonBounds(selected.polygon) : null;
+  const destY = destBounds
+    ? destBounds.centre.y < 250
+      ? destBounds.maxY + 4
+      : destBounds.minY - 4
+    : 0;
 
   useEffect(() => {
     zonesRef.current = zones;
@@ -253,7 +254,7 @@ export default function FloorMap({
         center: true,
         minZoom: 0.6,
         maxZoom: 6,
-        // Keep default browser behaviour so the zone links still receive clicks.
+        // Keep default browser behaviour so zone clicks still work.
         preventMouseEventsDefault: false,
       }) as unknown as PanZoom;
       panZoomRef.current = instance;
@@ -310,7 +311,10 @@ export default function FloorMap({
     dragStart.current = { x: event.clientX, y: event.clientY };
   };
 
-  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+  const handleZoneClick = (
+    event: MouseEvent<SVGGElement>,
+    slug: string,
+  ) => {
     const start = dragStart.current;
     dragStart.current = null;
     if (
@@ -318,7 +322,18 @@ export default function FloorMap({
       (Math.abs(event.clientX - start.x) > 6 ||
         Math.abs(event.clientY - start.y) > 6)
     ) {
+      return;
+    }
+    onSelect(slug);
+  };
+
+  const handleZoneKey = (
+    event: KeyboardEvent<SVGGElement>,
+    slug: string,
+  ) => {
+    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      onSelect(slug);
     }
   };
 
@@ -366,14 +381,23 @@ export default function FloorMap({
           <defs>
             {zones
               .filter((zone) => zone.photoUrl !== "")
-              .map((zone) => (
-                <clipPath key={zone.code} id={`zone-clip-${zone.code}`}>
-                  <polygon points={zone.polygon} />
-                </clipPath>
-              ))}
+              .map((zone) => {
+                const b = polygonBounds(zone.polygon);
+                return (
+                  <clipPath key={zone.code} id={`zone-clip-${zone.code}`}>
+                    <rect
+                      x={b.minX + 6}
+                      y={b.minY + 6}
+                      width={b.width - 12}
+                      height={b.height - 36}
+                      rx={9}
+                    />
+                  </clipPath>
+                );
+              })}
           </defs>
 
-          {/* Outside the building + the floor slab inside a 2px wall line. */}
+          {/* Outside + floor slab inside a 2px wall line. */}
           <rect x="0" y="0" width="800" height="500" fill={OUTSIDE} />
           <rect
             x="28"
@@ -387,7 +411,7 @@ export default function FloorMap({
             strokeWidth="2"
           />
 
-          {/* Floor fills from floor_features: corridor band + central atrium. */}
+          {/* Corridor fill + central atrium (from floor_features). */}
           {features.map((feature, index) => {
             if (feature.kind === "corridor") {
               return (
@@ -406,7 +430,7 @@ export default function FloorMap({
                     points={feature.polygon}
                     fill="#ffffff"
                     stroke="#0a0a0a"
-                    strokeOpacity="0.18"
+                    strokeOpacity="0.14"
                     strokeWidth="1.5"
                   />
                   <text
@@ -414,9 +438,9 @@ export default function FloorMap({
                     y={feature.centre.y}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize="11"
+                    fontSize="10"
                     letterSpacing="3"
-                    fill="#5c5c5c"
+                    fill="#8a8a86"
                     className="font-mono uppercase"
                   >
                     {feature.label}
@@ -427,7 +451,7 @@ export default function FloorMap({
             return null;
           })}
 
-          {/* Icon chips: stairs, escalator, lift, wc, parking, info, entrance/exit. */}
+          {/* Icon chips (label on hover/focus): stairs, escalator, lift, wc… */}
           {features
             .filter(
               (feature) =>
@@ -437,91 +461,116 @@ export default function FloorMap({
               <FeatureChip key={`${feature.kind}-${index}`} feature={feature} />
             ))}
 
-          {/* Store zones: photo or monogram + category accent; ink when selected. */}
+          {/* Animated route from the floor entry point to the selected store. */}
+          {route !== "" && entry && destBounds && (
+            <g className="pointer-events-none">
+              <polyline
+                points={route}
+                fill="none"
+                stroke={ACCENT}
+                strokeWidth={3.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity={0.9}
+                className="map-route"
+              />
+              <circle
+                cx={entry.centre.x}
+                cy={entry.centre.y}
+                r={5}
+                fill={ACCENT}
+                stroke="#ffffff"
+                strokeWidth={2}
+              />
+              <circle
+                cx={destBounds.centre.x}
+                cy={destY}
+                r={5}
+                fill={ACCENT}
+                stroke="#ffffff"
+                strokeWidth={2}
+              />
+            </g>
+          )}
+
+          {/* Store cards: rounded white cards, photo inset + accent dot. */}
           {zones.map((zone) => {
+            const rect = polygonRect(zone.polygon);
             const b = polygonBounds(zone.polygon);
-            const shape = (
+            const body = (
               <>
-                <polygon
-                  points={zone.polygon}
-                  className="zone-shape"
-                  fill={
-                    zone.selected
-                      ? "#0a0a0a"
-                      : zone.href
-                        ? "#ffffff"
-                        : "#e6e4dd"
-                  }
-                  stroke="#0a0a0a"
-                  strokeOpacity={zone.selected ? 1 : zone.href ? 0.22 : 0.16}
-                  strokeWidth={zone.selected ? 2.5 : 1.4}
-                  strokeLinejoin="round"
-                  strokeDasharray={zone.href ? undefined : "5 4"}
-                />
-                {!zone.selected && zone.photoUrl !== "" && (
-                  <>
-                    <image
-                      href={zone.photoUrl}
-                      x={b.minX}
-                      y={b.minY}
-                      width={b.width}
-                      height={b.height}
-                      preserveAspectRatio="xMidYMid slice"
-                      clipPath={`url(#zone-clip-${zone.code})`}
-                      className="pointer-events-none [filter:saturate(.4)_contrast(1.02)]"
-                    />
-                    <rect
-                      x={b.minX + 6}
-                      y={b.maxY - 26}
-                      width={b.width - 12}
-                      height={20}
-                      rx={6}
-                      fill="#ffffff"
-                      fillOpacity="0.92"
-                      className="pointer-events-none"
-                    />
-                  </>
+                {rect ? (
+                  <rect
+                    className="zone-shape"
+                    x={rect.x}
+                    y={rect.y}
+                    width={rect.width}
+                    height={rect.height}
+                    rx={12}
+                    fill={zone.href ? "#ffffff" : "#e6e4dd"}
+                    stroke="#0a0a0a"
+                    strokeOpacity={zone.href ? 0.16 : 0.2}
+                    strokeWidth={1.4}
+                    strokeDasharray={zone.href ? undefined : "5 4"}
+                  />
+                ) : (
+                  <polygon
+                    className="zone-shape"
+                    points={zone.polygon}
+                    fill={zone.href ? "#ffffff" : "#e6e4dd"}
+                    stroke="#0a0a0a"
+                    strokeOpacity={zone.href ? 0.16 : 0.2}
+                    strokeWidth={1.4}
+                    strokeLinejoin="round"
+                    strokeDasharray={zone.href ? undefined : "5 4"}
+                  />
+                )}
+                {zone.href && zone.photoUrl !== "" && (
+                  <image
+                    href={zone.photoUrl}
+                    x={b.minX + 6}
+                    y={b.minY + 6}
+                    width={b.width - 12}
+                    height={b.height - 36}
+                    preserveAspectRatio="xMidYMid slice"
+                    clipPath={`url(#zone-clip-${zone.code})`}
+                    className="pointer-events-none [filter:saturate(.45)_contrast(1.02)]"
+                  />
                 )}
                 {zone.href && (
-                  <line
-                    x1={b.minX + 12}
-                    x2={b.maxX - 12}
-                    y1={b.minY + 8}
-                    y2={b.minY + 8}
-                    stroke={zone.selected ? "#ffffff" : zone.accent}
-                    strokeWidth={4}
-                    strokeLinecap="round"
-                    opacity={zone.selected ? 0.85 : 0.9}
+                  <circle
+                    cx={b.minX + 16}
+                    cy={b.minY + 16}
+                    r={4}
+                    fill={zone.accent}
+                    stroke="#ffffff"
+                    strokeWidth={1.5}
                     className="pointer-events-none"
                   />
                 )}
-                {zone.href ? (
-                  zone.selected ? (
-                    <SelectedLabels zone={zone} />
-                  ) : zone.photoUrl !== "" ? (
-                    <PhotoZoneLabel zone={zone} />
-                  ) : (
-                    <MonoZoneLabel zone={zone} />
-                  )
-                ) : (
-                  <EmptyZoneLabel zone={zone} />
-                )}
+                <ZoneText zone={zone} />
               </>
             );
             return zone.href ? (
-              <Link
+              <g
                 key={zone.code}
-                href={zone.href}
-                onClick={handleLinkClick}
+                role="button"
+                tabIndex={0}
                 aria-label={`${zone.name}${zone.categoryName ? ` — ${zone.categoryName}` : ""}`}
+                aria-pressed={zone.selected}
                 className={`map-zone${zone.selected ? " is-selected" : ""}`}
+                onClick={(event) => handleZoneClick(event, zone.slug)}
+                onKeyDown={(event) => handleZoneKey(event, zone.slug)}
               >
-                <title>{zone.name}</title>
-                {shape}
-              </Link>
+                <title>
+                  {zone.name}
+                  {zone.categoryName ? ` · ${zone.categoryName}` : ""}
+                </title>
+                {body}
+              </g>
             ) : (
               <g key={zone.code} className="map-zone">
-                {shape}
+                {body}
               </g>
             );
           })}

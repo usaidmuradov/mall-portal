@@ -166,6 +166,50 @@ export function polygonBounds(points: string): PolygonBounds {
   };
 }
 
+/** True when `points` is an axis-aligned rectangle → its box (rounded cards). */
+export function polygonRect(
+  points: string,
+): { x: number; y: number; width: number; height: number } | null {
+  const raw = points.trim().split(/\s+/);
+  if (raw.length !== 4) return null;
+  const pairs = raw.map((pair) => pair.split(",").map(Number));
+  if (
+    !pairs.every((xy) => xy.length === 2 && xy.every((n) => Number.isFinite(n)))
+  ) {
+    return null;
+  }
+  const xs = [...new Set(pairs.map(([x]) => x))].sort((a, b) => a - b);
+  const ys = [...new Set(pairs.map(([, y]) => y))].sort((a, b) => a - b);
+  if (xs.length !== 2 || ys.length !== 2) return null;
+  const corners = new Set(pairs.map(([x, y]) => `${x},${y}`));
+  if (corners.size !== 4) return null;
+  return { x: xs[0], y: ys[0], width: xs[1] - xs[0], height: ys[1] - ys[0] };
+}
+
+/**
+ * Walking route for the map (Stage 6.5): from a floor's access point (the
+ * entrance on floor 1, the lift/escalator on other floors) along the central
+ * corridor, then straight into the store zone. Returns SVG `points`.
+ */
+export function buildRoute(
+  zonePolygon: string,
+  entry: { x: number; y: number },
+): string {
+  const b = polygonBounds(zonePolygon);
+  const cx = b.centre.x;
+  const edgeY = b.centre.y < 250 ? b.maxY + 4 : b.minY - 4;
+  const points: [number, number][] = [];
+  if (entry.y > 290) {
+    // From the bottom entrance: up the aisle between store columns 2 and 3
+    // (x = 395), then along the corridor to the store.
+    points.push([entry.x, entry.y], [395, 445], [395, 250], [cx, 250], [cx, edgeY]);
+  } else {
+    // Access point already on the corridor line (lift / escalator).
+    points.push([entry.x, 250], [cx, 250], [cx, edgeY]);
+  }
+  return points.map(([x, y]) => `${x},${y}`).join(" ");
+}
+
 /**
  * Legend entries of a floor (Stage 6.5): one row per feature kind present,
  * in a stable order; `corridor` is a floor fill, not an icon chip, so it is

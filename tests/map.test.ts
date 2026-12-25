@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildMapFeatures,
   buildMapZones,
+  buildRoute,
   CATEGORY_ACCENT_FALLBACK,
   CATEGORY_ACCENTS,
   categoryAccent,
@@ -10,6 +11,7 @@ import {
   legendFeatures,
   polygonBounds,
   polygonCentre,
+  polygonRect,
 } from "@/lib/map";
 
 describe("polygonCentre", () => {
@@ -149,6 +151,30 @@ describe("Stage 6.4 map helpers", () => {
       { kind: "wc", label: "WC" },
       { kind: "atrium", label: "Atrium" },
     ]);
+  });
+
+  it("polygonRect recognises axis-aligned rectangles only", () => {
+    expect(polygonRect("110,58 245,58 245,185 110,185")).toEqual({
+      x: 110,
+      y: 58,
+      width: 135,
+      height: 127,
+    });
+    expect(polygonRect("40,40 210,40 210,170 bad 40,170")).toBeNull();
+    expect(
+      polygonRect("330,170 470,170 500,200 500,300 470,330 330,330"),
+    ).toBeNull();
+  });
+
+  it("buildRoute goes from the entrance aisle and from a corridor access point", () => {
+    const bottomZone = "110,315 245,315 245,442 110,442";
+    expect(buildRoute(bottomZone, { x: 400, y: 465 })).toBe(
+      "400,465 395,445 395,250 178,250 178,311",
+    );
+    const topZone = "255,58 390,58 390,185 255,185";
+    expect(buildRoute(topZone, { x: 735, y: 250 })).toBe(
+      "735,250 323,250 323,189",
+    );
   });
 
   it("polygonBounds returns the bounding box and its centre", () => {

@@ -386,7 +386,11 @@ export const uz = {
     floorInfo: "{count} ta do'kon",
     legendStore: "Do'kon zonasi",
     legendSelected: "Tanlangan do'kon",
-    quickPick: "Tez tanlash",
+    pickHint:
+      "Do'konni xaritada yoki ro'yxatdan tanlang — joylashuvi va yo'li ko'rsatiladi.",
+    storeList: "Qavat do'konlari",
+    clearSelection: "Tanlovni bekor qilish",
+    routeFrom: "Yo'l: {from} dan",
   },
   notFound: {
     title: "Sahifa topilmadi",

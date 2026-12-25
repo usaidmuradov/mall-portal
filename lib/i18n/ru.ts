@@ -385,7 +385,11 @@ export const ru: Dictionary = {
     floorInfo: "Магазинов: {count}",
     legendStore: "Зона магазина",
     legendSelected: "Выбранный магазин",
-    quickPick: "Быстрый выбор",
+    pickHint:
+      "Выберите магазин на карте или в списке — покажем его расположение и путь.",
+    storeList: "Магазины этажа",
+    clearSelection: "Сбросить выбор",
+    routeFrom: "Путь: от «{from}»",
   },
   notFound: {
     title: "Страница не найдена",
