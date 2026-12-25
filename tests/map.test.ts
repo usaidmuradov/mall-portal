@@ -88,11 +88,13 @@ describe("Stage 6.4 map helpers", () => {
     expect(result[1].centre).toEqual({ x: 400, y: 250 });
   });
 
-  it("covers all ten feature kinds", () => {
-    expect(FEATURE_KINDS).toHaveLength(10);
+  it("covers the eight feature kinds and dropped exit/info", () => {
+    expect(FEATURE_KINDS).toHaveLength(8);
     expect(FEATURE_KINDS).toContain("parking");
     expect(FEATURE_KINDS).toContain("corridor");
     expect(FEATURE_KINDS).toContain("entrance");
+    expect(FEATURE_KINDS).not.toContain("exit");
+    expect(FEATURE_KINDS).not.toContain("info");
   });
 
   it("categoryAccent maps known categories and falls back to muted grey", () => {

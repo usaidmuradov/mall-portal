@@ -23,17 +23,6 @@ export default function FeatureIcon({
           strokeLinejoin="round"
         />
       );
-    case "exit":
-      return (
-        <path
-          d="M8 13.5V5.3M4.9 8L8 4.9 11.1 8"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      );
     case "stairs":
       return (
         <path
@@ -104,26 +93,6 @@ export default function FeatureIcon({
         >
           P
         </text>
-      );
-    case "info":
-      return (
-        <>
-          <circle
-            cx="8"
-            cy="8"
-            r="6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M8 7.2v4"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <circle cx="8" cy="4.9" r="0.9" fill="currentColor" />
-        </>
       );
     case "atrium":
       return (

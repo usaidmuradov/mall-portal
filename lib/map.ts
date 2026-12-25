@@ -68,16 +68,18 @@ export function buildMapZones(
 
 /* --------------------------- Stage 6.4: map data --------------------------- */
 
-/** Objects from `floor_features.kind` (non-store items of a floor plan). */
+/**
+ * Objects from `floor_features.kind` (non-store items of a floor plan).
+ * `exit` and `info` were dropped after the 6.5 review (2026-12-25): a mall
+ * entrance is used both ways, and an "info" block had no function.
+ */
 export const FEATURE_KINDS = [
   "entrance",
-  "exit",
   "stairs",
   "escalator",
   "lift",
   "wc",
   "parking",
-  "info",
   "atrium",
   "corridor",
 ] as const;
