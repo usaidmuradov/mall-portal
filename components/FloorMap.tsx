@@ -15,18 +15,10 @@ import {
 type PanZoom = {
   zoomIn(): void;
   zoomOut(): void;
-  zoom(zoomLevel?: number): void;
-  panBy(delta: { x: number; y: number }): void;
   resetZoom(): void;
   center(): void;
   resize(): void;
   destroy(): void;
-  getSizes(): {
-    width: number;
-    height: number;
-    realZoom: number;
-    viewBox: { x: number; y: number; width: number; height: number };
-  };
 };
 
 type FloorMapProps = {
@@ -52,83 +44,109 @@ function entryPoint(features: MapFeature[]): MapFeature | null {
   );
 }
 
-/** Centre the selected store at a readable zoom; no selection → full view. */
-function focusView(instance: PanZoom, zones: MapZone[]) {
+/**
+ * Keep the full floor in view after a selection change: the accent ring and
+ * the route line already single out the store, so no zoom-in is needed
+ * (developer feedback 2026-12-25: the zoom was too much and hid the route).
+ */
+function resetView(instance: PanZoom) {
   try {
     instance.resetZoom();
     instance.center();
-    const selected = zones.find((zone) => zone.selected);
-    if (!selected) return;
-    const bounds = polygonBounds(selected.polygon);
-    instance.zoom(1.6);
-    const sizes = instance.getSizes();
-    instance.panBy({
-      x: -(bounds.centre.x - 400) * sizes.realZoom,
-      y: -(bounds.centre.y - 250) * sizes.realZoom,
-    });
   } catch {
     // A pan/zoom failure must never break the map — keep the default view.
   }
 }
 
-/** Compact icon chip; the label appears on hover / keyboard focus (CSS tip). */
-function FeatureChip({ feature }: { feature: MapFeature }) {
-  const bounds = polygonBounds(feature.polygon);
-  const w = Math.max(30, Math.min(44, bounds.width - 8));
-  const h = Math.max(22, Math.min(34, bounds.height - 8));
-  const x = bounds.centre.x - w / 2;
-  const y = bounds.centre.y - h / 2;
-  const tipWidth = Math.max(34, feature.label.length * 4.7 + 14);
+/**
+ * Uses the whole feature area as a block: soft fill + border, with the icon
+ * and the visible label inside (feedback 2026-12-25: tiny icon-only chips
+ * wasted the big service areas and were hard to read).
+ */
+function FeatureBlock({ feature }: { feature: MapFeature }) {
+  const b = polygonBounds(feature.polygon);
+  const rect = polygonRect(feature.polygon);
+  const label = feature.label;
+  const wide = b.width >= b.height * 1.8;
+  const shape = rect ? (
+    <rect
+      x={rect.x}
+      y={rect.y}
+      width={rect.width}
+      height={rect.height}
+      rx={10}
+      fill="#f4f3ee"
+      stroke="#0a0a0a"
+      strokeOpacity="0.14"
+      strokeWidth="1"
+    />
+  ) : (
+    <polygon
+      points={feature.polygon}
+      fill="#f4f3ee"
+      stroke="#0a0a0a"
+      strokeOpacity="0.14"
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+  );
+  const totalWide = Math.min(b.width - 8, 19 + label.length * 5.2);
+  const startX = b.centre.x - totalWide / 2;
+  const iconOnly = feature.kind === "wc" || feature.kind === "lift";
   return (
-    <g
-      transform={`translate(${x}, ${y})`}
-      className="feature-chip"
-      tabIndex={0}
-      role="img"
-      aria-label={feature.label}
-    >
-      <title>{feature.label}</title>
-      <rect
-        width={w}
-        height={h}
-        rx={Math.min(10, h / 2)}
-        fill="#ffffff"
-        stroke="#0a0a0a"
-        strokeOpacity="0.16"
-        strokeWidth="1"
-      />
-      <svg
-        x={(w - 16) / 2}
-        y={(h - 16) / 2}
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        className="text-ink/75"
-      >
-        <FeatureIcon kind={feature.kind} />
-      </svg>
-      <g
-        className="chip-tip"
-        transform={`translate(${w / 2 - tipWidth / 2}, -22)`}
-      >
-        <rect
-          width={tipWidth}
-          height="17"
-          rx="8.5"
-          fill="#0a0a0a"
-          fillOpacity="0.92"
-        />
-        <text
-          x={tipWidth / 2}
-          y="11.5"
-          textAnchor="middle"
-          fontSize="8.5"
-          fill="#ffffff"
-          className="font-mono"
-        >
-          {feature.label}
-        </text>
-      </g>
+    <g role="img" aria-label={label}>
+      <title>{label}</title>
+      {shape}
+      {wide ? (
+        <>
+          <svg
+            x={startX}
+            y={b.centre.y - 7}
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            className="text-ink/70"
+          >
+            <FeatureIcon kind={feature.kind} />
+          </svg>
+          <text
+            x={startX + 19}
+            y={b.centre.y + 3.2}
+            fontSize="9.5"
+            fill="#3a3a38"
+            className="font-mono uppercase"
+          >
+            {label}
+          </text>
+        </>
+      ) : (
+        <>
+          {!iconOnly && (
+            <svg
+              x={b.centre.x - 8}
+              y={b.centre.y - 18}
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              className="text-ink/70"
+            >
+              <FeatureIcon kind={feature.kind} />
+            </svg>
+          )}
+          <text
+            x={b.centre.x}
+            y={iconOnly ? b.centre.y + 4 : b.centre.y + 9}
+            textAnchor="middle"
+            fontSize={iconOnly ? 12 : 8.6}
+            fontWeight={iconOnly ? 700 : 400}
+            letterSpacing="0.5"
+            fill="#3a3a38"
+            className="font-mono uppercase"
+          >
+            {label}
+          </text>
+        </>
+      )}
     </g>
   );
 }
@@ -219,7 +237,6 @@ export default function FloorMap({
 }: FloorMapProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const panZoomRef = useRef<PanZoom | null>(null);
-  const zonesRef = useRef(zones);
   const initialFloor = useRef(floorNumber);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -233,10 +250,6 @@ export default function FloorMap({
       ? destBounds.maxY + 4
       : destBounds.minY - 4
     : 0;
-
-  useEffect(() => {
-    zonesRef.current = zones;
-  }, [zones]);
 
   useEffect(() => {
     let cancelled = false;
@@ -258,7 +271,7 @@ export default function FloorMap({
         preventMouseEventsDefault: false,
       }) as unknown as PanZoom;
       panZoomRef.current = instance;
-      focusView(instance, zonesRef.current);
+      resetView(instance);
     });
 
     const handleResize = () => {
@@ -280,7 +293,7 @@ export default function FloorMap({
 
   useEffect(() => {
     const panZoom = panZoomRef.current;
-    if (panZoom) focusView(panZoom, zones);
+    if (panZoom) resetView(panZoom);
   }, [zones, floorNumber]);
 
   useEffect(() => {
@@ -458,7 +471,7 @@ export default function FloorMap({
                 feature.kind !== "corridor" && feature.kind !== "atrium",
             )
             .map((feature, index) => (
-              <FeatureChip key={`${feature.kind}-${index}`} feature={feature} />
+              <FeatureBlock key={`${feature.kind}-${index}`} feature={feature} />
             ))}
 
           {/* Animated route from the floor entry point to the selected store. */}

@@ -131,21 +131,6 @@ button:not(:disabled),
     stroke-opacity: 0.4;
   }
 }
-.feature-chip {
-  cursor: help;
-}
-.feature-chip:focus {
-  outline: none;
-}
-.feature-chip .chip-tip {
-  opacity: 0;
-  transition: opacity 120ms ease;
-  pointer-events: none;
-}
-.feature-chip:hover .chip-tip,
-.feature-chip:focus .chip-tip {
-  opacity: 1;
-}
 @keyframes routeMarch {
   to {
     stroke-dashoffset: -28;
