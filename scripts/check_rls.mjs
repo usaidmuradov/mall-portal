@@ -116,10 +116,13 @@ const superadmin = await tokenFor("superadmin@newmall.uz");
 
 /* --------------------------------- anon --------------------------------- */
 check("anon reads active stores", count(await rest("stores?select=id")) >= 30);
+// Stage 6.4: floor_features (map context) is public read, admin write only.
+check("anon reads floor features", count(await rest("floor_features?select=id")) >= 28);
 check("anon cannot read profiles", count(await rest("profiles?select=id")) === 0);
 check("anon cannot read store_tenants", count(await rest("store_tenants?select=store_id")) === 0);
 check("anon cannot read events", count(await rest("events?select=id")) === 0);
 check("anon cannot insert stores", !(await rest("stores", { method: "POST", body: { slug: "x" } })).ok);
+check("anon cannot insert floor_features", !(await rest("floor_features", { method: "POST", body: { floor_id: 1, kind: "info", polygon: "0,0 10,0 10,10" } })).ok);
 check("anon cannot insert events", !(await rest("events", { method: "POST", body: { type: "search" } })).ok);
 // Stage 5.2: the rate_limits table + hit_rate_limit() are service-role only.
 check("anon cannot read rate_limits", blocked(await rest("rate_limits?select=key")));
@@ -166,6 +169,7 @@ check(
 check("tenant sees only own profile", count(await rest("profiles?select=id", { token: tenant1 })) === 1);
 check("tenant cannot update stores", blocked(await rest(`stores?id=eq.${sid["choyxona-kafe"]}`, { method: "PATCH", token: tenant1, headers: { Prefer: "return=representation" }, body: { name_uz: "Hacked" } })));
 check("tenant insert into stores is rejected", !(await rest("stores", { method: "POST", token: tenant1, body: { slug: "hack-test", name_uz: "x", name_ru: "x", category_id: 1, floor_id: 1 } })).ok);
+check("tenant cannot insert floor_features", !(await rest("floor_features", { method: "POST", token: tenant1, body: { floor_id: 1, kind: "info", polygon: "0,0 10,0 10,10" } })).ok);
 const ownRequest = await rest("change_requests", { method: "POST", token: tenant1, headers: { Prefer: "return=representation" }, body: { store_id: sid["nur-moda"], submitted_by: uid["tenant1@newmall.uz"], kind: "store_update", payload: { rls_check: true } } });
 check("tenant submits change_request for own store", ownRequest.ok && Array.isArray(ownRequest.data) && ownRequest.data.length === 1);
 check("tenant cannot submit for another store", !(await rest("change_requests", { method: "POST", token: tenant1, body: { store_id: sid["choyxona-kafe"], submitted_by: uid["tenant1@newmall.uz"], kind: "store_update", payload: {} } })).ok);
@@ -184,6 +188,17 @@ check(`manager reads all profiles (${totalProfiles})`, count(await rest("profile
 check(`manager reads all store links (${totalLinks})`, count(await rest("store_tenants?select=store_id", { token: manager })) === totalLinks);
 const managerUpdate = await rest(`stores?id=eq.${sid["nur-moda"]}`, { method: "PATCH", token: manager, headers: { Prefer: "return=representation" }, body: { hours: "10:00-22:00" } });
 check("manager updates a store", managerUpdate.ok && Array.isArray(managerUpdate.data) && managerUpdate.data.length === 1);
+const managerFloor = await rest("floors?select=id&limit=1", { service: true });
+const managerFeature = await rest("floor_features", {
+  method: "POST",
+  token: manager,
+  headers: { Prefer: "return=representation" },
+  body: { floor_id: managerFloor.data?.[0]?.id ?? 1, kind: "info", label_uz: "rls probe", label_ru: "rls probe", polygon: "0,0 10,0 10,10" },
+});
+check("manager can write floor features", managerFeature.ok && Array.isArray(managerFeature.data) && managerFeature.data.length === 1);
+if (managerFeature.data?.[0]?.id) {
+  await rest(`floor_features?id=eq.${managerFeature.data[0].id}`, { method: "DELETE", service: true });
+}
 check("manager cannot change roles", blocked(await rest(`profiles?id=eq.${uid["tenant2@newmall.uz"]}`, { method: "PATCH", token: manager, headers: { Prefer: "return=representation" }, body: { role: "content_manager" } })));
 
 /* ------------------------------- superadmin ------------------------------- */

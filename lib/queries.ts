@@ -1,5 +1,5 @@
 import type { Lang } from "@/lib/i18n";
-import type { MapZoneInput } from "@/lib/map";
+import type { FeatureKind, MapFeatureInput, MapZoneInput } from "@/lib/map";
 import { isPromoActive } from "@/lib/promos";
 import { searchTokens } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
@@ -398,4 +398,34 @@ export async function getFloorZones(
       store,
     };
   });
+}
+
+/** Non-store objects of one floor plan (Stage 6.4: `floor_features`). */
+export async function getFloorFeatures(
+  lang: Lang,
+  floorNumber: number,
+): Promise<MapFeatureInput[]> {
+  const supabase = await createClient();
+
+  const { data: floor, error: floorError } = await supabase
+    .from("floors")
+    .select("id")
+    .eq("number", floorNumber)
+    .maybeSingle();
+  if (floorError) throw new Error(`features floor: ${floorError.message}`);
+  if (!floor) return [];
+
+  const { data, error } = await supabase
+    .from("floor_features")
+    .select("kind, label_uz, label_ru, polygon")
+    .eq("floor_id", floor.id)
+    .order("sort_order")
+    .order("id");
+  if (error) throw new Error(`map features: ${error.message}`);
+
+  return (data ?? []).map((row) => ({
+    kind: row.kind as FeatureKind,
+    label: pick(lang, row.label_uz as string | null, row.label_ru as string | null),
+    polygon: row.polygon as string,
+  }));
 }

@@ -49,3 +49,103 @@ export function buildMapZones(
     centre: polygonCentre(zone.polygon),
   }));
 }
+
+/* --------------------------- Stage 6.4: map data --------------------------- */
+
+/** Objects from `floor_features.kind` (non-store items of a floor plan). */
+export const FEATURE_KINDS = [
+  "entrance",
+  "exit",
+  "stairs",
+  "escalator",
+  "lift",
+  "wc",
+  "parking",
+  "info",
+  "atrium",
+  "corridor",
+] as const;
+export type FeatureKind = (typeof FEATURE_KINDS)[number];
+
+export type MapFeatureInput = {
+  kind: FeatureKind;
+  label: string;
+  polygon: string;
+};
+
+export type MapFeature = MapFeatureInput & { centre: { x: number; y: number } };
+
+/** Feature rows of one floor → rows with the label anchor (polygon centre). */
+export function buildMapFeatures(rows: MapFeatureInput[]): MapFeature[] {
+  return rows.map((row) => ({ ...row, centre: polygonCentre(row.polygon) }));
+}
+
+/**
+ * Category accent colours (Stage 6.4): the map stays monochrome-editorial;
+ * these hues are only used as small accents (dots, strokes, legend), never as
+ * large fills. Unknown slugs fall back to the muted grey.
+ */
+export const CATEGORY_ACCENTS: Record<string, string> = {
+  "ayollar-kiyimi": "#B4536A",
+  "erkaklar-kiyimi": "#2F5D8A",
+  "bolalar-kiyimi": "#C98A2B",
+  poyabzal: "#7A5230",
+  kosmetika: "#A0568C",
+  aksessuarlar: "#8A7B2F",
+  sport: "#2E7D5B",
+  "kafe-oziq-ovqat": "#B5562F",
+  boshqa: "#5C5C5C",
+};
+export const CATEGORY_ACCENT_FALLBACK = "#5C5C5C";
+
+export function categoryAccent(slug: string): string {
+  return CATEGORY_ACCENTS[slug] ?? CATEGORY_ACCENT_FALLBACK;
+}
+
+export type PolygonBounds = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  width: number;
+  height: number;
+  centre: { x: number; y: number };
+};
+
+/** Bounding box of an SVG `points` string (for the auto-zoom of Stage 6.5). */
+export function polygonBounds(points: string): PolygonBounds {
+  const pairs = points
+    .trim()
+    .split(/\s+/)
+    .map((pair) => pair.split(",").map(Number))
+    .filter((xy) => xy.length === 2 && xy.every((n) => Number.isFinite(n)));
+  if (pairs.length === 0) {
+    return {
+      minX: 0,
+      minY: 0,
+      maxX: 0,
+      maxY: 0,
+      width: 0,
+      height: 0,
+      centre: { x: 0, y: 0 },
+    };
+  }
+  const xs = pairs.map(([x]) => x);
+  const ys = pairs.map(([, y]) => y);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const maxX = Math.max(...xs);
+  const maxY = Math.max(...ys);
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width: maxX - minX,
+    height: maxY - minY,
+    centre: {
+      x: Math.round((minX + maxX) / 2),
+      y: Math.round((minY + maxY) / 2),
+    },
+  };
+}
