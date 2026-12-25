@@ -1,5 +1,5 @@
 ## Now
-Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media, 6.2 admin rasm boshqaruvi, 6.3 ijarachi oqimi, 6.4 xarita ma'lumot qatlami, 6.5 xarita UI redesign tayyor (slab/koridor/atrium kontrasti, feature chiplar, foto zonalar, avto-fokus, tanlangan do'kon kartasi, tez tanlash chiplari; `?store=` qavatni do'kondan aniqlaydi). Next: 6.6 havolalar + QR demo — ruxsatingiz bilan; keyin 6.7 reliz, Faza 5 (Ship → 1.0.0).
+Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1–6.4 tayyor. 6.5 xarita UI qayta ishlandi va dasturchi fikri bo'yicha sayqallandi: kompakt joylashuv (xarita + o'ng panel), ikonka-chiplar (hover izoh), yumaloq do'kon kartalari, tanlov — aksent halqa + avtomatik zoom + kirish/liftdan animatsiyali yo'l chizig'i + yon paneldagi karta/ro'yxat, «Tanlovni bekor qilish»; atrium `20261225000003_atrium_gap.sql` bilan toraytiriladi. Next: 6.5 ni tekshirish → 6.6 havolalar + QR demo — ruxsatingiz bilan; keyin 6.7 reliz, Faza 5 (Ship → 1.0.0).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
