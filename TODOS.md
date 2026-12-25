@@ -1,5 +1,5 @@
 ## Now
-Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media, 6.2 admin rasm boshqaruvi, 6.3 ijarachi oqimi tayyor (tekshirilgan). 2026-12-25: TZ xarita bo'yicha tekshirildi — 6.4 reja kengaytirildi va 6.4–6.7 ga bo'lindi (6.4 ma'lumot qatlami: `floor_features` + seed + zonalar qayta chiziladi; 6.5 xarita UI; 6.6 «Xaritada ko'rish» havolalari + QR demo; 6.7 reliz 0.6.0). Next: 6.4 ni boshlash — dasturchi ruxsatini kutamiz; keyin Faza 5 (Ship → 1.0.0).
+Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1 media, 6.2 admin rasm boshqaruvi, 6.3 ijarachi oqimi tayyor. 6.4 xarita ma'lumot qatlami yozildi: `20261225000001_floor_features.sql` + `20261225000002_map_layout.sql` (32 feature, 30 zona qayta chizildi), `lib/map.ts` helperlari, `getFloorFeatures`, `check_rls` 39 — SQL Editor'da 2 migratsiya ketma-ket qo'llanadi va `npm run check:rls` 39/39 tekshiriladi (hozircha `/xarita` da faqat yangi zonalar ko'rinadi; belgilar 6.5 da). Next: 6.5 xarita UI — ruxsatingiz bilan; keyin 6.6 havolalar + QR, 6.7 reliz, Faza 5 (Ship → 1.0.0).
 Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
 
 ## Open
