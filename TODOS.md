@@ -1,7 +1,7 @@
 ## Now
-Stage 6 (0.6.0): 6.1–6.6 done — 6.6 links (store page + catalog chip), access-point filter (`?access=`, 1-qavat «Kirish» / 2–4 «Lift») and QR demo (`/qr`, `public/qr`, `?qr=` → map_open payload) per `docs/DESIGN_6.6.md`; push pending at Stage 6 end.
-Deadline: 2026-12-27. Next: developer review of 6.6 → 6.7 map search → 6.8 release 0.6.0 → Phase 5 ship.
-Next: 6.7 only after the developer's OK.
+Stage 6 (0.6.0): 6.1–6.7 done — 6.7 map search (name/product/keyword→category, category filter, results panel; `docs/DESIGN_6.7.md`) and 6.6 review fixes (per-floor access defaults, route avoids the lift block); push pending at Stage 6 end.
+Deadline: 2026-12-27. Next: developer review of 6.7 → 6.8 release 0.6.0 (Lighthouse, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
+Next: 6.8 only after the developer's OK.
 
 ## Open
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21

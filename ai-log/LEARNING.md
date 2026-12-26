@@ -169,6 +169,14 @@
 - **Tekshiruv savoli:** Nega filtr holatini client state emas, URL parametrida saqlaymiz va `buildRoute` endi `entryKind` so'raydi?
 - **Holat:** needs review
 
+## 2026-12-26 — Xarita qidiruvi: token + mahsulot + kalit so'z→kategoriya (Stage 6.7)
+- **Faza / stage:** 4 (Stage 6.7)
+- **Qaror / vaziyat:** `lib/map-search.ts` — sof funksiya `matchMapStores`: tokenlar `normalizeSearch` bilan normallashtiriladi (lotin/kirill bir xil); avval do'kon nomi (`name_uz+name_ru`), keyin do'kon mahsulotlari nomlari, oxirida `KEYWORD_CATEGORIES` lug'ati (`tufli → poyabzal`...) bo'yicha kategoriya; `searchMapStores` 30 do'kon va ~120 mahsulotni olib JS da saralaydi; xarita sahifasida GET forma (`?q=&category=`), yon panelda natijalar ro'yxati.
+- **Nega:** kichik datasetda JS matching testlanadigan va tez; qidiruv butun katalog bo'yicha (foydalanuvchi qavatni bilmasligi mumkin), natija havolasi `/xarita?floor&store` orqali mavjud tanlov/yo'l oqimini qayta ishlatadi — yangi holat kodi kerak emas.
+- **Muqobil:** har token uchun SQL ILIKE (mahsulot bo'yicha fan-out so'rovlar), alohida natija kartasi (sahifa balandligi ortadi).
+- **Tekshiruv savoli:** Nega qidiruvni SQL da emas, `matchMapStores` sof funksiyasida qilamiz va natija nega `/xarita?floor&store` havolasi bilan ochiladi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

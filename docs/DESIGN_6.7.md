@@ -1,6 +1,6 @@
 # 6.7 UI/UX dizayn rejasi — xarita qidiruvi
 
-Sana: **2026-12-26** · Holat: **reja** (keyin shu hujjat bo'yicha bajariladi)
+Sana: **2026-12-26** · Holat: **bajarildi** (2026-12-26)
 Bog'liq: `docs/STAGES.md` 6.7 · `docs/DESIGN_6.6.md` (filtr/havola naqshlari) · TZ §2/§3/§8 (qidiruv → xarita)
 
 > Maqsad: xarita sahifasida do'kon **nomi**, **kategoriya** va **mahsulot/kalit so'z**
