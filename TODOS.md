@@ -1,10 +1,12 @@
 ## Now
 Phase 5 — Ship (1.0.0): `GET /health` + test, `docs/DEPLOY.md`, README jonli havola, VERSION 1.0.0, tag `v1.0.0` pushed; COSTS.md yangilandi (kunlik 12-24..12-26 + «Fazalar bo'yicha» jadval).
-Blocker: Vercel production deploy failed (`dc68e2c`, `dpl_2mhJPkJDRAEqdMZSdSe5VxuBcWk6`) — build log kerak (`npx vercel login` yoki Dashboard) → tuzatish → redeploy → `/health` 200.
+Blocker: Vercel deploy — sabab topildi: eski build statik preset bilan ketgan (`STATIC_BUILD_NO_OUT_DIR` — `dist` kutgan); sozlamalar endi Next.js + Node 22.x + Output default → REDEPLOY kerak → `/health` 200 tekshir.
 Deadline: 2026-12-27. Keyin: Phase 6 — Reflect (PORTFOLIO.md, ai-log/PROGRESS.md).
 
 ## Open
-- [ ] Vercel production deploy xatosi: `npx vercel login` → `npx vercel inspect dpl_2mhJPkJDRAEqdMZSdSe5VxuBcWk6 --logs` (yoki Dashboard → Deployments → Build Logs) → sababni tuzat → redeploy → `https://mall-portal-lake.vercel.app/health` 200 ekanini tasdiqla
+- [ ] Vercel redeploy: Deployments → failed deployment (c5b3c6f) → ⋯ → **Redeploy** (yoki push) → `https://mall-portal-lake.vercel.app/health` 200 ekanini tasdiqla; sabab: eski build statik preset bilan ketgan (STATIC_BUILD_NO_OUT_DIR), sozlamalar tuzatilgan (Next.js, Output "Next.js default", Node 22.x)
+- [ ] Topshirishdan oldin (deploy yashil bo'lgach): 2FA faktorlarini tozalash — `node scripts/reset_mfa.mjs superadmin@newmall.uz` va `node scripts/reset_mfa.mjs content@newmall.uz` (tekshiruvchi `/2fa` dagi yangi QR ni o'z TOTP ilovasi bilan ulaydi; sizning Ente Auth/kalitingiz kerak emas)
+- [ ] Topshirishda: 4 demo akkaunt login/parollarini topshirish kanalida yuborish (repo/README ga emas — OPEN_QUESTIONS #25): superadmin@, content@, tenant1@, tenant2@newmall.uz; parol = DEMO_PASSWORD
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Har sessiya oxirida `python scripts/log_cost.py` (COSTS.md: kunlik qatorlar + faza bloki yangilanadi)
 
