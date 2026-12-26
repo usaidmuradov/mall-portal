@@ -71,6 +71,8 @@ that prevents it next time. Newest first.
 
 - 2026-12-26 — `ai-log/COSTS.md` rows are snapshots: the 12-24 auto row was written mid-day ($0.1392, recomputed from the same Cline JSONs: $0.4183) and 12-25/12-26 rows are missing → Rule: run `python scripts/log_cost.py` at the very end of every session; a rerun rewrites the auto rows for the whole day.
 - 2026-12-26 — The Vercel production deploy has been failing since `4daf20a` while every local check passes, and the build log could not be read because the Vercel CLI was logged out → Rule: before a deploy phase, run `npx vercel login` and keep `npx vercel inspect <deployment> --logs` at hand; never debug a remote build blind.
+- 2026-12-26 — Two git commands run in parallel collided on `.git/index.lock`: the first `git add` ran, its commit failed, the next commit swallowed the staged files, and the `v1.0.0` tag was created on the old HEAD and pushed → Rule: run `git add`/`commit`/`tag`/`push` sequentially in one chain, and check `git log --decorate` + `git rev-parse "v1.0.0^{commit}"` before pushing a tag.
+
 
 <!--
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
