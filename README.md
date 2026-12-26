@@ -2,7 +2,7 @@
 
 <p align="center">
   Savdo markazi uchun onlayn portal: do'kon katalogi, interaktiv qavat xaritasi, aksiyalar, admin panel va ijarachi kabineti.<br>
-  <sub>Version 0.5.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
+  <sub>Version 0.6.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
 </p>
 
 <p align="center"><b>Live demo:</b> Faza 5 da qo'shiladi · <a href="#part-2-for-engineers">For engineers</a></p>
@@ -11,15 +11,28 @@
 
 # Part 1: the product
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Bosh sahifa](docs/screenshots/home.jpg) | ![Qavatlar xaritasi](docs/screenshots/xarita.jpg) |
+| **Bosh sahifa** — hero foto (desktopda video), qidiruv | **Qavatlar xaritasi** — tanlangan do'kon va kirishdan yo'l |
+| ![Do'konlar](docs/screenshots/dokonlar.jpg) | ![Do'kon sahifasi](docs/screenshots/dokon.jpg) |
+| **Do'konlar** — filtrlar va qidiruv | **Do'kon sahifasi** — mahsulot, narx, «Xaritada ko'rish» |
+| ![Aksiyalar](docs/screenshots/aksiyalar.jpg) | |
+| **Aksiyalar** — amaldagi takliflar | |
+
 ## Savdo markazida kerakli do'konni topish qiyin
 
 Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, qaysi do'kon qaysi qavatda ekani ma'lum emas, aksiyalar xaridorga yetib bormaydi. Ma'muriyatda tashrif va qidiruv statistikasi yo'q, ijarachilar o'z ma'lumotini yangilash uchun umumiy kanalga bog'liq.
 
 **newmall** — savdo markazining raqamli vitrinasi va navigatsiyasi: xaridor do'konni 3 ta bosishdan ko'p bo'lmagan qadamda topadi, qavat xaritasida joylashuvini ko'radi, aksiyalardan xabardor bo'ladi; ijarachi kabinetdan kontentni yangilaydi; admin moderatsiya qiladi va statistikani ko'radi.
 
-## Holat: Faza 4 (Build) — Stage 1–5 tayyor: 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0
+## Holat: Faza 4 (Build) — Stage 1–6 tayyor: 0.1.0 … 0.6.0
 
 Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0): auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 25 ta RLS tekshiruvi. Stage 4 (0.4.0) tayyor: ijarachi kabineti (do'kon ma'lumotlari, mahsulot/narx, aksiya takliflari → `change_requests`, holati va admin izohi ko'rinadi), `/admin/moderatsiya` (tasdiq — payload qayta tekshirilib qo'llanadi; rad — sabab bilan; do'kon va mahsulot tahririda «eski → yangi» farq hamda mahsulot nomi; audit), 6 ta analytics voqeasi UI dan yuboriladi (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`), `/admin/analitika` (24 soat / 7 kun / 30 kun: turlar kesimi, eng faol do'konlar, eng ko'p qidirilganlar) va email orqali foydalanuvchi taklif qilish (`/admin/foydalanuvchilar`: email + ism + rol → Supabase `inviteUserByEmail` → ijarachi `/parol` sahifasida o'z parolini o'rnatadi; kutilayotgan taklif «Taklif yuborilgan» belgisi bilan). 2026-12-23 ko'rigidan keyin: `/admin/foydalanuvchilar` ikki bo'limga bo'lindi — taklif formasi + takliflar tarixi (kutilmoqda / qabul qilingan) va joriy foydalanuvchilar (doim superadmin → kontent menejer → ijarachilar tartibida); band do'kon boshqa ijarachiga tanlanmaydi. `/parol` sessiyani taklif qilingan akkauntga o'rnatadi (kirgan admin akkauntiga emas), parol maydonlarida ko'z ikonkasi bor; analitikada faollik diagrammasi, ulushlar, aloqa konversiyasi va qavatlar kesimi qo'shildi. Stage 5 (0.5.0) tayyor: 5.1 — admin 2FA (TOTP, Supabase MFA; `/2fa`, aal2 guardlari), 5.2 — rate limiting (`/api/events` 30/daqiqa/IP, login 10/10 daqiqa IP+email, `/api/suggest` 60/daqiqa/IP; Postgres `rate_limits` + `hit_rate_limit()`), 5.3 — CSV import (`/admin/import`: do'konlar va mahsulotlar; o'z RFC 4180 parseri, avval hammasini tekshirib keyin yozish), 5.4 — Lighthouse mobile: Performance 90–93, Accessibility 100 (eager reveal, kontrast, skip-link, label-in-name), 5.5 — independent xavfsizlik review (`docs/SECURITY_REVIEW.md`: faol do'kon uchun RLS siyosati, xavfsizlik headerlari, `/api/events` 2 KB body chegarasi, qabul qilingan risklar), 5.6 — to'liq tekshiruv (101 test, 32 RLS tekshiruvi) va README. Keyingi qadam: Faza 5 — deploy (1.0.0).
+
+Stage 6 (0.6.0) — media va xarita: 6.1 — rasmlar (`media` Storage bucket + RLS, `next/image`, seed muqovalar `public/images/`, gradient fallback); 6.2 — admin rasm yuklash (do'kon coveri, aksiya, mahsulot, import `image_url`); 6.3 — ijarachi rasm yuklashi moderatsiya orqali; 6.4 — `floor_features` jadvali (kirish, zinapoya, eskalator, lift, WC, parkovka, atrium, koridor) + 4 qavat plani 800×500 to'rida qayta chizilgan; 6.5 — xarita UI redesign (slab + devor, koridor/atrium, feature bloklari, do'kon rasmlari klipPath bilan, kategoriya aksenti, tanlangan do'kon, legenda, tez tanlash); 6.6 — do'kon sahifasi va katalogdan «Xaritada ko'rish», **kirish nuqtasi filtri** (Kirish/Lift/Eskalator/Zinapoya — yo'l eng yaqin nuqtadan), `/qr` demo sahifasi (9 QR SVG, `?qr=` → qavat + nuqta + «Siz shu yerdasiz»); 6.7 — **xarita qidiruvi**: nom, mahsulot va kalit so'z→kategoriya lug'ati («tufli» → poyabzal do'konlari), yozayotganda jonli natijalar, kategoriya filtri; 6.8 — **bosh sahifa**: hero foto + qisqa video (desktop, `prefers-reduced-motion`), kategoriya kartochkalari do'kon soni bilan, tashrif strip (ochiq/yopiq holat, ish vaqti, manzil, telefon), kunlik 6 do'kon kartochkasi, mashhur qidiruvlar; 3–4-qavat bo'sh slotlari «O'yin maydoni» va «Dam olish zonasi» bloklari bilan to'ldirildi. Dizayn rejalari: `docs/DESIGN_6.6.md`, `docs/DESIGN_6.7.md`, `docs/DESIGN_6.8.md`.
 
 ### Demo akkauntlar (Stage 3)
 
@@ -36,12 +49,13 @@ Admin akkauntlar (`superadmin@newmall.uz`, `content@newmall.uz`) uchun **2FA (TO
 
 ## Nima qila oladi (docs/PRD.md §5)
 
-- Do'kon topish: kategoriya, qavat yoki lotin/kirill qidiruv.
-- Interaktiv qavat xaritasi (inline SVG + svg-pan-zoom), tanlangan do'kon rang bilan ajraladi.
-- Do'kon kartochkasi: mahsulot/narx ro'yxati, ish vaqti, telefon, Telegram.
+- Do'kon topish: kategoriya, qavat yoki lotin/kirill qidiruv; xaritada nom, mahsulot va kalit so'z bo'yicha jonli qidiruv.
+- Interaktiv qavat xaritasi (inline SVG + svg-pan-zoom): 4 qavat, koridor/atrium, xizmat bloklari (kirish, zinapoya, eskalator, lift, WC, parkovka, o'yin maydoni, dam olish zonasi), do'kon rasmlari va kategoriya aksenti; tanlangan do'konga **kirish nuqtasidan yo'l** (Kirish / Lift / Eskalator / Zinapoya filtri), QR orqali ochish (`/qr`, `?qr=`).
+- Do'kon kartochkasi: rasm, mahsulot/narx ro'yxati, ish vaqti, telefon, Telegram, «Xaritada ko'rish».
+- Bosh sahifa: hero foto (+ desktopda qisqa video), kategoriya kartochkalari do'kon soni bilan, ochiq/yopiq holat va manzil strip'i, kunlik 6 do'kon, mashhur qidiruvlar.
 - Aksiyalar bo'limi: muddati o'tganlari avtomatik yashiriladi.
-- Ijarachi kabineti: o'z do'koni, mahsulot/narx va aksiya taklifi (admin tasdig'i bilan).
-- Admin panel: do'konlar, qavatlar, kategoriyalar, aksiyalar, moderatsiya, rollar, audit jurnali, CSV import (`/admin/import`).
+- Ijarachi kabineti: o'z do'koni, mahsulot/narx, rasm va aksiya taklifi (admin tasdig'i bilan).
+- Admin panel: do'konlar (rasm bilan), qavatlar, kategoriyalar, aksiyalar, moderatsiya, rollar, audit jurnali, CSV import (`/admin/import`).
 - Analitika: 6 voqea (qidiruv, kartochka, aloqa, aksiya, xarita, qavat) — kun/hafta/oy.
 - Ikki til: o'zbek (lotin, standart) va rus; 2FA admin rollarga.
 
@@ -51,10 +65,12 @@ Admin akkauntlar (`superadmin@newmall.uz`, `content@newmall.uz`) uchun **2FA (TO
 
 ## How it fits together
 
-- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/login`, `/parol`, `/2fa`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, moderatsiya, analitika, foydalanuvchilar, CSV import) va `/kabinet` (ijarachi)
-- `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `csv.ts` (RFC 4180 parser), `map.ts`, `promos.ts`, `auth.ts` + `auth/` (sessiya, 2FA qoidalari, actionlar), `rate-limit.ts` + `rate-limit/` (Stage 5.2 cheklovlari), `admin/` (validatsiya, import, audit, so'rovlar, actionlar)
+- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/qr`, `/login`, `/parol`, `/2fa`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, moderatsiya, analitika, foydalanuvchilar, CSV import) va `/kabinet` (ijarachi)
+- `components/` — `HomeHero` + `HeroVideo`, `VisitStrip`, `StoreCard`, `PromoCard`, `SearchBox`, `FilterSelect`, `Reveal`, `MapExplorer`, `FloorMap`, `MapAccessFilter`, `MapFloorSwitch`, `Header`/`Footer` (`admin/` va `map/` ichki komponentlar)
+- `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `csv.ts` (RFC 4180 parser), `map.ts` (xarita geometriyasi, yo'l, legenda), `map-search.ts` (xarita qidiruvi), `media.ts` (rasm yuklash qoidalari), `hours.ts`, `home.ts`, `contact.ts`, `public-assets.ts`, `promos.ts`, `auth.ts` + `auth/`, `rate-limit.ts` + `rate-limit/`, `admin/`, `tenant/`
+- `public/` — `images/stores` (30 do'kon muqovasi), `images/mall` (hero foto), `video/hero.mp4`, `qr/` (9 QR SVG)
 - `proxy.ts` — Next.js 16 Proxy: Supabase sessiya cookie'sini yangilaydi
-- `supabase/migrations/` — sxema + RLS; `supabase/seed.sql` + `supabase/seed_more.sql` — demo ma'lumot
+- `supabase/migrations/` — sxema + RLS + xarita ma'lumotlari; `supabase/seed.sql` + `supabase/seed_more.sql` — demo ma'lumot; `scripts/gen_qr.mjs` — QR generatori; `scripts/db_exec.mjs` — SQL faylni terminaldan qo'llash
 - Batafsil: `docs/ARCHITECTURE.md` · Dizayn qoidalari: `docs/DESIGN.md`
 
 ## Run it locally
@@ -66,11 +82,11 @@ npm run dev            # http://localhost:3000
 node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan; mavjudlarining parolini ham tiklaydi)
 ```
 
-Baza: Supabase Dashboard → SQL Editor'da `supabase/migrations/20261219000001_init.sql`, `20261219000002_grants.sql`, `supabase/seed.sql`, `supabase/seed_more.sql`, `20261223000001_store_tenants_one_tenant.sql`, `20261223000002_rate_limits.sql`, `20261224000001_active_store_content_rls.sql` ni ketma-ket ishga tushiring (oxirgi uchtasi: bitta do'kon — bitta ijarachi, rate limiting hisoblagichi, nofaol do'kon mahsulot/aksiyalarini anondan yashirish).
+Baza: avval `supabase/migrations/20261219000001_init.sql` va `20261219000002_grants.sql`, keyin `supabase/seed.sql` va `supabase/seed_more.sql`, so'ng `supabase/migrations/` dagi qolgan fayllarni nomi tartibida (oxirgisi — `20261226000001_amenity_features.sql`) ishga tushiring. SQL Editor o'rniga terminaldan: `node scripts/db_exec.mjs <fayl.sql>` (har biri bitta tranzaksiyada).
 
 Tekshiruvlar: `npm test` (Vitest, 142 test) · `npm run check:rls` (39 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
-Lighthouse (mobile, lokal `next start`): Performance 90–93 · Accessibility 100 · Best-practices 100 · SEO 100 — `/`, `/dokonlar`, `/dokonlar/nur-moda`, `/xarita`, `/aksiyalar` (Stage 5.4).
+Lighthouse (mobile, lokal `next start`, Lighthouse 12.6.1, 2026-12-26): Performance 82–85 (`/`) · 79–83 (`/dokonlar`) · 87–90 (`/dokonlar/nur-moda`) · 77–80 (`/xarita`) · 83–88 (`/aksiyalar`); Accessibility 100 · Best-practices 96–100 · SEO 100 · CLS 0. Eslatma: raqamlar mashina yuklamasiga qarab o'zgaradi (TBT), o'lchov ishlab turgan dev mashinada olingan (Stage 5.4: 90–93 tinchroq muhitda edi). Stage 6.9 optimizatsiyasi: hero videosi faqat desktopda mount (`HeroVideo`), xarita rasmlari 256w thumbnail, katalogning birinchi kartasi SSR `is-in` + `fetchPriority=high`, xarita so'rovlari bitta Supabase bosqichida.
 
 Xavfsizlik: 2FA (TOTP) admin rollarga, rate limiting, xavfsizlik headerlari (`next.config.ts`), `/api/events` 2 KB body chegarasi, 39 RLS tekshiruvi; independent review natijasi — [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
 

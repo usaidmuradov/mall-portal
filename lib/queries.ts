@@ -469,31 +469,32 @@ export async function getTenantStores(
   });
 }
 
-/** Zones of one floor with their active store (for the SVG map). */
+/**
+ * Zones of one floor with their active store (for the SVG map). One request:
+ * the floor row embeds its zones (Stage 6.9 perf — the old floor-id lookup
+ * added a Supabase round-trip and ~0.4 s of TTFB on /xarita).
+ */
 export async function getFloorZones(
   lang: Lang,
   floorNumber: number,
 ): Promise<MapZoneInput[]> {
   const supabase = await createClient();
 
-  const { data: floor, error: floorError } = await supabase
+  const { data, error } = await supabase
     .from("floors")
-    .select("id")
+    .select(
+      "zones(code, polygon, stores(slug, name_uz, name_ru, is_active, photo_url, category:categories(slug, name_uz, name_ru)))",
+    )
     .eq("number", floorNumber)
     .maybeSingle();
-  if (floorError) throw new Error(`map floor: ${floorError.message}`);
-  if (!floor) return [];
-
-  const { data, error } = await supabase
-    .from("zones")
-    .select(
-      "code, polygon, stores(slug, name_uz, name_ru, is_active, photo_url, category:categories(slug, name_uz, name_ru))",
-    )
-    .eq("floor_id", floor.id)
-    .order("code");
   if (error) throw new Error(`map zones: ${error.message}`);
+  if (!data) return [];
 
-  return (data ?? []).map((row) => {
+  const rows = [...(data.zones ?? [])].sort((a, b) =>
+    String(a.code).localeCompare(String(b.code)),
+  );
+
+  return rows.map((row) => {
     const rawStore = row.stores;
     const storeRow = Array.isArray(rawStore) ? rawStore[0] : rawStore;
     const category = storeRow ? first(storeRow.category) : null;
@@ -534,30 +535,30 @@ export async function getStoreFloor(slug: string): Promise<number | null> {
   return floor ? (floor.number as number) : null;
 }
 
-/** Non-store objects of one floor plan (Stage 6.4: `floor_features`). */
+/**
+ * Non-store objects of one floor plan (Stage 6.4: `floor_features`). One
+ * request via the floor embed (Stage 6.9 perf, same as `getFloorZones`).
+ */
 export async function getFloorFeatures(
   lang: Lang,
   floorNumber: number,
 ): Promise<MapFeatureInput[]> {
   const supabase = await createClient();
 
-  const { data: floor, error: floorError } = await supabase
+  const { data, error } = await supabase
     .from("floors")
-    .select("id")
+    .select("floor_features(kind, label_uz, label_ru, polygon, sort_order, id)")
     .eq("number", floorNumber)
     .maybeSingle();
-  if (floorError) throw new Error(`features floor: ${floorError.message}`);
-  if (!floor) return [];
-
-  const { data, error } = await supabase
-    .from("floor_features")
-    .select("kind, label_uz, label_ru, polygon")
-    .eq("floor_id", floor.id)
-    .order("sort_order")
-    .order("id");
   if (error) throw new Error(`map features: ${error.message}`);
+  if (!data) return [];
 
-  return (data ?? []).map((row) => ({
+  const rows = [...(data.floor_features ?? [])].sort(
+    (a, b) =>
+      Number(a.sort_order) - Number(b.sort_order) || Number(a.id) - Number(b.id),
+  );
+
+  return rows.map((row) => ({
     kind: row.kind as FeatureKind,
     label: pick(lang, row.label_uz as string | null, row.label_ru as string | null),
     polygon: row.polygon as string,

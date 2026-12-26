@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
 import Link from "next/link";
 
+import HeroVideo from "@/components/HeroVideo";
 import Reveal from "@/components/Reveal";
 import SearchBox from "@/components/SearchBox";
 import SearchEventTracker from "@/components/SearchEventTracker";
@@ -80,21 +81,7 @@ export default function HomeHero({
               className={`absolute inset-0 size-full object-cover ${IMAGE_FILTER}`}
             />
           </picture>
-          {hasVideo && (
-            <video
-              className={`hero-video absolute inset-0 hidden size-full object-cover md:block ${IMAGE_FILTER}`}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster="/images/mall/hero.jpg"
-              aria-hidden="true"
-              tabIndex={-1}
-            >
-              <source src="/video/hero.mp4" type="video/mp4" />
-            </video>
-          )}
+          {hasVideo && <HeroVideo />}
           <div aria-hidden="true" className="absolute inset-0 bg-ink/60" />
           <div
             aria-hidden="true"

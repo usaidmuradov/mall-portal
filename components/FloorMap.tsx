@@ -49,6 +49,16 @@ const CORRIDOR = "#e1ded5";
 const INK = "#0a0a0a";
 
 /**
+ * Thumbnail for a map zone (Stage 6.9 performance pass): raw store photos are
+ * 1200×800 (150–280 KB each) and a floor with 8 zones pulled ~1.7 MB on
+ * mobile. A map block only needs a small image, so it is served through the
+ * next/image optimizer at 256w (~10–15 KB webp).
+ */
+function mapPhotoHref(photoUrl: string): string {
+  return `/_next/image?url=${encodeURIComponent(photoUrl)}&w=256&q=75`;
+}
+
+/**
  * Route start for the chosen access filter (Stage 6.6): the nearest feature
  * of that kind to the store (two stairs on a floor → the closer one). Falls
  * back to the pre-6.6 order when the floor has no such kind.
@@ -596,7 +606,7 @@ export default function FloorMap({
                 )}
                 {zone.href && zone.photoUrl !== "" && (
                   <image
-                    href={zone.photoUrl}
+                    href={mapPhotoHref(zone.photoUrl)}
                     x={b.minX + 6}
                     y={b.minY + 6}
                     width={b.width - 12}

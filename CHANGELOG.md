@@ -17,6 +17,39 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-26 — Stage 6: media, map redesign, links/QR, map search and home page (0.6.0)
+Source: Stage 6 plan (docs/STAGES.md 6.1–6.9; design plans docs/DESIGN_6.6.md, DESIGN_6.7.md, DESIGN_6.8.md)
+
+### Added
+- Media (6.1): Supabase Storage `media` bucket (public read; admin all; tenant only own store folder) with Storage RLS, `lib/media.ts` (mime/size/URL whitelist) + tests, `products.image_url` migration, `next/image` remotePatterns, store covers with gradient fallback, seed images in `public/images/`, Storage checks in `check:rls`.
+- Admin and tenant image flows (6.2–6.3): store cover, promo image and product image upload in admin (audit, CSV import `image_url`); tenant uploads go through `change_requests` (zod allowlist, URL whitelist) and are applied on moderation approval.
+- Map data (6.4): `floor_features` table + RLS + seed; floor plan redrawn on one 800×500 grid; `lib/map.ts` helpers + tests.
+- Map UI redesign (6.5): contrast slab + wall, corridor/atrium fills, feature blocks with inline icons and DB labels, store zones with clipped photos and category accent, selected store (ink fill, auto-focus, card), legend, quick-pick chips.
+- Links, access filter and QR (6.6): «Xaritada ko'rish» on the store page and catalog card; access-point filter (Kirish / Lift / Eskalator / Zinapoya; floor 1 defaults to the entrance, floors 2–4 to the lift; route starts at the nearest feature of that kind); `/qr` demo page with 9 QR SVGs (`public/qr/`, `scripts/gen_qr.mjs`); `?qr=` opens the map at that floor/point with the «Siz shu yerdasiz» ring and a `qr` field in the `map_open` event.
+- Map search (6.7): `/xarita` search form + category filter; matches store name (Latin/Cyrillic), product names and a keyword→category dictionary («tufli» → shoe stores); results are live while typing (index loaded once, ranked in the browser); result links open the store on its floor with the route; «Tozalash».
+- Home page (6.8): hero photo (2000×1125) + mobile crop (900×1125) + short background video (desktop only, `prefers-reduced-motion` aware), popular search chips, visit strip (open/closed by Tashkent time, hours, address, phone, map link), category cards with store counts, six daily store cards, six new i18n keys (uz/ru).
+- Amenity features (6.8 addendum): `playground` (floor 3, «O'yin maydoni») and `lounge` (floor 4, «Dam olish zonasi») fill the open 8th slot on floors 3–4 (`20261226000001_amenity_features.sql`; `FEATURE_KINDS` 8→10, two `FeatureIcon` glyphs, test).
+- Docs: design plans `docs/DESIGN_6.6.md`, `docs/DESIGN_6.7.md`, `docs/DESIGN_6.8.md`; homepage benchmark in `docs/RESEARCH.md` §8; README screenshots in `docs/screenshots/`.
+
+### Changed
+- `lib/queries.ts`: `getHomeCategories` (category + active store count), `getMapSearchIndex` (all active stores + product names), floor zones/features fetched in one request via the floor embed (6.9).
+- `FilterSelect` gained a controlled `onChange` mode (map category filter); `SearchBox` renders its own monochrome clear button and hides the native blue `::-webkit-search-cancel-button`; the hero form now sets dark text and caret on the white pill and a white focus ring.
+- `StoreCard` with `eager` renders `is-in` from the server and sets `fetchPriority="high"`; the catalog uses it for the first card only (6.9 LCP).
+- Hero video mounts only on desktop viewports with motion allowed (`HeroVideo`, 6.9); map zone photos are served as 256w optimizer thumbnails (a floor's images drop from ~1.7 MB to ~80 KB).
+- `next.config.ts`: `allowedDevOrigins` updated to the current LAN IP (phone testing hydrates only when the dev origin is listed).
+- Tests 101 → 142; `check:rls` 32 → 39 checks.
+
+### Fixed
+- Floor switching no longer carries the resolved default `?access=lift` to floor 1 — each floor keeps its own default.
+- Escalator / right-stairs routes no longer run under the lift block (route steps out to lane x = 700).
+- Map search results appeared only on submit — now live while typing, and result links keep `&q=&category=`.
+- Home hero: typed text and caret were white on the white pill; the native search clear «×» was blue.
+- Map layout polish migrations `20261225000003`–`20261225000006` (atrium gap, centred service blocks, entrance aisle).
+
+### Removed
+- `exit` and `info` feature kinds dropped from the map data and icons (6.5 review).
+- Hero bottom fade added after the 6.8 review, then removed on developer feedback (hero restored to its previous state).
+
 ## 2026-12-24 — Stage 5: 2FA, rate limiting, CSV import, Lighthouse pass and security review (0.5.0)
 Source: Stage 5 plan (docs/STAGES.md 5.1–5.6)
 

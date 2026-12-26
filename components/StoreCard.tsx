@@ -31,17 +31,22 @@ export default function StoreCard({
 }: {
   store: StoreListItem;
   t: Dictionary;
-  /** First row cards: load the cover eagerly so it can be the LCP image. */
+  /**
+   * Above-the-fold LCP card (Stage 6.9): render `is-in` from the server and
+   * load the cover eagerly with high priority — the photo can paint before
+   * hydration, so the reveal animation no longer delays LCP.
+   */
   eager?: boolean;
 }) {
   const cardRef = useRef<HTMLLIElement | null>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(eager);
   const [imageFailed, setImageFailed] = useState(false);
 
   // One observer per card (same as PromoCard): each card rises when it enters
   // the viewport while scrolling — the old list-level `immediate` reveal played
   // at mount, while the grid was still below the fold (docs/lessons.md 2026-12-24).
   useEffect(() => {
+    if (eager) return;
     const node = cardRef.current;
     if (!node) return;
     if (typeof IntersectionObserver === "undefined") {
@@ -62,7 +67,7 @@ export default function StoreCard({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [eager]);
 
   return (
     <li
@@ -76,6 +81,7 @@ export default function StoreCard({
             alt=""
             fill
             loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : undefined}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover [filter:saturate(.55)_contrast(1.02)]"
             onError={() => setImageFailed(true)}

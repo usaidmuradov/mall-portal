@@ -52,13 +52,35 @@ export default async function MapPage({
   const selectedStore = single(params.store).trim();
   const qrTarget = parseQrId(single(params.qr));
 
-  const floors = await getFloors(lang);
+  // The candidate floor is known before the floors list arrives (explicit
+  // `floor`, else the QR floor, else the lowest demo floor 1), so the
+  // floor-dependent queries run in parallel with `getFloors` — one Supabase
+  // round-trip in the common case (Stage 6.9 perf: it trims /xarita TTFB).
+  // When the resolved floor differs (store floor, invalid floor), the map
+  // data is fetched again for the right floor below.
+  const candidateFloor = Number.isInteger(requestedFloor)
+    ? requestedFloor
+    : (qrTarget?.floor ?? 1);
+
+  const [
+    floors,
+    categories,
+    searchIndex,
+    storeFloor,
+    candidateZones,
+    candidateFeatures,
+  ] = await Promise.all([
+    getFloors(lang),
+    getCategories(lang),
+    getMapSearchIndex(lang),
+    selectedStore !== "" ? getStoreFloor(selectedStore) : Promise.resolve(null),
+    getFloorZones(lang, candidateFloor),
+    getFloorFeatures(lang, candidateFloor),
+  ]);
   const floorNumbers = floors.map((floor) => floor.number);
   // `?store=slug` without a valid floor opens the store's own floor (unknown
   // slug highlights nothing); a QR id names its floor too; an explicit valid
   // floor wins so the tabs keep working.
-  const storeFloor =
-    selectedStore !== "" ? await getStoreFloor(selectedStore) : null;
   const qrFloor =
     qrTarget !== null && floorNumbers.includes(qrTarget.floor)
       ? qrTarget.floor
@@ -66,16 +88,16 @@ export default async function MapPage({
   const floorNumber = floorNumbers.includes(requestedFloor)
     ? requestedFloor
     : (qrFloor ?? storeFloor ?? floorNumbers[0] ?? 1);
+  const sameFloor = floorNumber === candidateFloor;
+  const zoneRows = sameFloor
+    ? candidateZones
+    : await getFloorZones(lang, floorNumber);
+  const featureRows = sameFloor
+    ? candidateFeatures
+    : await getFloorFeatures(lang, floorNumber);
 
   const searchQuery = single(params.q).trim();
   const searchCategory = single(params.category).trim();
-
-  const [zoneRows, featureRows, categories, searchIndex] = await Promise.all([
-    getFloorZones(lang, floorNumber),
-    getFloorFeatures(lang, floorNumber),
-    getCategories(lang),
-    getMapSearchIndex(lang),
-  ]);
   const zones = buildMapZones(zoneRows, selectedStore);
   const features = buildMapFeatures(featureRows);
   const initialSelectedSlug = zones.some(

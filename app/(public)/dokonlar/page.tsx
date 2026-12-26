@@ -143,7 +143,7 @@ export default async function CatalogPage({
           className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {stores.map((store, index) => (
-            <StoreCard key={store.id} store={store} t={t} eager={index < 3} />
+            <StoreCard key={store.id} store={store} t={t} eager={index === 0} />
           ))}
         </ul>
       )}

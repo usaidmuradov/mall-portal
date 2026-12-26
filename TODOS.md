@@ -1,7 +1,6 @@
 ## Now
-Stage 6 (0.6.0): 6.1–6.8 done + review fixes + 6.8 addendum (floors 3–4 open slots → `playground` / `lounge` amenity features); 360px visual check with the developer pending.
-Deadline: 2026-12-27. Next: developer check/OK → 6.9 release 0.6.0 (Lighthouse mobile re-measure, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
-Push pending at Stage 6 end.
+Stage 6 (0.6.0) done: 6.9 release completed — Lighthouse re-measured with perf fixes, README + screenshots, CHANGELOG, VERSION 0.6.0, local tag `v0.6.0` (push pending developer).
+Deadline: 2026-12-27. Next: Phase 5 — Ship (Vercel deploy, `docs/DEPLOY.md` with rollback steps, VERSION 1.0.0).
 
 ## Open
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
@@ -25,3 +24,4 @@ Push pending at Stage 6 end.
 - [x] 4. Build — Stage 5: admin 2FA (TOTP), rate limiting (Postgres), CSV import, Lighthouse mobile pass (perf 90–93, a11y 100), independent security review (RLS active-store policies, headers, `/api/events` 413), 101 tests, 32 RLS checks; released and tagged locally v0.5.0 (push pending developer) (0.5.0)
 - [x] 4. Build: all five stages released — 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0 (0.5.0)
 - [x] Stage 5 + Phase 4 pushed to origin: `main` (20 commits) + tag `v0.5.0`; Phase 4 costs in `ai-log/COSTS.md` (0.5.0)
+- [x] 4. Build — Stage 6: media + Storage RLS, admin/tenant uploads, floor_features + map redesign, links/access filter/QR demo, live map search, home page (hero photo+video, counts, strip, daily stores, chips), amenity features, design plans 6.6/6.7/6.8, 142 tests, 39 RLS checks, Lighthouse re-measured with perf fixes; released and tagged locally v0.6.0 (push pending developer) (0.6.0)
