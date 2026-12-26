@@ -9,24 +9,31 @@ every session's usage locally:
 with metadata.totalCost, tokensIn, tokensOut, cacheReads and the model name.
 This script keeps only sessions whose workspace_root is this repository, takes
 the per-request metrics (ts + cost + tokens) from the messages files (deduped
-by ts, because continued sessions repeat the whole history) and writes one
-auto row per local request day into ai-log/COSTS.md, then recomputes the
-**Jami:** totals line.
+by ts, because continued sessions repeat the whole history) and writes:
+
+1. one auto row per local request day in the daily table, then recomputes the
+   **Jami:** totals line at the bottom;
+2. the «Fazalar bo'yicha» block (between the phases markers): the same
+   deduplicated requests grouped by PHASE_SPANS (local time), so every phase
+   (1-2, 3, 4, 5, ...) gets its own time, tokens and cost. Both views must add
+   up to the same total — the script warns when they do not.
 
 Run it at the end of a session (also part of the end-of-session check):
-    python3 scripts/log_cost.py --phase 1
+    python3 scripts/log_cost.py
 
 Options:
-    --phase N            phase label for the newest day's row
-    --hours H            override the time in hours for the newest day's row (what the developer says)
-    --sessions-dir DIR   override the Cline sessions directory
+    --phase LABEL         override the phase label of the newest day's row
+    --hours H             override the time in hours for the newest day's row (what the developer says)
+    --phase-hours H       override the time in hours for the last (open) phase (what the developer says)
+    --sessions-dir DIR    override the Cline sessions directory
 
 It never reads API keys or .env, makes no network requests, and never invents
 numbers: a day without requests for this repo gets no row. Time comes from
 the journal entries: gaps longer than 1 hour count as breaks and are skipped;
-if no working gap remains the cell says "unknown" unless --hours is given.
-Manual rows (no "auto:" mark) are never overwritten and may repeat a date
-(e.g. a day split between two phases: 2026-12-19 3 and 4).
+if no working gap remains the cell says "unknown" unless --hours/--phase-hours
+is given. Manual rows (no "auto:" mark) are never overwritten and may repeat a
+date (e.g. a day split between two phases: 2026-12-19 3 and 4). Phase
+boundaries live in PHASE_SPANS — append one line when the next phase starts.
 """
 import argparse
 import datetime as dt
@@ -44,6 +51,16 @@ AUTO_MARK = "auto: scripts/log_cost.py"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PROVIDERS = {"openrouter": "OpenRouter", "anthropic": "Anthropic", "openai": "OpenAI", "gemini": "Gemini"}
 SOURCES = {"vscode": "VS Code", "cli": "CLI", "sdk": "SDK"}
+PHASE_SPANS = [
+    # (label, name, start, end) in LOCAL time; None = open-ended on that side.
+    # Append a line when the next phase starts (the Phase 5 end is the Phase 6 start).
+    ("1-2", "Brainstorm + Research", None, dt.datetime(2026, 12, 19, 0, 0, 0)),
+    ("3", "Planning", dt.datetime(2026, 12, 19, 0, 0, 0), dt.datetime(2026, 12, 19, 7, 21, 25)),
+    ("4", "Build (Stage 1-6)", dt.datetime(2026, 12, 19, 7, 21, 25), dt.datetime(2026, 12, 26, 16, 46, 41)),
+    ("5", "Ship", dt.datetime(2026, 12, 26, 16, 46, 41), None),
+]
+PHASE_MARK_START = "<!-- phases:start -->"
+PHASE_MARK_END = "<!-- phases:end -->"
 
 
 def norm_path(value: str) -> str:
@@ -161,6 +178,148 @@ def journal_hours(date: str):
     if minutes <= 0:
         return None
     return max(0.1, round(minutes / 60, 1))
+
+
+def phase_of(moment: dt.datetime):
+    """(label, name) of the PHASE_SPANS entry that contains a local datetime."""
+    for label, name, start, end in PHASE_SPANS:
+        if (start is None or moment >= start) and (end is None or moment < end):
+            return label, name
+    return "?", "?"
+
+
+def day_phase_label(requests) -> str:
+    """Phase label(s) of one local day's requests, e.g. "4" or "4-5"."""
+    labels = []
+    for request in requests:
+        label, _ = phase_of(dt.datetime.fromtimestamp(request["ts"] / 1000))
+        if label not in labels:
+            labels.append(label)
+    return "-".join(labels)
+
+
+def all_journal_entries():
+    """Every `## HH:MM` heading of ai-log/sessions/YYYY-MM-DD.md as a local datetime."""
+    entries = []
+    for path in sorted(JOURNAL_DIR.glob("*.md")):
+        m = re.match(r"^(\d{4}-\d{2}-\d{2})\.md$", path.name)
+        if not m:
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            t = re.match(r"^##\s+(\d{1,2}):(\d{2})", line.strip())
+            if t:
+                entries.append(dt.datetime.fromisoformat(
+                    f"{m.group(1)}T{int(t.group(1)):02d}:{t.group(2)}:00"))
+    return sorted(entries)
+
+
+def span_hours(entries, start, end):
+    """Active hours between journal entries inside [start, end) — the journal_hours rule."""
+    inside = [t for t in entries
+              if (start is None or t >= start) and (end is None or t < end)]
+    if len(inside) < 2:
+        return None
+    minutes = 0
+    for prev, cur in zip(inside, inside[1:]):
+        gap = (cur - prev).total_seconds() / 60.0
+        if 0 <= gap <= MAX_BREAK_MIN:
+            minutes += gap
+    if minutes <= 0:
+        return None
+    return max(0.1, round(minutes / 60, 1))
+
+
+def span_period(start, end) -> str:
+    if start is None:
+        return f"– {end:%m-%d %H:%M}"
+    if end is None:
+        return f"{start:%m-%d %H:%M} → hozir"
+    if start.date() == end.date():
+        return f"{start:%m-%d %H:%M}–{end:%H:%M}"
+    return f"{start:%m-%d %H:%M} → {end:%m-%d %H:%M}"
+
+
+def render_phase_block(requests, entries, open_phase_hours=None):
+    """(lines, total_cost) of the «Fazalar bo'yicha» block, markers included."""
+    lines = [
+        PHASE_MARK_START,
+        "## Fazalar bo'yicha",
+        "",
+        "> `scripts/log_cost.py` hisoblaydi: `ts` bo'yicha takrorlarsiz so'rovlar (kunlik jadval "
+        "bilan bir xil manba) faza chegaralari bo'yicha yig'iladi; vaqt — jurnal usuli "
+        "(ketma-ket yozuvlar orasidagi ≤60 daqiqalik oraliqlar). Yig'indi kunlik jadvalning "
+        "`**Jami:**` qatoriga teng bo'lishi kerak.",
+        "",
+        "| Faza | Davr | So'rovlar | Vaqt (soat) | Tokenlar (in / out) | Cache (o'qish) | Narx ($) | Izoh |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    tot = {"n": 0, "hours": 0.0, "tin": 0, "tout": 0, "cache": 0, "cost": 0.0}
+    hours_known = True
+    for label, name, start, end in PHASE_SPANS:
+        inside = [
+            r for r in requests
+            if (start is None or dt.datetime.fromtimestamp(r["ts"] / 1000) >= start)
+            and (end is None or dt.datetime.fromtimestamp(r["ts"] / 1000) < end)
+        ]
+        cost = sum(r["cost"] for r in inside)
+        tin = sum(r["tokens_in"] for r in inside)
+        tout = sum(r["tokens_out"] for r in inside)
+        cache = sum(r["cache_reads"] for r in inside)
+        hours = span_hours(entries, start, end)
+        if end is None and open_phase_hours is not None:
+            hours = open_phase_hours
+        notes = []
+        if end is None:
+            notes.append("ochiq — davom etmoqda")
+        if hours is None:
+            hours_known = False
+            if inside:
+                notes.append("jurnalda ≥2 yozuv yo'q")
+        hours_cell = f"{hours:.1f}" if hours is not None else "unknown"
+        lines.append(
+            f"| {label} {name} | {span_period(start, end)} | {len(inside):,} | {hours_cell} | "
+            f"{tin:,} / {tout:,} | {cache:,} | ${cost:.4f} | {'; '.join(notes)} |")
+        tot["n"] += len(inside)
+        tot["tin"] += tin
+        tot["tout"] += tout
+        tot["cache"] += cache
+        tot["cost"] += cost
+        if hours is not None:
+            tot["hours"] += hours
+    total_hours = f"{tot['hours']:.1f}" if hours_known else f"{tot['hours']:.1f} + unknown"
+    lines.append(
+        f"| **Jami** | | {tot['n']:,} | {total_hours} | {tot['tin']:,} / {tot['tout']:,} | "
+        f"{tot['cache']:,} | ${tot['cost']:.4f} | |")
+    lines.append(PHASE_MARK_END)
+    return lines, tot["cost"]
+
+
+def write_phase_block(requests, open_phase_hours=None) -> None:
+    """Rewrite the «Fazalar bo'yicha» block in COSTS.md (insert it on first run)."""
+    lines = COSTS.read_text(encoding="utf-8").splitlines()
+    block, phase_cost = render_phase_block(requests, all_journal_entries(), open_phase_hours)
+    start, end = table_bounds(lines)
+    if start is not None:
+        _, _, day_cost = totals(lines[start:end])
+        if abs(day_cost - phase_cost) > 0.001:
+            block.insert(len(block) - 1,
+                         f"⚠ Kunlik jadval jami (${day_cost:.4f}) bilan farq: ${phase_cost:.4f} — "
+                         "`scripts/log_cost.py` ni qayta ishga tushiring.")
+            print(f"warning: daily total ${day_cost:.4f} != phase total ${phase_cost:.4f}")
+    if PHASE_MARK_START in lines and PHASE_MARK_END in lines:
+        i = lines.index(PHASE_MARK_START)
+        j = lines.index(PHASE_MARK_END)
+        lines[i:j + 1] = block
+    else:
+        idx = next((i for i, line in enumerate(lines)
+                    if line.strip().startswith("| Sana |")), None)
+        extra = block + ["", "## Kunlar bo'yicha", ""]
+        if idx is None:
+            lines.extend([""] + extra)
+        else:
+            lines[idx:idx] = extra
+    COSTS.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"ai-log/COSTS.md phase block updated: {len(PHASE_SPANS)} phase(s), total ${phase_cost:.4f}")
 
 
 def phase_from_todos() -> str:
@@ -303,8 +462,9 @@ def write_costs(new_rows):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Log Cline (VS Code) session costs into ai-log/COSTS.md")
-    parser.add_argument("--phase", help="phase label for the newest day's row, e.g. 1")
+    parser.add_argument("--phase", help="override the phase label of the newest day's row, e.g. 1")
     parser.add_argument("--hours", type=float, help="override the time in hours for the newest day's row (what the developer says)")
+    parser.add_argument("--phase-hours", type=float, help="override the time in hours for the last (open) phase (what the developer says)")
     parser.add_argument("--sessions-dir", help="Cline sessions directory (default: ~/.cline/data/sessions)")
     args = parser.parse_args()
 
@@ -335,11 +495,12 @@ def main() -> None:
         elif day in known_phases:
             phase = known_phases[day]
         else:
-            phase = phase_from_todos()
+            phase = day_phase_label(by_date[day]) or phase_from_todos()
         override = args.hours if (args.hours and day == newest) else None
         new_rows[day] = build_row(day, by_date[day], sessions, phase, override)
         print(f"{day}: {len(by_date[day])} request(s) -> {new_rows[day]}")
     write_costs(new_rows)
+    write_phase_block(requests, args.phase_hours)
 
 
 if __name__ == "__main__":

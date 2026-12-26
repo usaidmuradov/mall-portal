@@ -1,13 +1,12 @@
 ## Now
-Phase 5 — Ship (1.0.0): `GET /health` + test, `docs/DEPLOY.md` (rollback bilan), README jonli havola, VERSION 1.0.0, tag `v1.0.0` pushed.
+Phase 5 — Ship (1.0.0): `GET /health` + test, `docs/DEPLOY.md`, README jonli havola, VERSION 1.0.0, tag `v1.0.0` pushed; COSTS.md yangilandi (kunlik 12-24..12-26 + «Fazalar bo'yicha» jadval).
 Blocker: Vercel production deploy failed (`dc68e2c`, `dpl_2mhJPkJDRAEqdMZSdSe5VxuBcWk6`) — build log kerak (`npx vercel login` yoki Dashboard) → tuzatish → redeploy → `/health` 200.
 Deadline: 2026-12-27. Keyin: Phase 6 — Reflect (PORTFOLIO.md, ai-log/PROGRESS.md).
 
 ## Open
 - [ ] Vercel production deploy xatosi: `npx vercel login` → `npx vercel inspect dpl_2mhJPkJDRAEqdMZSdSe5VxuBcWk6 --logs` (yoki Dashboard → Deployments → Build Logs) → sababni tuzat → redeploy → `https://mall-portal-lake.vercel.app/health` 200 ekanini tasdiqla
-- [ ] COSTS.md ni faza bo'yicha qayta hisoblash qarori (2026-12-26 hisoboti: qayta hisoblash mumkin; 1-variant tavsiya etildi) — dasturchi javobi kutilmoqda
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
-- [ ] Run python scripts/log_cost.py at the end of every session to refresh ai-log/COSTS.md
+- [ ] Har sessiya oxirida `python scripts/log_cost.py` (COSTS.md: kunlik qatorlar + faza bloki yangilanadi)
 
 ## Phases
 - [ ] 5. Ship: live URL, docs/DEPLOY.md with rollback steps
@@ -29,3 +28,4 @@ Deadline: 2026-12-27. Keyin: Phase 6 — Reflect (PORTFOLIO.md, ai-log/PROGRESS.
 - [x] Stage 5 + Phase 4 pushed to origin: `main` (20 commits) + tag `v0.5.0`; Phase 4 costs in `ai-log/COSTS.md` (0.5.0)
 - [x] 4. Build — Stage 6: media + Storage RLS, admin/tenant uploads, floor_features + map redesign, links/access filter/QR demo, live map search, home page (hero photo+video, counts, strip, daily stores, chips), amenity features, design plans 6.6/6.7/6.8, 142 tests, 39 RLS checks, Lighthouse re-measured with perf fixes; released and tagged locally v0.6.0 (push pending developer) (0.6.0)
 - [x] Phase 5 prep: `GET /health` + test, `docs/DEPLOY.md` (rollback bilan), README jonli havola, VERSION 1.0.0, tag `v1.0.0` pushed; Vercel deploy xatosi qoldi (1.0.0)
+- [x] COSTS.md yangilandi: 12-24 tuzatildi ($0.4183), 12-25/12-26 qo'shildi, «Fazalar bo'yicha» jadval + `log_cost.py` `PHASE_SPANS`/jami tekshiruvi (1.0.0)
