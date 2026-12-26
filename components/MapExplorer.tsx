@@ -16,6 +16,8 @@ type MapExplorerProps = {
   initialSelectedSlug: string;
   /** Access filter chosen above the map (Stage 6.6). */
   accessKind: AccessKind | null;
+  /** QR id when the map was opened from a QR code (Stage 6.6); "" otherwise. */
+  qr: string;
   labels: {
     zoomIn: string;
     zoomOut: string;
@@ -27,6 +29,7 @@ type MapExplorerProps = {
     routeFrom: string;
     viewStore: string;
     floorSuffix: string;
+    youAreHere: string;
   };
 };
 
@@ -42,6 +45,7 @@ export default function MapExplorer({
   features,
   initialSelectedSlug,
   accessKind,
+  qr,
   labels,
 }: MapExplorerProps) {
   const router = useRouter();
@@ -53,6 +57,8 @@ export default function MapExplorer({
   );
   const selectedSlug = picked?.key === navKey ? picked.slug : initialSelectedSlug;
   const accessQuery = accessKind ? `&access=${accessKind}` : "";
+  // Keep the QR «you are here» marker while picking a store on the same floor.
+  const qrQuery = qr !== "" ? `&qr=${encodeURIComponent(qr)}` : "";
 
   const viewZones = zones.map((zone) => ({
     ...zone,
@@ -72,14 +78,14 @@ export default function MapExplorer({
   const select = (slug: string) => {
     setPicked({ key: navKey, slug });
     router.replace(
-      `/xarita?floor=${floorNumber}&store=${encodeURIComponent(slug)}${accessQuery}`,
+      `/xarita?floor=${floorNumber}&store=${encodeURIComponent(slug)}${accessQuery}${qrQuery}`,
       { scroll: false },
     );
   };
 
   const clear = () => {
     setPicked({ key: navKey, slug: "" });
-    router.replace(`/xarita?floor=${floorNumber}${accessQuery}`, {
+    router.replace(`/xarita?floor=${floorNumber}${accessQuery}${qrQuery}`, {
       scroll: false,
     });
   };
@@ -91,11 +97,13 @@ export default function MapExplorer({
         features={features}
         floorNumber={floorNumber}
         accessKind={accessKind}
+        qr={qr}
         labels={{
           zoomIn: labels.zoomIn,
           zoomOut: labels.zoomOut,
           reset: labels.reset,
           mapLabel: labels.mapLabel,
+          youAreHere: labels.youAreHere,
         }}
         onSelect={select}
       />

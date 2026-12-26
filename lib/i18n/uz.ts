@@ -394,6 +394,18 @@ export const uz = {
     clearSelection: "Tanlovni bekor qilish",
     routeFrom: "Yo'l: {from} dan",
     accessLabel: "Kirish nuqtasi",
+    youAreHere: "Siz shu yerdasiz",
+  },
+  qr: {
+    title: "QR — kirish nuqtalari",
+    hint: "Har bir QR kirish, lift yoki eskalator yoniga qo'yiladi: skanerlanganda xarita shu nuqtadan ochiladi.",
+    floor: "{floor}-qavat",
+    kindEntrance: "Kirish",
+    kindLift: "Lift",
+    kindEscalator: "Eskalator",
+    open: "Xaritada ochish",
+    download: "SVG yuklab olish",
+    footer: "QR demo",
   },
   notFound: {
     title: "Sahifa topilmadi",

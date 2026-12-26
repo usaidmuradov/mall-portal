@@ -9,6 +9,7 @@ import {
   ACCESS_KINDS,
   buildMapFeatures,
   buildMapZones,
+  parseQrId,
   resolveAccessKind,
 } from "@/lib/map";
 import {
@@ -44,16 +45,22 @@ export default async function MapPage({
   const params = await searchParams;
   const requestedFloor = Number.parseInt(single(params.floor), 10);
   const selectedStore = single(params.store).trim();
+  const qrTarget = parseQrId(single(params.qr));
 
   const floors = await getFloors(lang);
   const floorNumbers = floors.map((floor) => floor.number);
   // `?store=slug` without a valid floor opens the store's own floor (unknown
-  // slug highlights nothing); an explicit valid floor wins so the tabs work.
+  // slug highlights nothing); a QR id names its floor too; an explicit valid
+  // floor wins so the tabs keep working.
   const storeFloor =
     selectedStore !== "" ? await getStoreFloor(selectedStore) : null;
+  const qrFloor =
+    qrTarget !== null && floorNumbers.includes(qrTarget.floor)
+      ? qrTarget.floor
+      : null;
   const floorNumber = floorNumbers.includes(requestedFloor)
     ? requestedFloor
-    : (storeFloor ?? floorNumbers[0] ?? 1);
+    : (qrFloor ?? storeFloor ?? floorNumbers[0] ?? 1);
 
   const [zoneRows, featureRows] = await Promise.all([
     getFloorZones(lang, floorNumber),
@@ -67,8 +74,18 @@ export default async function MapPage({
     ? selectedStore
     : "";
   const storeCount = zones.filter((zone) => zone.slug !== "").length;
-  // Access-point filter (Stage 6.6): the route starts at the chosen kind.
-  const accessKind = resolveAccessKind(features, single(params.access));
+  // Access-point filter and QR demo (Stage 6.6): a valid `?qr=` id sets the
+  // floor and the access kind, and marks the block with the «you are here» ring.
+  const qrActive =
+    qrTarget !== null &&
+    qrTarget.floor === floorNumber &&
+    features.some((feature) => feature.kind === qrTarget.kind)
+      ? qrTarget
+      : null;
+  const accessKind = resolveAccessKind(
+    features,
+    qrActive ? qrActive.kind : single(params.access),
+  );
   const accessOptions = ACCESS_KINDS.map((kind) => ({
     kind,
     label: features.find((feature) => feature.kind === kind)?.label ?? "",
@@ -120,6 +137,7 @@ export default async function MapPage({
           features={features}
           initialSelectedSlug={initialSelectedSlug}
           accessKind={accessKind}
+          qr={qrActive?.id ?? ""}
           labels={{
             zoomIn: t.map.zoomIn,
             zoomOut: t.map.zoomOut,
@@ -131,6 +149,7 @@ export default async function MapPage({
             routeFrom: t.map.routeFrom,
             viewStore: t.home.viewStore,
             floorSuffix: t.map.floorSuffix,
+            youAreHere: t.map.youAreHere,
           }}
         />
       </Reveal>

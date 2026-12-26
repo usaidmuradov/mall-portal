@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { getDictionary } from "@/lib/i18n";
 
 const PHONE_HREF = "tel:+998712000000";
@@ -55,6 +57,11 @@ export default async function Footer() {
               >
                 Telegram: {t.footer.telegram}
               </a>
+            </li>
+            <li>
+              <Link href="/qr" className="transition-colors hover:text-white">
+                {t.qr.footer}
+              </Link>
             </li>
           </ul>
         </div>

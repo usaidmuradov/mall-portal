@@ -393,6 +393,18 @@ export const ru: Dictionary = {
     clearSelection: "Сбросить выбор",
     routeFrom: "Путь: от «{from}»",
     accessLabel: "Точка входа",
+    youAreHere: "Вы здесь",
+  },
+  qr: {
+    title: "QR — точки входа",
+    hint: "Каждый QR размещается у входа, лифта или эскалатора: при сканировании карта открывается с этой точки.",
+    floor: "{floor}-этаж",
+    kindEntrance: "Вход",
+    kindLift: "Лифт",
+    kindEscalator: "Эскалатор",
+    open: "Открыть карту",
+    download: "Скачать SVG",
+    footer: "QR демо",
   },
   notFound: {
     title: "Страница не найдена",

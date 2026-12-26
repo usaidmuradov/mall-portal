@@ -7,6 +7,7 @@ import FeatureIcon from "@/components/map/FeatureIcon";
 import {
   buildRoute,
   nearestFeature,
+  parseQrId,
   polygonBounds,
   polygonRect,
   type AccessKind,
@@ -29,7 +30,15 @@ type FloorMapProps = {
   floorNumber: number;
   /** Access filter chosen above the map (Stage 6.6); null → old defaults. */
   accessKind: AccessKind | null;
-  labels: { zoomIn: string; zoomOut: string; reset: string; mapLabel: string };
+  /** QR id when the map was opened from a QR code (Stage 6.6); "" otherwise. */
+  qr: string;
+  labels: {
+    zoomIn: string;
+    zoomOut: string;
+    reset: string;
+    mapLabel: string;
+    youAreHere: string;
+  };
   onSelect: (slug: string) => void;
 };
 
@@ -78,11 +87,20 @@ function resetView(instance: PanZoom) {
  * and the visible label inside (feedback 2026-12-25: tiny icon-only chips
  * wasted the big service areas and were hard to read).
  */
-function FeatureBlock({ feature }: { feature: MapFeature }) {
+function FeatureBlock({
+  feature,
+  highlight = false,
+}: {
+  feature: MapFeature;
+  /** QR «you are here» ring (Stage 6.6). */
+  highlight?: boolean;
+}) {
   const b = polygonBounds(feature.polygon);
   const rect = polygonRect(feature.polygon);
   const label = feature.label;
   const wide = b.width >= b.height * 1.8;
+  const strokeOpacity = highlight ? 1 : 0.14;
+  const strokeWidth = highlight ? 2.5 : 1;
   const shape = rect ? (
     <rect
       x={rect.x}
@@ -92,16 +110,16 @@ function FeatureBlock({ feature }: { feature: MapFeature }) {
       rx={10}
       fill={CORRIDOR}
       stroke="#0a0a0a"
-      strokeOpacity="0.14"
-      strokeWidth="1"
+      strokeOpacity={strokeOpacity}
+      strokeWidth={strokeWidth}
     />
   ) : (
     <polygon
       points={feature.polygon}
       fill={CORRIDOR}
       stroke="#0a0a0a"
-      strokeOpacity="0.14"
-      strokeWidth="1"
+      strokeOpacity={strokeOpacity}
+      strokeWidth={strokeWidth}
       strokeLinejoin="round"
     />
   );
@@ -248,12 +266,14 @@ export default function FloorMap({
   features,
   floorNumber,
   accessKind,
+  qr,
   labels,
   onSelect,
 }: FloorMapProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const panZoomRef = useRef<PanZoom | null>(null);
   const initialFloor = useRef(floorNumber);
+  const initialQr = useRef(qr);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
 
   const selected = zones.find((zone) => zone.selected) ?? null;
@@ -264,6 +284,12 @@ export default function FloorMap({
     selected && entry
       ? buildRoute(selected.polygon, entry.centre, entry.kind)
       : "";
+  // QR «you are here» marker (Stage 6.6): the access feature of the QR kind.
+  const qrKind = qr !== "" ? (parseQrId(qr)?.kind ?? null) : null;
+  const qrFeature =
+    qrKind !== null
+      ? (features.find((feature) => feature.kind === qrKind) ?? null)
+      : null;
   const destBounds = selected ? polygonBounds(selected.polygon) : null;
   const destY = destBounds
     ? destBounds.centre.y < 250
@@ -323,7 +349,10 @@ export default function FloorMap({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         type: "map_open",
-        payload: { floor: initialFloor.current },
+        payload: {
+          floor: initialFloor.current,
+          ...(initialQr.current !== "" ? { qr: initialQr.current } : {}),
+        },
       }),
       keepalive: true,
     }).catch(() => {});
@@ -398,6 +427,13 @@ export default function FloorMap({
           ⟲
         </button>
       </div>
+
+      {qrFeature && (
+        <div className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-surface px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] shadow-card">
+          <span aria-hidden="true" className="size-2 rounded-full bg-ink" />
+          {labels.youAreHere} · {qrFeature.label}
+        </div>
+      )}
 
       <svg
         ref={svgRef}
@@ -519,7 +555,11 @@ export default function FloorMap({
                 feature.kind !== "corridor" && feature.kind !== "atrium",
             )
             .map((feature, index) => (
-              <FeatureBlock key={`${feature.kind}-${index}`} feature={feature} />
+              <FeatureBlock
+                key={`${feature.kind}-${index}`}
+                feature={feature}
+                highlight={qrKind !== null && feature.kind === qrKind}
+              />
             ))}
 
           {/* Store cards: rounded white cards, photo inset + accent dot. */}

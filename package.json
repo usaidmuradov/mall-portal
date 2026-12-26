@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "check:rls": "node scripts/check_rls.mjs"
+    "check:rls": "node scripts/check_rls.mjs",
+    "gen:qr": "node scripts/gen_qr.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -29,6 +30,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "^6.3.5",
