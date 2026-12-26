@@ -193,6 +193,23 @@
 - **Tekshiruv savoli:** Nega hero rasm `<Image>` emas `<picture>` + `getImageProps` bilan qilindi va nega `quality` ko'rsatilmadi?
 - **Holat:** needs review
 
+## 2026-12-26 — Health endpoint va `outputFileTracingIncludes` (Faza 5 — Ship)
+- **Faza / stage:** 5 (Ship)
+- **Qaror / vaziyat:** `GET /health` qo'shildi — 200 `{ status: "ok", version }`; versiya ildizdagi `VERSION` faylidan o'qiladi va `next.config.ts` da `outputFileTracingIncludes: { "/health": ["./VERSION"] }` bilan route bundle'iga qo'shiladi (Node runtime, `Cache-Control: no-store`).
+- **Nega:** deploydan keyingi tekshiruv va uptime monitor uchun sirsiz, bazaga tegmaydigan nuqta kerak (AGENTS Phase 5: 200 + versiya). Vercel serverless funksiyaga faqat trace qilingan fayllarni jo'natadi — `fs.readFileSync("VERSION")` ni yolg'iz qoldirsak, jonli muhitda fayl topilmasdi.
+- **Muqobil:** versiyani build vaqtida `env` ga yozish yoki `package.json` dan import qilish — ishlaydi, lekin versiya ikki manbaga bo'linadi; tracing include bilan manba bitta (`VERSION`) qoladi.
+- **Tekshiruv savoli:** Nega `VERSION` faylini oddiy `fs.readFileSync` bilan o'qish Vercel'da yetarli emas va `outputFileTracingIncludes` nima qiladi?
+- **Holat:** needs review
+
+## 2026-12-26 — Cline sessiya zanjiri va COSTS hisobi (nega kunlik qatorlar eskiradi)
+- **Faza / stage:** 5 (Ship)
+- **Qaror / vaziyat:** Cline har yangi sessiya fayliga oldingi suhbat tarixini ko'chirib yozadi, shuning uchun `metadata.totalCost` zanjir bo'ylab yig'iladi (eng oxirgi sessiyaniki = loyiha jami: $5.36). `scripts/log_cost.py` esa `ts` bo'yicha takrorlarni olib tashlab, har bir so'rovni mahalliy kunga ajratadi; avtomatik qator — o'sha kundagi holatning surati.
+- **Nega:** 12-24 qatori kunning o'rtasida yozilgan ($0.1392), aslida $0.4183; 12-25 va 12-26 umuman yozilmagan → COSTS.md jami $3.4307, real $5.36. Skriptni oxirida qayta ishga tushirish avtomatik qatorlarni to'liq qayta yozadi (qo'lda qatorlarga tegmaydi).
+- **Muqobil:** hech narsa qilmaslik (jami noto'g'ri qoladi) yoki qo'lda tahrirlash (skript keyingi ishga tushirishda baribir qayta yozadi).
+- **Tekshiruv savoli:** Nega `python scripts/log_cost.py` ni sessiyaning eng oxirida ishga tushirish kerak va u qaysi qatorlarni qayta yozadi, qaysilariga tegmaydi?
+- **Holat:** needs review
+
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

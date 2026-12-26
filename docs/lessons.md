@@ -69,6 +69,9 @@ that prevents it next time. Newest first.
 - 2026-12-26 — Since 6.1 store photos became the LCP element, but `StoreCard` rendered `.reveal` without `is-in` (opacity 0) until hydration and `next/image` without `fetchPriority` gets Low priority → Rule: the LCP image must be visible in the SSR HTML (`eager` → `is-in`), `loading="eager"`, `fetchPriority="high"`; Lighthouse `lcp-phases-insight` (elementRenderDelay) points straight at this.
 - 2026-12-26 — Lighthouse Performance is unstable on a busy dev machine: the same build scored 77–85 and TBT swung 60 → 1,380 ms with VS Code/dev-server load → Rule: read observed metrics + `lcp-phases-insight`, fix what is deterministic (bytes, TTFB round-trips, fetch priority), and report score ranges with the machine-load caveat instead of one cherry-picked run.
 
+- 2026-12-26 — `ai-log/COSTS.md` rows are snapshots: the 12-24 auto row was written mid-day ($0.1392, recomputed from the same Cline JSONs: $0.4183) and 12-25/12-26 rows are missing → Rule: run `python scripts/log_cost.py` at the very end of every session; a rerun rewrites the auto rows for the whole day.
+- 2026-12-26 — The Vercel production deploy has been failing since `4daf20a` while every local check passes, and the build log could not be read because the Vercel CLI was logged out → Rule: before a deploy phase, run `npx vercel login` and keep `npx vercel inspect <deployment> --logs` at hand; never debug a remote build blind.
+
 <!--
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.

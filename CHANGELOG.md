@@ -17,6 +17,17 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-26 — Phase 5 Ship: health endpoint, deploy guide, live URL (1.0.0)
+Source: developer, 2026-12-26 (push + Phase 5 Ship request)
+
+### Added
+- `GET /health` — 200 `{ "status": "ok", "version": "<VERSION>" }` (Node runtime, `Cache-Control: no-store`); the `VERSION` file is traced into the route bundle via `outputFileTracingIncludes` in `next.config.ts`; `tests/health.test.ts` (142 → 143 tests).
+- `docs/DEPLOY.md` — hosting, env vars (who needs what), from-scratch Supabase + Vercel steps, post-deploy checks and rollback (Vercel Promote to Production / `vercel rollback`, `git revert`, database backup notes), plus the current deploy status.
+
+### Changed
+- README: live URL (https://mall-portal-lake.vercel.app), deploy section, status line, tests count; `package.json` version synced to 1.0.0.
+- VERSION 1.0.0, annotated tag `v1.0.0`.
+
 ## 2026-12-26 — Stage 6: media, map redesign, links/QR, map search and home page (0.6.0)
 Source: Stage 6 plan (docs/STAGES.md 6.1–6.9; design plans docs/DESIGN_6.6.md, DESIGN_6.7.md, DESIGN_6.8.md)
 

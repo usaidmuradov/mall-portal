@@ -2,10 +2,10 @@
 
 <p align="center">
   Savdo markazi uchun onlayn portal: do'kon katalogi, interaktiv qavat xaritasi, aksiyalar, admin panel va ijarachi kabineti.<br>
-  <sub>Version 0.6.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
+  <sub>Version 1.0.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
 </p>
 
-<p align="center"><b>Live demo:</b> Faza 5 da qo'shiladi · <a href="#part-2-for-engineers">For engineers</a></p>
+<p align="center"><b>Live demo:</b> <a href="https://mall-portal-lake.vercel.app">mall-portal-lake.vercel.app</a> · <a href="#part-2-for-engineers">For engineers</a></p>
 
 ---
 
@@ -28,7 +28,9 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 **newmall** — savdo markazining raqamli vitrinasi va navigatsiyasi: xaridor do'konni 3 ta bosishdan ko'p bo'lmagan qadamda topadi, qavat xaritasida joylashuvini ko'radi, aksiyalardan xabardor bo'ladi; ijarachi kabinetdan kontentni yangilaydi; admin moderatsiya qiladi va statistikani ko'radi.
 
-## Holat: Faza 4 (Build) — Stage 1–6 tayyor: 0.1.0 … 0.6.0
+## Holat: Faza 5 (Ship) — 1.0.0 tayyor; production deploy tiklanmoqda
+
+Phase 5 (1.0.0): `GET /health` (200 + versiya), `docs/DEPLOY.md` (hosting, env, qadamlar, rollback), VERSION 1.0.0, tag `v1.0.0`. Jonli havola: https://mall-portal-lake.vercel.app — Vercel production deploy hozircha build xatosi bilan to'xtagan; holat va keyingi qadam: `docs/DEPLOY.md` §Holat.
 
 Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0): auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 25 ta RLS tekshiruvi. Stage 4 (0.4.0) tayyor: ijarachi kabineti (do'kon ma'lumotlari, mahsulot/narx, aksiya takliflari → `change_requests`, holati va admin izohi ko'rinadi), `/admin/moderatsiya` (tasdiq — payload qayta tekshirilib qo'llanadi; rad — sabab bilan; do'kon va mahsulot tahririda «eski → yangi» farq hamda mahsulot nomi; audit), 6 ta analytics voqeasi UI dan yuboriladi (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`), `/admin/analitika` (24 soat / 7 kun / 30 kun: turlar kesimi, eng faol do'konlar, eng ko'p qidirilganlar) va email orqali foydalanuvchi taklif qilish (`/admin/foydalanuvchilar`: email + ism + rol → Supabase `inviteUserByEmail` → ijarachi `/parol` sahifasida o'z parolini o'rnatadi; kutilayotgan taklif «Taklif yuborilgan» belgisi bilan). 2026-12-23 ko'rigidan keyin: `/admin/foydalanuvchilar` ikki bo'limga bo'lindi — taklif formasi + takliflar tarixi (kutilmoqda / qabul qilingan) va joriy foydalanuvchilar (doim superadmin → kontent menejer → ijarachilar tartibida); band do'kon boshqa ijarachiga tanlanmaydi. `/parol` sessiyani taklif qilingan akkauntga o'rnatadi (kirgan admin akkauntiga emas), parol maydonlarida ko'z ikonkasi bor; analitikada faollik diagrammasi, ulushlar, aloqa konversiyasi va qavatlar kesimi qo'shildi. Stage 5 (0.5.0) tayyor: 5.1 — admin 2FA (TOTP, Supabase MFA; `/2fa`, aal2 guardlari), 5.2 — rate limiting (`/api/events` 30/daqiqa/IP, login 10/10 daqiqa IP+email, `/api/suggest` 60/daqiqa/IP; Postgres `rate_limits` + `hit_rate_limit()`), 5.3 — CSV import (`/admin/import`: do'konlar va mahsulotlar; o'z RFC 4180 parseri, avval hammasini tekshirib keyin yozish), 5.4 — Lighthouse mobile: Performance 90–93, Accessibility 100 (eager reveal, kontrast, skip-link, label-in-name), 5.5 — independent xavfsizlik review (`docs/SECURITY_REVIEW.md`: faol do'kon uchun RLS siyosati, xavfsizlik headerlari, `/api/events` 2 KB body chegarasi, qabul qilingan risklar), 5.6 — to'liq tekshiruv (101 test, 32 RLS tekshiruvi) va README. Keyingi qadam: Faza 5 — deploy (1.0.0).
 
@@ -65,7 +67,7 @@ Admin akkauntlar (`superadmin@newmall.uz`, `content@newmall.uz`) uchun **2FA (TO
 
 ## How it fits together
 
-- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/qr`, `/login`, `/parol`, `/2fa`), `/api/events`, `/api/suggest`, himoyalangan `/admin` (CRUD, moderatsiya, analitika, foydalanuvchilar, CSV import) va `/kabinet` (ijarachi)
+- `app/` — Next.js 16 App Router: ommaviy sahifalar (`/`, `/dokonlar`, `/dokonlar/[slug]`, `/xarita`, `/aksiyalar`, `/qr`, `/login`, `/parol`, `/2fa`), `/api/events`, `/api/suggest`, `/health`, himoyalangan `/admin` (CRUD, moderatsiya, analitika, foydalanuvchilar, CSV import) va `/kabinet` (ijarachi)
 - `components/` — `HomeHero` + `HeroVideo`, `VisitStrip`, `StoreCard`, `PromoCard`, `SearchBox`, `FilterSelect`, `Reveal`, `MapExplorer`, `FloorMap`, `MapAccessFilter`, `MapFloorSwitch`, `Header`/`Footer` (`admin/` va `map/` ichki komponentlar)
 - `lib/` — Supabase clientlari, i18n lug'atlari, `translit.ts`, `search.ts`, `csv.ts` (RFC 4180 parser), `map.ts` (xarita geometriyasi, yo'l, legenda), `map-search.ts` (xarita qidiruvi), `media.ts` (rasm yuklash qoidalari), `hours.ts`, `home.ts`, `contact.ts`, `public-assets.ts`, `promos.ts`, `auth.ts` + `auth/`, `rate-limit.ts` + `rate-limit/`, `admin/`, `tenant/`
 - `public/` — `images/stores` (30 do'kon muqovasi), `images/mall` (hero foto), `video/hero.mp4`, `qr/` (9 QR SVG)
@@ -84,7 +86,7 @@ node scripts/seed_users.mjs   # 4 demo akkaunt (parol DEMO_PASSWORD dan; mavjudl
 
 Baza: avval `supabase/migrations/20261219000001_init.sql` va `20261219000002_grants.sql`, keyin `supabase/seed.sql` va `supabase/seed_more.sql`, so'ng `supabase/migrations/` dagi qolgan fayllarni nomi tartibida (oxirgisi — `20261226000001_amenity_features.sql`) ishga tushiring. SQL Editor o'rniga terminaldan: `node scripts/db_exec.mjs <fayl.sql>` (har biri bitta tranzaksiyada).
 
-Tekshiruvlar: `npm test` (Vitest, 142 test) · `npm run check:rls` (39 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
+Tekshiruvlar: `npm test` (Vitest, 143 test) · `npm run check:rls` (39 RLS tekshiruvi) · `npm run lint` · `npx tsc --noEmit` · `npm run build`.
 
 Lighthouse (mobile, lokal `next start`, Lighthouse 12.6.1, 2026-12-26): Performance 82–85 (`/`) · 79–83 (`/dokonlar`) · 87–90 (`/dokonlar/nur-moda`) · 77–80 (`/xarita`) · 83–88 (`/aksiyalar`); Accessibility 100 · Best-practices 96–100 · SEO 100 · CLS 0. Eslatma: raqamlar mashina yuklamasiga qarab o'zgaradi (TBT), o'lchov ishlab turgan dev mashinada olingan (Stage 5.4: 90–93 tinchroq muhitda edi). Stage 6.9 optimizatsiyasi: hero videosi faqat desktopda mount (`HeroVideo`), xarita rasmlari 256w thumbnail, katalogning birinchi kartasi SSR `is-in` + `fetchPriority=high`, xarita so'rovlari bitta Supabase bosqichida.
 
@@ -92,7 +94,7 @@ Xavfsizlik: 2FA (TOTP) admin rollarga, rate limiting, xavfsizlik headerlari (`ne
 
 ## Deploy
 
-`docs/DEPLOY.md` — Faza 5 da yoziladi (rollback qadamlari bilan).
+Jonli havola: https://mall-portal-lake.vercel.app (Vercel Hobby + Supabase Free). To'liq qo'llanma, env o'zgaruvchilari va rollback: [`docs/DEPLOY.md`](docs/DEPLOY.md). Deploydan keyingi tekshiruv: `GET /health` → `{"status":"ok","version":"1.0.0"}`.
 
 ## Docs
 
