@@ -19,8 +19,11 @@ const nextConfig: NextConfig = {
     ],
   },
   // Dev-only: allow the phone on the LAN to reach the HMR dev resources
-  // (Next blocks cross-origin /_next/hmr requests from unknown hosts).
-  allowedDevOrigins: ["192.168.21.146"],
+  // (Next blocks cross-origin /_next/hmr requests from unknown hosts; without
+  // this the phone gets no hydration and every `.reveal` block stays hidden).
+  // The PC's LAN IP changes when the router reassigns it (was 192.168.21.146,
+  // now 192.168.220.146) — keep this in sync with the current address.
+  allowedDevOrigins: ["192.168.220.146"],
   // Baseline security headers (Stage 5.5 security review). A full nonce-based
   // CSP is deferred: Next.js inline scripts need a nonce, see docs/SECURITY_REVIEW.md.
   async headers() {

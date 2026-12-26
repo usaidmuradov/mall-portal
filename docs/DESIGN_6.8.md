@@ -325,3 +325,18 @@ Dasturchi 2 ta bog'liq kamchilik va 1 qo'shimcha taklif ko'rsatdi:
 CDP (headless Chrome) bilan tasdiqlandi: bosilganda fokus `home-q` ga tushadi, border
 `rgb(10, 10, 10)`, matn/karet `rgb(17, 17, 17)`, oq ring `box-shadow` da; yozganda monoxrom
 «×» (`rgb(92, 92, 92)`) chiqadi; «×» bosilganda qiymat bo'shaydi va fokus qoladi.
+
+**Qo'shimcha taklif bo'yicha yakuniy qaror (dasturchi, 2026-12-26):** oq pastki fade
+«juda hunuk» deb baholandi — **butunlay olib tashlandi**, hero avvalgi holatiga qaytdi
+(fade div yo'q, container yana `pb-14 sm:pb-20`).
+
+**Mobil/LAN muammosi (2026-12-26):** telefonda bosh sahifa / katalog / xarita
+bo'limlarining katta qismi ko'rinmasligi aniqlandi va tuzatildi. Sabab: `next.config.ts`
+dagi `allowedDevOrigins` eski LAN IP (`192.168.21.146`) ni saqlardi, kompyuter IP'si esa
+`192.168.220.146` ga o'zgargan. Next dev `/_next/hmr` WebSocket'ini ro'yxatda yo'q origin
+uchun **403** bilan bloklaydi (`Origin: http://192.168.220.146:3000` → 403, eski IP yoki
+`localhost` → 404); HMR ulanmagach React **hydrate bo'lmaydi** (`hydrated: false`) va
+`Reveal` bloklari `opacity: 0` da qolaveradi. `allowedDevOrigins: ["192.168.220.146"]` ga
+yangilandi — dev server avtomatik qayta ishga tushdi, LAN IP orqali mobil emulyatsiyada
+`hydrated: true`, skrollda `Reveal` 20/20 ochildi. (Agar router IP'ni yana o'zgartirsa,
+shu yozuvni yangilash kerak.)

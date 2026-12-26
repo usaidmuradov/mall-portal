@@ -100,15 +100,10 @@ export default function HomeHero({
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/20"
           />
-          {/* Bottom fade into the white visit strip — no hard dark-to-white cut. */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-surface sm:h-32"
-          />
         </>
       )}
 
-      <div className="relative mx-auto w-full max-w-6xl px-4 pb-24 pt-14 sm:px-6 sm:pb-32 sm:pt-20">
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
         <Reveal eager>
           <p
             className={`font-mono text-[11px] font-medium uppercase tracking-[0.2em] ${
