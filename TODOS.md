@@ -1,6 +1,7 @@
 ## Now
-Stage 5 (0.5.0) and Phase 4 pushed to origin. Stage 6 (0.6.0): 6.1–6.5 tayyor (6.5 xarita UI: kompakt xarita+panel, feature maydonlari ichida ikonka+yozuv, yumaloq kartalar, aksent halqa + yo'l chizig'i; tanlovda zoom yo'q). Reja yangilandi: 6.6 — havolalar + kirish nuqtasi filtri (Lift/Eskalator/Zinapoya) + QR demo; 6.7 — xarita qidiruvi (do'kon nomi, kategoriya, mahsulot/kalit so'z: «tufli»→poyabzal do'konlari); 6.8 — reliz 0.6.0. Next: 6.6 — ruxsatingiz bilan; push faqat Stage 6 oxirida.
-Deadline: 2026-12-27 (8 days from 2026-12-19). Scope is prioritized deliberately; it is never cut just because time is short.
+Stage 6 (0.6.0): 6.1–6.5 done (media + map UI, push pending at Stage 6 end). 6.6 design plan written on 2026-12-26 — `docs/DESIGN_6.6.md` (links, access-point filter, QR demo; open questions 30–33 in `docs/OPEN_QUESTIONS.md`), awaiting developer approval.
+Deadline: 2026-12-27. After 6.6 → 6.7 map search → 6.8 release 0.6.0 → Phase 5 ship.
+Next: developer answers the 4 open questions, then implement 6.6 in 5 small steps (docs/DESIGN_6.6.md §8).
 
 ## Open
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
