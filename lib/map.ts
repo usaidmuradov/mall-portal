@@ -72,6 +72,9 @@ export function buildMapZones(
  * Objects from `floor_features.kind` (non-store items of a floor plan).
  * `exit` and `info` were dropped after the 6.5 review (2026-12-25): a mall
  * entrance is used both ways, and an "info" block had no function.
+ * `playground` and `lounge` (Stage 6.8 addendum) fill the open 8th slot on
+ * floors 3–4 (the other floors have 8 stores there) — see migration
+ * 20261226000001_amenity_features.sql.
  */
 export const FEATURE_KINDS = [
   "entrance",
@@ -82,6 +85,8 @@ export const FEATURE_KINDS = [
   "parking",
   "atrium",
   "corridor",
+  "playground",
+  "lounge",
 ] as const;
 export type FeatureKind = (typeof FEATURE_KINDS)[number];
 

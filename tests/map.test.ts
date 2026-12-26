@@ -93,11 +93,13 @@ describe("Stage 6.4 map helpers", () => {
     expect(result[1].centre).toEqual({ x: 400, y: 250 });
   });
 
-  it("covers the eight feature kinds and dropped exit/info", () => {
-    expect(FEATURE_KINDS).toHaveLength(8);
+  it("covers the ten feature kinds (with the 6.8 amenities) and dropped exit/info", () => {
+    expect(FEATURE_KINDS).toHaveLength(10);
     expect(FEATURE_KINDS).toContain("parking");
     expect(FEATURE_KINDS).toContain("corridor");
     expect(FEATURE_KINDS).toContain("entrance");
+    expect(FEATURE_KINDS).toContain("playground");
+    expect(FEATURE_KINDS).toContain("lounge");
     expect(FEATURE_KINDS).not.toContain("exit");
     expect(FEATURE_KINDS).not.toContain("info");
   });

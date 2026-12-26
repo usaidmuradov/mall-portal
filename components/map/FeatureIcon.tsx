@@ -107,6 +107,75 @@ export default function FeatureIcon({
           <circle cx="8" cy="8" r="1.2" fill="currentColor" />
         </>
       );
+    case "playground":
+      // Ladder + slide (kids' playground).
+      return (
+        <>
+          <path
+            d="M2.6 13.4h10.8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M4.2 13.4V5.8M6.8 13.4V5.8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M4.2 8.2h2.6M4.2 10.6h2.6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M6.8 5.8l5.6 7.6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      );
+    case "lounge":
+      // Bench with backrest (rest area).
+      return (
+        <>
+          <path
+            d="M3.2 6.6h9.6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M4.4 6.6v3M11.6 6.6v3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M2.8 9.6h10.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M4.4 9.6v3.4M11.6 9.6v3.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </>
+      );
     default:
       return (
         <path

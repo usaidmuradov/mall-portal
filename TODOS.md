@@ -1,5 +1,5 @@
 ## Now
-Stage 6 (0.6.0): 6.1–6.8 done + review fixes (search text/caret/clear + focus ring; hero bottom fade removed on developer request; `allowedDevOrigins` updated to the current LAN IP so phones hydrate); 360px visual check with the developer pending.
+Stage 6 (0.6.0): 6.1–6.8 done + review fixes + 6.8 addendum (floors 3–4 open slots → `playground` / `lounge` amenity features); 360px visual check with the developer pending.
 Deadline: 2026-12-27. Next: developer check/OK → 6.9 release 0.6.0 (Lighthouse mobile re-measure, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
 Push pending at Stage 6 end.
 
