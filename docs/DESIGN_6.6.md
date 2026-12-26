@@ -1,6 +1,6 @@
 # 6.6 UI/UX dizayn rejasi — havolalar, kirish nuqtasi filtri, QR demo
 
-Sana: **2026-12-26** · Holat: **reja** (kod hali yozilmagan, dasturchi tasdig'i kutilmoqda)
+Sana: **2026-12-26** · Holat: **bajarildi** (2026-12-26; dasturchi javoblari §9 da)
 Bog'liq: `docs/STAGES.md` 6.6 · TZ §2/§3 (xarita), §8 (QR «Сиз шу ердасиз»), §12 (QR kirish/lift/eskalator yonida)
 
 > Maqsad: 6.6 ni kod yozishdan oldin tugma darajasigacha kelishib olish — oldingi
@@ -256,4 +256,8 @@ Har qadamdan keyin: `tsc`, `lint`, `test`, `build`; vizual tekshiruv `npm run de
 2. **QR to'plami** — 9 ta: `entrance-f1` + har qavatda `lift`/`escalator` (zinapoya yo'q, chunki har qavatda 2 ta). Qo'shimcha `stairs` QR kerakmi?
 3. **Katalogdagi havola** — qavat-chipini bosiladigan qilish (2-bo'lim) yoki pastda alohida «Xarita» pill? (taklif: chip).
 4. **`/qr` sahifasi** — footer'dagi «QR demo» havolasi bilan (taklif) yoki faqat to'g'ridan-to'g'ri URL orqali?
+
+**Javoblar (dasturchi, 2026-12-26):** 1) 1-qavat «Kirish» orqali, lekin filtrda lift/eskalator/zinapoya ham tanlanadi (4 chip 1-qavatda ham bor); 2) 9 ta QR yetarli; 3) katalog chipi taklif bo'yicha; 4) footer havolasi taklif bo'yicha.
+
+**Bajarilgan commitlar (2026-12-26):** `fe2db0b` (1-qadam: helperlar + testlar), `978366c` (2-qadam: filtr + yo'l), `67644eb` (3-qadam: havolalar), `1634f9c` (4-qadam: QR + marker + payload).
 

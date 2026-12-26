@@ -1,7 +1,7 @@
 ## Now
-Stage 6 (0.6.0): 6.1–6.5 done (media + map UI, push pending at Stage 6 end). 6.6 design plan written on 2026-12-26 — `docs/DESIGN_6.6.md` (links, access-point filter, QR demo; open questions 30–33 in `docs/OPEN_QUESTIONS.md`), awaiting developer approval.
-Deadline: 2026-12-27. After 6.6 → 6.7 map search → 6.8 release 0.6.0 → Phase 5 ship.
-Next: developer answers the 4 open questions, then implement 6.6 in 5 small steps (docs/DESIGN_6.6.md §8).
+Stage 6 (0.6.0): 6.1–6.6 done — 6.6 links (store page + catalog chip), access-point filter (`?access=`, 1-qavat «Kirish» / 2–4 «Lift») and QR demo (`/qr`, `public/qr`, `?qr=` → map_open payload) per `docs/DESIGN_6.6.md`; push pending at Stage 6 end.
+Deadline: 2026-12-27. Next: developer review of 6.6 → 6.7 map search → 6.8 release 0.6.0 → Phase 5 ship.
+Next: 6.7 only after the developer's OK.
 
 ## Open
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21

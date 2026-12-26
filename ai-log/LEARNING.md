@@ -161,6 +161,14 @@
 - **Javob (2026-12-24):** to'g'ri: RLS har jadvalda alohida ishlaydi — `stores` yashirilgani bilan `products`/`promos` ochiq qolaveradi, shuning uchun bola siyosatda ota holatini takrorlash kerak; `@supabase/ssr` esa 2FA va parol kabi client-side oqimlarda brauzer JS sessiyani o'qishi kerakligi uchun cookie'ni `httpOnly: false` qiladi.
 - **Holat:** understood
 
+## 2026-12-26 — Filtr holatini URL da saqlash va yo'lni eng yaqin nuqtadan boshlash (6.6)
+- **Faza / stage:** 4 (Stage 6.6)
+- **Qaror / vaziyat:** kirish nuqtasi filtri (Kirish/Lift/Eskalator/Zinapoya) havola-chiplar bilan `?access=` parametriga yoziladi; sahifa uni `resolveAccessKind` bilan tekshiradi (tur shu qavatda bo'lmasa standart: 1-qavat «Kirish», 2–4 «Lift»); yo'l `nearestFeature` orqali eng yaqin feature markazidan boshlanadi; `buildRoute` uchinchi argument `entryKind` oldi — faqat `entrance` qavat 1 yo'lagi (x=395) dan yuradi.
+- **Nega:** URL — yagona holat manbai: havola share qilinadi, Back ishlaydi, client effekt kerak emas (6.5 dagi `navKey` naqshi davom etadi). `nearestFeature` zinapoya 2 ta bo'lgan qavatda to'g'ri tomonni tanlaydi. `buildRoute` eski sharti `entry.y > 290` ni «pastki kirish» deb bilardi — yangi turlar (pastki o'ng zinapoya y=379) xato yo'lakdan yurardi; shuning uchun branch turga bog'landi.
+- **Muqobil:** filtrni `useState` bilan saqlash (URL o'zgarmaydi, share qilinmaydi); har bir tur uchun alohida marshrut funksiyasi (keraksiz takror).
+- **Tekshiruv savoli:** Nega filtr holatini client state emas, URL parametrida saqlaymiz va `buildRoute` endi `entryKind` so'raydi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**
