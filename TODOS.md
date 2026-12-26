@@ -1,6 +1,6 @@
 ## Now
-Stage 6 (0.6.0): 6.1–6.8 done — 6.8 «Bosh sahifa» (dark hero + hero-mobile/video, visit strip, category cards with counts, daily 6 stores, popular chips; `docs/DESIGN_6.8.md`); assets in `public/images/mall/` + `public/video/`; 360px visual check with the developer.
-Deadline: 2026-12-27. Next: developer 360px check/OK → 6.9 release 0.6.0 (Lighthouse mobile re-measure, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
+Stage 6 (0.6.0): 6.1–6.8 done + 6.8 review fixes (hero search text/caret/clear + focus ring, hero bottom fade into the white strip); 360px visual check with the developer pending.
+Deadline: 2026-12-27. Next: developer check/OK → 6.9 release 0.6.0 (Lighthouse mobile re-measure, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
 Push pending at Stage 6 end.
 
 ## Open

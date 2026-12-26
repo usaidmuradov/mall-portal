@@ -79,6 +79,7 @@ export default async function CatalogPage({
             placeholder={t.catalog.searchPlaceholder}
             label={t.catalog.searchPlaceholder}
             lang={lang}
+            clearLabel={t.catalog.reset}
             wrapperClassName="relative"
             inputClassName={fieldClass}
           />

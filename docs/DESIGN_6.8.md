@@ -299,3 +299,29 @@ hammasi soni bilan).
   qilinmadi.
 - Fayllar: `components/HomeHero.tsx`, `components/VisitStrip.tsx` (reja §8 dagidek);
   `lib/contact.ts` ga `PHONE_HREF`/`TELEGRAM_HREF` chiqarildi (Footer + strip bitta manba).
+
+---
+
+## 13. Review tuzatishlari (2026-12-26, kechki)
+
+Dasturchi 2 ta bog'liq kamchilik va 1 qo'shimcha taklif ko'rsatdi:
+
+1. **Qidiruv maydoni (fokus + matn + «×»).**
+   - Sabab: `HomeHero` section `text-white` rangi inputga meros bo'lgan → yozilgan matn ham,
+     karet ham oq (oq pill ustida ko'rinmas); native `input[type=search]` «×» esa ko'k.
+   - Yechim: hero formaga `text-foreground`; `SearchBox` endi o'z monoxrom «×» tugmasini
+     chizadi (`clearLabel` prop, bosilganda maydon tozalanadi va fokus inputda qoladi), native
+     `::-webkit-search-cancel-button` `globals.css` da yashirildi; fokus holati
+     `focus-within:border-ink` (avval ham bor edi — CDP bilan tasdiqlandi) ustiga
+     `focus-within:ring-2 focus-within:ring-white/70` bilan kuchaytirildi (qorong'i hero'da
+     chegara aniq ko'rinadi).
+2. **«Video ostidan birdaniga oq boshlanadi» (qo'shimcha taklif).**
+   - Hero pastiga **cheklangan balandlikdagi** oq fade qo'shildi:
+     `absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-b from-transparent to-surface`,
+     container `pb-24 sm:pb-32` (statistika fade zonasidan tepada qoladi; sahifa oxirigacha
+     emas — faqat hero chegarasida). Shunday qilib qorong'i hero oq tashrif lentasiga silliq
+     o'tadi.
+
+CDP (headless Chrome) bilan tasdiqlandi: bosilganda fokus `home-q` ga tushadi, border
+`rgb(10, 10, 10)`, matn/karet `rgb(17, 17, 17)`, oq ring `box-shadow` da; yozganda monoxrom
+«×» (`rgb(92, 92, 92)`) chiqadi; «×» bosilganda qiymat bo'shaydi va fokus qoladi.

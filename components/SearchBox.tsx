@@ -14,6 +14,8 @@ type SearchBoxProps = {
   placeholder: string;
   label: string;
   lang: Lang;
+  /** Accessible name for the monochrome clear (×) button shown while there is text. */
+  clearLabel: string;
   inputClassName?: string;
   wrapperClassName?: string;
 };
@@ -22,6 +24,8 @@ type SearchBoxProps = {
  * Search input with live store suggestions (GET /api/suggest?q=…).
  * Typing "b" lists stores starting with b and narrows as the query grows;
  * picking a suggestion opens the store card. Enter still submits the form.
+ * The clear (×) button is ours (monochrome): the native
+ * `::-webkit-search-cancel-button` is hidden in globals.css (it renders blue).
  */
 export default function SearchBox({
   id,
@@ -30,6 +34,7 @@ export default function SearchBox({
   placeholder,
   label,
   lang,
+  clearLabel,
   inputClassName = "",
   wrapperClassName = "relative",
 }: SearchBoxProps) {
@@ -37,6 +42,7 @@ export default function SearchBox({
   const [items, setItems] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const query = value.trim();
@@ -80,25 +86,55 @@ export default function SearchBox({
 
   const visible = value.trim() !== "" && open ? items : [];
 
+  const hasValue = value.trim() !== "";
+
   return (
     <div ref={wrapperRef} className={wrapperClassName}>
-      <input
-        id={id}
-        name={name}
-        type="search"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onFocus={() => {
-          if (items.length > 0) setOpen(true);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false);
-        }}
-        placeholder={placeholder}
-        aria-label={label}
-        autoComplete="off"
-        className={inputClassName}
-      />
+      <span className="relative block">
+        <input
+          ref={inputRef}
+          id={id}
+          name={name}
+          type="search"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onFocus={() => {
+            if (items.length > 0) setOpen(true);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpen(false);
+          }}
+          placeholder={placeholder}
+          aria-label={label}
+          autoComplete="off"
+          className={inputClassName}
+          // Keep the text clear of the × button once there is something to clear.
+          style={hasValue ? { paddingRight: "2.75rem" } : undefined}
+        />
+        {hasValue && (
+          <button
+            type="button"
+            aria-label={clearLabel}
+            onClick={() => {
+              setValue("");
+              setItems([]);
+              setOpen(false);
+              inputRef.current?.focus();
+            }}
+            className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        )}
+      </span>
       {visible.length > 0 && (
         <ul className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-lift">
           {visible.map((item) => (

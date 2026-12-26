@@ -149,3 +149,10 @@ button:not(:disabled),
 .hero-on-dark :where(a, button, [tabindex]):focus-visible {
   outline-color: #ffffff;
 }
+
+/* Stage 6.8 review: Chromium draws a blue native × in `type="search"` inputs —
+   SearchBox renders its own monochrome clear button instead. */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
