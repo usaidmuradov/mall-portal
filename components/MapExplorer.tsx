@@ -16,6 +16,11 @@ type MapExplorerProps = {
   initialSelectedSlug: string;
   /** Access filter chosen above the map (Stage 6.6). */
   accessKind: AccessKind | null;
+  /**
+   * Explicit `?access=` from the URL ("" while the floor default is in use) —
+   * only this travels in links so each floor keeps its own default.
+   */
+  accessParam: string;
   /** QR id when the map was opened from a QR code (Stage 6.6); "" otherwise. */
   qr: string;
   labels: {
@@ -45,18 +50,19 @@ export default function MapExplorer({
   features,
   initialSelectedSlug,
   accessKind,
+  accessParam,
   qr,
   labels,
 }: MapExplorerProps) {
   const router = useRouter();
   // Selection without an effect: the pick is keyed by the URL-derived props,
   // so a new floor / a Back navigation falls back to `initialSelectedSlug`.
-  const navKey = `${floorNumber}|${initialSelectedSlug}|${accessKind ?? ""}`;
+  const navKey = `${floorNumber}|${initialSelectedSlug}|${accessParam}|${qr}`;
   const [picked, setPicked] = useState<{ key: string; slug: string } | null>(
     null,
   );
   const selectedSlug = picked?.key === navKey ? picked.slug : initialSelectedSlug;
-  const accessQuery = accessKind ? `&access=${accessKind}` : "";
+  const accessQuery = accessParam !== "" ? `&access=${accessParam}` : "";
   // Keep the QR «you are here» marker while picking a store on the same floor.
   const qrQuery = qr !== "" ? `&qr=${encodeURIComponent(qr)}` : "";
 

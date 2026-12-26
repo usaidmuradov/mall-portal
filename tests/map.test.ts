@@ -184,13 +184,21 @@ describe("Stage 6.4 map helpers", () => {
     );
   });
 
-  it("buildRoute steps to the corridor from an escalator or stairs access point", () => {
+  it("buildRoute steps out of the right service column, avoiding the lift block", () => {
     const topZone = "255,58 390,58 390,185 255,185";
     expect(buildRoute(topZone, { x: 735, y: 122 }, "escalator")).toBe(
-      "735,122 735,250 323,250 323,189",
+      "735,122 700,122 700,250 323,250 323,189",
     );
     expect(buildRoute(topZone, { x: 735, y: 379 }, "stairs")).toBe(
-      "735,379 735,250 323,250 323,189",
+      "735,379 700,379 700,250 323,250 323,189",
+    );
+    // The lift is already on the corridor line (y = 250) — no detour needed.
+    expect(buildRoute(topZone, { x: 735, y: 250 }, "lift")).toBe(
+      "735,250 323,250 323,189",
+    );
+    // The left-side stairs stay in their own column.
+    expect(buildRoute(topZone, { x: 65, y: 122 }, "stairs")).toBe(
+      "65,122 65,250 323,250 323,189",
     );
   });
 

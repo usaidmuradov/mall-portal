@@ -9,8 +9,9 @@ import {
   ACCESS_KINDS,
   buildMapFeatures,
   buildMapZones,
+  defaultAccessKind,
+  isAccessKind,
   parseQrId,
-  resolveAccessKind,
 } from "@/lib/map";
 import {
   getFloorFeatures,
@@ -82,10 +83,19 @@ export default async function MapPage({
     features.some((feature) => feature.kind === qrTarget.kind)
       ? qrTarget
       : null;
-  const accessKind = resolveAccessKind(
-    features,
-    qrActive ? qrActive.kind : single(params.access),
-  );
+  // Only an explicit, valid `?access=` travels between floors (Stage 6.6 fix):
+  // each floor keeps its own default — «Kirish» on floor 1, «Lift» above.
+  const accessParamRaw = single(params.access).trim();
+  const explicitAccess =
+    isAccessKind(accessParamRaw) &&
+    features.some((feature) => feature.kind === accessParamRaw)
+      ? accessParamRaw
+      : "";
+  const accessKind = qrActive
+    ? qrActive.kind
+    : explicitAccess !== ""
+      ? explicitAccess
+      : defaultAccessKind(features);
   const accessOptions = ACCESS_KINDS.map((kind) => ({
     kind,
     label: features.find((feature) => feature.kind === kind)?.label ?? "",
@@ -111,7 +121,7 @@ export default async function MapPage({
             }))}
             current={floorNumber}
             selectedStore=""
-            access={accessKind ?? ""}
+            access={explicitAccess}
             label={t.map.floorNavLabel}
           />
         </div>
@@ -137,6 +147,7 @@ export default async function MapPage({
           features={features}
           initialSelectedSlug={initialSelectedSlug}
           accessKind={accessKind}
+          accessParam={explicitAccess}
           qr={qrActive?.id ?? ""}
           labels={{
             zoomIn: t.map.zoomIn,

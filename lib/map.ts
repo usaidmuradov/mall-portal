@@ -288,11 +288,17 @@ export function buildRoute(
     // (x = 395), then along the corridor to the store.
     points.push([entry.x, entry.y], [395, 445], [395, 250], [cx, 250], [cx, edgeY]);
   } else {
-    // Access point beside the corridor (lift / escalator / stairs): step to
-    // the corridor line first, then follow it to the store.
+    // Access point beside the corridor (lift / escalator / stairs). Right-side
+    // service blocks share one column (x 705–765, lift included) — step out to
+    // its left edge (700) so the line never runs under the lift block.
+    const laneX = entry.x > 700 ? 700 : entry.x;
     points.push([entry.x, entry.y]);
-    if (entry.y !== 250) points.push([entry.x, 250]);
-    points.push([cx, 250], [cx, edgeY]);
+    if (entry.y === 250) {
+      points.push([cx, 250], [cx, edgeY]);
+    } else {
+      if (entry.x !== laneX) points.push([laneX, entry.y]);
+      points.push([laneX, 250], [cx, 250], [cx, edgeY]);
+    }
   }
   return points.map(([x, y]) => `${x},${y}`).join(" ");
 }
