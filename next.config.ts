@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Phase 5: GET /health reads VERSION at runtime; Vercel ships only traced
+  // files with a serverless function, so include the file explicitly.
+  outputFileTracingIncludes: {
+    "/health": ["./VERSION"],
+  },
   // Stage 6: image uploads travel through Server Actions (default body limit 1 MB).
   experimental: {
     serverActions: {
