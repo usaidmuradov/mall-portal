@@ -394,6 +394,11 @@ export const ru: Dictionary = {
     routeFrom: "Путь: от «{from}»",
     accessLabel: "Точка входа",
     youAreHere: "Вы здесь",
+    searchPlaceholder: "Поиск магазина или товара…",
+    searchResults: "Результаты поиска",
+    searchEmpty:
+      "Ничего не найдено. Попробуйте другое слово или фильтр.",
+    clearSearch: "Сбросить",
   },
   qr: {
     title: "QR — точки входа",

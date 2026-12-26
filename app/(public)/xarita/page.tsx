@@ -14,10 +14,12 @@ import {
   parseQrId,
 } from "@/lib/map";
 import {
+  getCategories,
   getFloorFeatures,
   getFloorZones,
   getFloors,
   getStoreFloor,
+  searchMapStores,
 } from "@/lib/queries";
 
 type MapSearchParams = {
@@ -25,6 +27,8 @@ type MapSearchParams = {
   store?: string | string[];
   access?: string | string[];
   qr?: string | string[];
+  q?: string | string[];
+  category?: string | string[];
 };
 
 function single(value: string | string[] | undefined): string {
@@ -63,9 +67,17 @@ export default async function MapPage({
     ? requestedFloor
     : (qrFloor ?? storeFloor ?? floorNumbers[0] ?? 1);
 
-  const [zoneRows, featureRows] = await Promise.all([
+  const searchQuery = single(params.q).trim();
+  const searchCategory = single(params.category).trim();
+  const searchActive = searchQuery !== "" || searchCategory !== "";
+
+  const [zoneRows, featureRows, categories, searchResults] = await Promise.all([
     getFloorZones(lang, floorNumber),
     getFloorFeatures(lang, floorNumber),
+    getCategories(lang),
+    searchActive
+      ? searchMapStores(lang, searchQuery, searchCategory)
+      : Promise.resolve([]),
   ]);
   const zones = buildMapZones(zoneRows, selectedStore);
   const features = buildMapFeatures(featureRows);
@@ -128,6 +140,41 @@ export default async function MapPage({
       </Reveal>
 
       <Reveal delay={100} className="mt-4">
+        <form
+          method="get"
+          action="/xarita"
+          role="search"
+          className="mb-3 grid gap-2 rounded-2xl border border-border bg-surface p-2 shadow-card sm:grid-cols-[minmax(0,1fr)_200px_auto] sm:items-center"
+        >
+          <input
+            id="map-q"
+            name="q"
+            type="search"
+            defaultValue={searchQuery}
+            placeholder={t.map.searchPlaceholder}
+            aria-label={t.map.searchPlaceholder}
+            className="h-10 w-full rounded-xl border border-ink/15 bg-surface px-3.5 text-sm outline-none transition-colors focus:border-ink"
+          />
+          <select
+            name="category"
+            defaultValue={searchCategory}
+            aria-label={t.catalog.categoryLabel}
+            className="h-10 w-full rounded-xl border border-ink/15 bg-surface px-3 text-sm outline-none transition-colors focus:border-ink"
+          >
+            <option value="">{t.catalog.categoryAll}</option>
+            {categories.map((category) => (
+              <option key={category.slug} value={category.slug}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="h-10 rounded-xl bg-ink px-5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+          >
+            {t.catalog.searchButton}
+          </button>
+        </form>
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
             {floorNumber}-{t.map.floorSuffix} ·{" "}
@@ -149,6 +196,8 @@ export default async function MapPage({
           accessKind={accessKind}
           accessParam={explicitAccess}
           qr={qrActive?.id ?? ""}
+          searchActive={searchActive}
+          searchResults={searchResults}
           labels={{
             zoomIn: t.map.zoomIn,
             zoomOut: t.map.zoomOut,
@@ -161,6 +210,9 @@ export default async function MapPage({
             viewStore: t.home.viewStore,
             floorSuffix: t.map.floorSuffix,
             youAreHere: t.map.youAreHere,
+            searchResults: t.map.searchResults,
+            searchEmpty: t.map.searchEmpty,
+            clearSearch: t.map.clearSearch,
           }}
         />
       </Reveal>

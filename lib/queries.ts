@@ -1,5 +1,10 @@
 import type { Lang } from "@/lib/i18n";
 import type { FeatureKind, MapFeatureInput, MapZoneInput } from "@/lib/map";
+import {
+  matchMapStores,
+  type MapSearchResult,
+  type MapSearchStore,
+} from "@/lib/map-search";
 import { isPromoActive } from "@/lib/promos";
 import { searchTokens } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
@@ -240,6 +245,83 @@ export async function getCatalogStores(
       floorNumber: floor ? (floor.number as number) : 0,
       photoUrl: (row.photo_url as string) ?? "",
     };
+  });
+}
+
+/**
+ * Map search (Stage 6.7): stores matched by name, product name or a keyword →
+ * category dictionary, optionally narrowed by category (docs/DESIGN_6.7.md §3).
+ * The dataset is small (30 stores / ~120 products), so rows are fetched and
+ * ranked by the pure `matchMapStores` helper.
+ */
+export async function searchMapStores(
+  lang: Lang,
+  query: string,
+  category: string,
+): Promise<MapSearchResult[]> {
+  const supabase = await createClient();
+  const [storesRes, productsRes] = await Promise.all([
+    supabase
+      .from("stores")
+      .select(
+        "id, slug, name_uz, name_ru, category:categories(slug, name_uz, name_ru), floor:floors(number), zone:zones(code)",
+      )
+      .eq("is_active", true)
+      .order("name_uz"),
+    supabase.from("products").select("store_id, name_uz, name_ru"),
+  ]);
+  if (storesRes.error) {
+    throw new Error(`searchMapStores: ${storesRes.error.message}`);
+  }
+  if (productsRes.error) {
+    throw new Error(`searchMapStores: ${productsRes.error.message}`);
+  }
+
+  const stores: (MapSearchStore & { id: number })[] = (
+    storesRes.data ?? []
+  ).map((row) => {
+    const categoryRow = first(row.category);
+    const floor = first(row.floor);
+    const zone = first(row.zone);
+    return {
+      id: row.id as number,
+      slug: row.slug as string,
+      name: pick(lang, row.name_uz, row.name_ru),
+      names: [row.name_uz, row.name_ru].filter(
+        (value): value is string => typeof value === "string" && value !== "",
+      ),
+      categorySlug: categoryRow ? (categoryRow.slug as string) : "",
+      categoryName: categoryRow
+        ? pick(lang, categoryRow.name_uz, categoryRow.name_ru)
+        : "",
+      floorNumber: floor ? (floor.number as number) : 0,
+      zoneCode: zone ? (zone.code as string) : "",
+    };
+  });
+
+  const slugById = new Map(stores.map((store) => [store.id, store.slug]));
+  const products = (productsRes.data ?? [])
+    .map((product) => ({
+      storeSlug: slugById.get(product.store_id as number) ?? "",
+      names: [product.name_uz, product.name_ru].filter(
+        (value): value is string => typeof value === "string" && value !== "",
+      ),
+    }))
+    .filter((product) => product.storeSlug !== "");
+
+  return matchMapStores({
+    stores: stores.map((store) => ({
+      slug: store.slug,
+      name: store.name,
+      names: store.names,
+      categorySlug: store.categorySlug,
+      categoryName: store.categoryName,
+      floorNumber: store.floorNumber,
+      zoneCode: store.zoneCode,
+    })),
+    products,
+    query,
+    category,
   });
 }
 

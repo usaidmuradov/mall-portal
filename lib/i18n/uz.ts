@@ -395,6 +395,11 @@ export const uz = {
     routeFrom: "Yo'l: {from} dan",
     accessLabel: "Kirish nuqtasi",
     youAreHere: "Siz shu yerdasiz",
+    searchPlaceholder: "Do'kon yoki mahsulot qidirish…",
+    searchResults: "Qidiruv natijalari",
+    searchEmpty:
+      "Hech narsa topilmadi. Boshqa so'z yoki filtr bilan urinib ko'ring.",
+    clearSearch: "Tozalash",
   },
   qr: {
     title: "QR — kirish nuqtalari",

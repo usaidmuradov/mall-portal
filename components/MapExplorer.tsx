@@ -7,7 +7,13 @@ import { useState } from "react";
 
 import FloorMap from "@/components/FloorMap";
 import { pillPrimary } from "@/components/pill";
-import type { AccessKind, MapFeature, MapZone } from "@/lib/map";
+import {
+  categoryAccent,
+  type AccessKind,
+  type MapFeature,
+  type MapZone,
+} from "@/lib/map";
+import type { MapSearchResult } from "@/lib/map-search";
 
 type MapExplorerProps = {
   floorNumber: number;
@@ -23,6 +29,9 @@ type MapExplorerProps = {
   accessParam: string;
   /** QR id when the map was opened from a QR code (Stage 6.6); "" otherwise. */
   qr: string;
+  /** Stage 6.7: the search panel replaces the floor list when active. */
+  searchActive: boolean;
+  searchResults: MapSearchResult[];
   labels: {
     zoomIn: string;
     zoomOut: string;
@@ -35,6 +44,9 @@ type MapExplorerProps = {
     viewStore: string;
     floorSuffix: string;
     youAreHere: string;
+    searchResults: string;
+    searchEmpty: string;
+    clearSearch: string;
   };
 };
 
@@ -52,6 +64,8 @@ export default function MapExplorer({
   accessKind,
   accessParam,
   qr,
+  searchActive,
+  searchResults,
   labels,
 }: MapExplorerProps) {
   const router = useRouter();
@@ -173,32 +187,84 @@ export default function MapExplorer({
         </div>
 
         <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
-            {labels.storeList} ({storeZones.length})
-          </p>
-          <ul className="mt-3 flex flex-col gap-1.5">
-            {storeZones.map((zone) => (
-              <li key={zone.code}>
-                <button
-                  type="button"
-                  onClick={() => select(zone.slug)}
-                  aria-pressed={zone.selected}
-                  className={
-                    zone.selected
-                      ? "flex w-full items-center gap-2 rounded-lg border border-accent/60 bg-accent-soft px-3 py-2 text-left text-sm font-medium"
-                      : "flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-sm transition-colors hover:border-ink/15 hover:bg-surface-muted"
-                  }
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: zone.accent }}
-                  />
-                  <span className="truncate">{zone.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
+              {searchActive
+                ? `${labels.searchResults} (${searchResults.length})`
+                : `${labels.storeList} (${storeZones.length})`}
+            </p>
+            {searchActive && (
+              <Link
+                href={`/xarita?floor=${floorNumber}${accessQuery}`}
+                className="text-xs text-muted underline underline-offset-4 transition-colors hover:text-foreground"
+              >
+                {labels.clearSearch}
+              </Link>
+            )}
+          </div>
+          {searchActive ? (
+            searchResults.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">{labels.searchEmpty}</p>
+            ) : (
+              <ul className="mt-3 flex flex-col gap-1.5">
+                {searchResults.map((result) => {
+                  const active = result.slug === selectedSlug;
+                  return (
+                    <li key={result.slug}>
+                      <Link
+                        href={`/xarita?floor=${result.floorNumber}&store=${encodeURIComponent(result.slug)}${accessQuery}`}
+                        aria-current={active ? "true" : undefined}
+                        className={
+                          active
+                            ? "flex w-full items-center justify-between gap-2 rounded-lg border border-ink/30 bg-surface-muted px-3 py-2 text-left text-sm font-medium"
+                            : "flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-sm transition-colors hover:border-ink/15 hover:bg-surface-muted"
+                        }
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor: categoryAccent(result.categorySlug),
+                            }}
+                          />
+                          <span className="truncate">{result.name}</span>
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                          {result.floorNumber}-{labels.floorSuffix} ·{" "}
+                          {result.zoneCode.toUpperCase()}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )
+          ) : (
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {storeZones.map((zone) => (
+                <li key={zone.code}>
+                  <button
+                    type="button"
+                    onClick={() => select(zone.slug)}
+                    aria-pressed={zone.selected}
+                    className={
+                      zone.selected
+                        ? "flex w-full items-center gap-2 rounded-lg border border-accent/60 bg-accent-soft px-3 py-2 text-left text-sm font-medium"
+                        : "flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-sm transition-colors hover:border-ink/15 hover:bg-surface-muted"
+                    }
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="size-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: zone.accent }}
+                    />
+                    <span className="truncate">{zone.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </aside>
     </div>
