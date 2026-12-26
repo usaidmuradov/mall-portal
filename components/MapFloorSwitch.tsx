@@ -8,6 +8,8 @@ type MapFloorSwitchProps = {
   floors: FloorOption[];
   current: number;
   selectedStore: string;
+  /** Access filter to keep across floors (Stage 6.6; "" when none). */
+  access: string;
   label: string;
 };
 
@@ -16,6 +18,7 @@ export default function MapFloorSwitch({
   floors,
   current,
   selectedStore,
+  access,
   label,
 }: MapFloorSwitchProps) {
   return (
@@ -24,7 +27,7 @@ export default function MapFloorSwitch({
         const active = floor.number === current;
         const href = `/xarita?floor=${floor.number}${
           selectedStore !== "" ? `&store=${encodeURIComponent(selectedStore)}` : ""
-        }`;
+        }${access !== "" ? `&access=${access}` : ""}`;
 
         return (
           <Link

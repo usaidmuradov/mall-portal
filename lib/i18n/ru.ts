@@ -390,6 +390,7 @@ export const ru: Dictionary = {
     storeList: "Магазины этажа",
     clearSelection: "Сбросить выбор",
     routeFrom: "Путь: от «{from}»",
+    accessLabel: "Точка входа",
   },
   notFound: {
     title: "Страница не найдена",

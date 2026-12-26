@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 
+import MapAccessFilter from "@/components/MapAccessFilter";
 import MapExplorer from "@/components/MapExplorer";
 import MapFloorSwitch from "@/components/MapFloorSwitch";
 import Reveal from "@/components/Reveal";
 import { format, getDictionary } from "@/lib/i18n";
-import { buildMapFeatures, buildMapZones } from "@/lib/map";
+import {
+  ACCESS_KINDS,
+  buildMapFeatures,
+  buildMapZones,
+  resolveAccessKind,
+} from "@/lib/map";
 import {
   getFloorFeatures,
   getFloorZones,
@@ -15,6 +21,8 @@ import {
 type MapSearchParams = {
   floor?: string | string[];
   store?: string | string[];
+  access?: string | string[];
+  qr?: string | string[];
 };
 
 function single(value: string | string[] | undefined): string {
@@ -59,6 +67,12 @@ export default async function MapPage({
     ? selectedStore
     : "";
   const storeCount = zones.filter((zone) => zone.slug !== "").length;
+  // Access-point filter (Stage 6.6): the route starts at the chosen kind.
+  const accessKind = resolveAccessKind(features, single(params.access));
+  const accessOptions = ACCESS_KINDS.map((kind) => ({
+    kind,
+    label: features.find((feature) => feature.kind === kind)?.label ?? "",
+  })).filter((option) => option.label !== "");
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
@@ -80,21 +94,32 @@ export default async function MapPage({
             }))}
             current={floorNumber}
             selectedStore=""
+            access={accessKind ?? ""}
             label={t.map.floorNavLabel}
           />
         </div>
       </Reveal>
 
       <Reveal delay={100} className="mt-4">
-        <p className="pb-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
-          {floorNumber}-{t.map.floorSuffix} ·{" "}
-          {format(t.map.floorInfo, { count: storeCount })}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
+            {floorNumber}-{t.map.floorSuffix} ·{" "}
+            {format(t.map.floorInfo, { count: storeCount })}
+          </p>
+          <MapAccessFilter
+            floor={floorNumber}
+            store={initialSelectedSlug}
+            current={accessKind}
+            options={accessOptions}
+            label={t.map.accessLabel}
+          />
+        </div>
         <MapExplorer
           floorNumber={floorNumber}
           zones={zones}
           features={features}
           initialSelectedSlug={initialSelectedSlug}
+          accessKind={accessKind}
           labels={{
             zoomIn: t.map.zoomIn,
             zoomOut: t.map.zoomOut,

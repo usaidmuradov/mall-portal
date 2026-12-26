@@ -6,8 +6,10 @@ import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import FeatureIcon from "@/components/map/FeatureIcon";
 import {
   buildRoute,
+  nearestFeature,
   polygonBounds,
   polygonRect,
+  type AccessKind,
   type MapFeature,
   type MapZone,
 } from "@/lib/map";
@@ -25,6 +27,8 @@ type FloorMapProps = {
   zones: MapZone[];
   features: MapFeature[];
   floorNumber: number;
+  /** Access filter chosen above the map (Stage 6.6); null → old defaults. */
+  accessKind: AccessKind | null;
   labels: { zoomIn: string; zoomOut: string; reset: string; mapLabel: string };
   onSelect: (slug: string) => void;
 };
@@ -35,14 +39,24 @@ const CORRIDOR = "#e1ded5";
 /** Route/selection colour: the site's ink (monochrome editorial palette). */
 const INK = "#0a0a0a";
 
-/** Access point of the floor for the route line: entrance, else lift/escalator. */
-function entryPoint(features: MapFeature[]): MapFeature | null {
-  return (
-    features.find((feature) => feature.kind === "entrance") ??
-    features.find((feature) => feature.kind === "lift") ??
-    features.find((feature) => feature.kind === "escalator") ??
-    null
-  );
+/**
+ * Route start for the chosen access filter (Stage 6.6): the nearest feature
+ * of that kind to the store (two stairs on a floor → the closer one). Falls
+ * back to the pre-6.6 order when the floor has no such kind.
+ */
+function accessPoint(
+  features: MapFeature[],
+  kind: AccessKind | null,
+  point: { x: number; y: number },
+): MapFeature | null {
+  const order: AccessKind[] = kind
+    ? [kind, "entrance", "lift", "escalator", "stairs"]
+    : ["entrance", "lift", "escalator", "stairs"];
+  for (const candidate of order) {
+    const found = nearestFeature(features, candidate, point);
+    if (found) return found;
+  }
+  return null;
 }
 
 /**
@@ -233,6 +247,7 @@ export default function FloorMap({
   zones,
   features,
   floorNumber,
+  accessKind,
   labels,
   onSelect,
 }: FloorMapProps) {
@@ -242,9 +257,13 @@ export default function FloorMap({
   const dragStart = useRef<{ x: number; y: number } | null>(null);
 
   const selected = zones.find((zone) => zone.selected) ?? null;
-  const entry = entryPoint(features);
+  const entry = selected
+    ? accessPoint(features, accessKind, selected.centre)
+    : null;
   const route =
-    selected && entry ? buildRoute(selected.polygon, entry.centre) : "";
+    selected && entry
+      ? buildRoute(selected.polygon, entry.centre, entry.kind)
+      : "";
   const destBounds = selected ? polygonBounds(selected.polygon) : null;
   const destY = destBounds
     ? destBounds.centre.y < 250

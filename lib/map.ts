@@ -268,25 +268,31 @@ export function polygonRect(
 }
 
 /**
- * Walking route for the map (Stage 6.5): from a floor's access point (the
- * entrance on floor 1, the lift/escalator on other floors) along the central
- * corridor, then straight into the store zone. Returns SVG `points`.
+ * Walking route for the map (Stage 6.5, extended in 6.6): from a floor's
+ * access point along the central corridor (y = 250), then straight into the
+ * store zone. Only the bottom `entrance` uses the floor-1 aisle (x = 395);
+ * every other access kind (lift, escalator, either stairs) first walks
+ * vertically to the corridor line.
  */
 export function buildRoute(
   zonePolygon: string,
   entry: { x: number; y: number },
+  entryKind: FeatureKind = "entrance",
 ): string {
   const b = polygonBounds(zonePolygon);
   const cx = b.centre.x;
   const edgeY = b.centre.y < 250 ? b.maxY + 4 : b.minY - 4;
   const points: [number, number][] = [];
-  if (entry.y > 290) {
+  if (entryKind === "entrance" && entry.y > 290) {
     // From the bottom entrance: up the aisle between store columns 2 and 3
     // (x = 395), then along the corridor to the store.
     points.push([entry.x, entry.y], [395, 445], [395, 250], [cx, 250], [cx, edgeY]);
   } else {
-    // Access point already on the corridor line (lift / escalator).
-    points.push([entry.x, 250], [cx, 250], [cx, edgeY]);
+    // Access point beside the corridor (lift / escalator / stairs): step to
+    // the corridor line first, then follow it to the store.
+    points.push([entry.x, entry.y]);
+    if (entry.y !== 250) points.push([entry.x, 250]);
+    points.push([cx, 250], [cx, edgeY]);
   }
   return points.map(([x, y]) => `${x},${y}`).join(" ");
 }

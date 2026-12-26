@@ -7,13 +7,15 @@ import { useState } from "react";
 
 import FloorMap from "@/components/FloorMap";
 import { pillPrimary } from "@/components/pill";
-import type { MapFeature, MapZone } from "@/lib/map";
+import type { AccessKind, MapFeature, MapZone } from "@/lib/map";
 
 type MapExplorerProps = {
   floorNumber: number;
   zones: MapZone[];
   features: MapFeature[];
   initialSelectedSlug: string;
+  /** Access filter chosen above the map (Stage 6.6). */
+  accessKind: AccessKind | null;
   labels: {
     zoomIn: string;
     zoomOut: string;
@@ -39,16 +41,18 @@ export default function MapExplorer({
   zones,
   features,
   initialSelectedSlug,
+  accessKind,
   labels,
 }: MapExplorerProps) {
   const router = useRouter();
   // Selection without an effect: the pick is keyed by the URL-derived props,
   // so a new floor / a Back navigation falls back to `initialSelectedSlug`.
-  const navKey = `${floorNumber}|${initialSelectedSlug}`;
+  const navKey = `${floorNumber}|${initialSelectedSlug}|${accessKind ?? ""}`;
   const [picked, setPicked] = useState<{ key: string; slug: string } | null>(
     null,
   );
   const selectedSlug = picked?.key === navKey ? picked.slug : initialSelectedSlug;
+  const accessQuery = accessKind ? `&access=${accessKind}` : "";
 
   const viewZones = zones.map((zone) => ({
     ...zone,
@@ -57,6 +61,9 @@ export default function MapExplorer({
   const selectedZone = viewZones.find((zone) => zone.selected) ?? null;
   const storeZones = viewZones.filter((zone) => zone.slug !== "");
   const entryFeature =
+    (accessKind
+      ? features.find((feature) => feature.kind === accessKind)
+      : null) ??
     features.find((feature) => feature.kind === "entrance") ??
     features.find((feature) => feature.kind === "lift") ??
     features.find((feature) => feature.kind === "escalator") ??
@@ -65,14 +72,16 @@ export default function MapExplorer({
   const select = (slug: string) => {
     setPicked({ key: navKey, slug });
     router.replace(
-      `/xarita?floor=${floorNumber}&store=${encodeURIComponent(slug)}`,
+      `/xarita?floor=${floorNumber}&store=${encodeURIComponent(slug)}${accessQuery}`,
       { scroll: false },
     );
   };
 
   const clear = () => {
     setPicked({ key: navKey, slug: "" });
-    router.replace(`/xarita?floor=${floorNumber}`, { scroll: false });
+    router.replace(`/xarita?floor=${floorNumber}${accessQuery}`, {
+      scroll: false,
+    });
   };
 
   return (
@@ -81,6 +90,7 @@ export default function MapExplorer({
         zones={viewZones}
         features={features}
         floorNumber={floorNumber}
+        accessKind={accessKind}
         labels={{
           zoomIn: labels.zoomIn,
           zoomOut: labels.zoomOut,

@@ -391,6 +391,7 @@ export const uz = {
     storeList: "Qavat do'konlari",
     clearSelection: "Tanlovni bekor qilish",
     routeFrom: "Yo'l: {from} dan",
+    accessLabel: "Kirish nuqtasi",
   },
   notFound: {
     title: "Sahifa topilmadi",

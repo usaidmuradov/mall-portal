@@ -184,6 +184,16 @@ describe("Stage 6.4 map helpers", () => {
     );
   });
 
+  it("buildRoute steps to the corridor from an escalator or stairs access point", () => {
+    const topZone = "255,58 390,58 390,185 255,185";
+    expect(buildRoute(topZone, { x: 735, y: 122 }, "escalator")).toBe(
+      "735,122 735,250 323,250 323,189",
+    );
+    expect(buildRoute(topZone, { x: 735, y: 379 }, "stairs")).toBe(
+      "735,379 735,250 323,250 323,189",
+    );
+  });
+
   it("polygonBounds returns the bounding box and its centre", () => {
     expect(polygonBounds("110,58 245,58 245,185 110,185")).toEqual({
       minX: 110,
