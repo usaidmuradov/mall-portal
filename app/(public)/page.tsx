@@ -1,92 +1,58 @@
 import Link from "next/link";
 
+import HomeHero from "@/components/HomeHero";
 import PromoCard from "@/components/PromoCard";
 import Reveal from "@/components/Reveal";
-import SearchEventTracker from "@/components/SearchEventTracker";
+import StoreCard from "@/components/StoreCard";
+import VisitStrip from "@/components/VisitStrip";
 import { pillGhost } from "@/components/pill";
-import SearchBox from "@/components/SearchBox";
 import { formatDate } from "@/lib/format";
+import { pickDailyStores } from "@/lib/home";
+import { mallIsOpenNow, tashkentToday } from "@/lib/hours";
 import { format, getDictionary } from "@/lib/i18n";
+import { publicAssetExists } from "@/lib/public-assets";
 import {
   getActivePromos,
-  getCategories,
+  getCatalogStores,
   getFloors,
+  getHomeCategories,
   getStoresCount,
 } from "@/lib/queries";
 
 export default async function HomePage() {
   const { lang, t } = await getDictionary();
-  const [categories, promos, storesCount, floors] = await Promise.all([
-    getCategories(lang),
-    getActivePromos(lang, 6),
-    getStoresCount(),
-    getFloors(lang),
-  ]);
+  const [categories, promos, storesCount, floors, allStores] = await Promise.all(
+    [
+      getHomeCategories(lang),
+      getActivePromos(lang, 6),
+      getStoresCount(),
+      getFloors(lang),
+      getCatalogStores(lang, { q: "", category: "", floor: "" }),
+    ],
+  );
+  const stores = pickDailyStores(allStores, tashkentToday(), 6);
+  const open = mallIsOpenNow();
+  const hasImage = publicAssetExists("/images/mall/hero.jpg");
+  const hasMobileImage = publicAssetExists("/images/mall/hero-mobile.jpg");
+  const hasVideo = publicAssetExists("/video/hero.mp4");
 
   return (
     <div>
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
-          <Reveal eager>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-              {format(t.home.badge, { count: storesCount })}
-            </p>
-            <h1 className="mt-5 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-              {t.home.heroTitle}
-            </h1>
-            <p className="mt-5 max-w-xl text-base text-muted sm:text-lg">
-              {t.home.heroSubtitle}
-            </p>
-          </Reveal>
+      <HomeHero
+        t={t}
+        lang={lang}
+        storesCount={storesCount}
+        hasImage={hasImage}
+        hasMobileImage={hasMobileImage}
+        hasVideo={hasVideo}
+        stats={[
+          { label: t.home.statsStores, value: storesCount },
+          { label: t.home.statsFloors, value: floors.length },
+          { label: t.home.statsCategories, value: categories.length },
+        ]}
+      />
 
-          <Reveal delay={120} eager>
-            <form
-              action="/dokonlar"
-              method="get"
-              role="search"
-              className="mt-8 flex max-w-2xl items-center gap-2 rounded-full border border-ink/15 bg-surface p-1.5 shadow-card transition-colors focus-within:border-ink"
-            >
-              <label htmlFor="home-q" className="sr-only">
-                {t.home.searchPlaceholder}
-              </label>
-              <SearchBox
-                id="home-q"
-                placeholder={t.home.searchPlaceholder}
-                label={t.home.searchPlaceholder}
-                lang={lang}
-                wrapperClassName="relative min-w-0 flex-1"
-                inputClassName="h-11 w-full rounded-full bg-transparent px-4 text-sm outline-none placeholder:text-muted"
-              />
-              <button
-                type="submit"
-                className="h-11 shrink-0 rounded-full bg-ink px-6 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
-              >
-                {t.home.searchButton}
-              </button>
-              <SearchEventTracker />
-            </form>
-          </Reveal>
-
-          <Reveal delay={200} eager>
-            <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-6 border-t border-border pt-6">
-              {[
-                { label: t.home.statsStores, value: storesCount },
-                { label: t.home.statsFloors, value: floors.length },
-                { label: t.home.statsCategories, value: categories.length },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <dt className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
-                    {stat.label}
-                  </dt>
-                  <dd className="mt-1.5 font-display text-3xl font-semibold tracking-tight">
-                    {stat.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </div>
-      </section>
+      <VisitStrip t={t} open={open} />
 
       <section
         aria-labelledby="home-categories"
@@ -106,20 +72,57 @@ export default async function HomePage() {
         <Reveal
           as="ul"
           delay={80}
-          className="reveal-list mt-6 flex flex-wrap gap-2"
+          className="reveal-list mt-6 grid grid-cols-2 gap-3 md:grid-cols-3"
         >
           {categories.map((category) => (
-            <li key={category.id}>
+            <li key={category.id} className="flex">
               <Link
                 href={`/dokonlar?category=${category.slug}`}
-                className="inline-flex items-center rounded-full border border-ink/15 bg-surface px-4 py-2 text-sm transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                className="group flex h-full min-h-24 w-full flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-ink hover:shadow-lift sm:p-5"
               >
-                {category.name}
+                <span className="flex items-start justify-between gap-2">
+                  <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
+                    {category.name}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
+                  >
+                    →
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
+                  {format(t.home.categoryCount, { count: category.count })}
+                </span>
               </Link>
             </li>
           ))}
         </Reveal>
       </section>
+
+      {stores.length > 0 && (
+        <section
+          aria-labelledby="home-stores"
+          className="mx-auto w-full max-w-6xl px-4 pt-16 sm:px-6"
+        >
+          <Reveal className="flex items-end justify-between gap-4">
+            <h2
+              id="home-stores"
+              className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
+            >
+              {t.home.storesTitle}
+            </h2>
+            <Link href="/dokonlar" className={`${pillGhost} shrink-0`}>
+              {t.home.allStores} →
+            </Link>
+          </Reveal>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {stores.map((store) => (
+              <StoreCard key={store.id} store={store} t={t} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section
         aria-labelledby="home-promos"

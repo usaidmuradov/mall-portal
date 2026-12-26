@@ -136,3 +136,16 @@ button:not(:disabled),
     animation: none;
   }
 }
+
+/* Stage 6.8: home hero — the video is hidden under reduced motion (the photo
+   layer beneath stays), and the dark visual needs a white focus ring because
+   the global ink ring disappears on ink (docs/DESIGN_6.8.md §2.4). */
+@media (prefers-reduced-motion: reduce) {
+  .hero-video {
+    display: none;
+  }
+}
+
+.hero-on-dark :where(a, button, [tabindex]):focus-visible {
+  outline-color: #ffffff;
+}
