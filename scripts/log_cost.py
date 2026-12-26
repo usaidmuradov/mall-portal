@@ -250,10 +250,10 @@ def render_phase_block(requests, entries, open_phase_hours=None):
         "(ketma-ket yozuvlar orasidagi ≤60 daqiqalik oraliqlar). Yig'indi kunlik jadvalning "
         "`**Jami:**` qatoriga teng bo'lishi kerak.",
         "",
-        "| Faza | Davr | So'rovlar | Vaqt (soat) | Tokenlar (in / out) | Cache (o'qish) | Narx ($) | Izoh |",
-        "|---|---|---:|---:|---:|---:|---:|---|",
+        "| Faza | Davr | Vaqt (soat) | Tokenlar (in / out) | Cache (o'qish) | Narx ($) | Izoh |",
+        "|---|---|---:|---:|---:|---:|---|",
     ]
-    tot = {"n": 0, "hours": 0.0, "tin": 0, "tout": 0, "cache": 0, "cost": 0.0}
+    tot = {"hours": 0.0, "tin": 0, "tout": 0, "cache": 0, "cost": 0.0}
     hours_known = True
     for label, name, start, end in PHASE_SPANS:
         inside = [
@@ -277,9 +277,8 @@ def render_phase_block(requests, entries, open_phase_hours=None):
                 notes.append("jurnalda ≥2 yozuv yo'q")
         hours_cell = f"{hours:.1f}" if hours is not None else "unknown"
         lines.append(
-            f"| {label} {name} | {span_period(start, end)} | {len(inside):,} | {hours_cell} | "
+            f"| {label} {name} | {span_period(start, end)} | {hours_cell} | "
             f"{tin:,} / {tout:,} | {cache:,} | ${cost:.4f} | {'; '.join(notes)} |")
-        tot["n"] += len(inside)
         tot["tin"] += tin
         tot["tout"] += tout
         tot["cache"] += cache
@@ -288,7 +287,7 @@ def render_phase_block(requests, entries, open_phase_hours=None):
             tot["hours"] += hours
     total_hours = f"{tot['hours']:.1f}" if hours_known else f"{tot['hours']:.1f} + unknown"
     lines.append(
-        f"| **Jami** | | {tot['n']:,} | {total_hours} | {tot['tin']:,} / {tot['tout']:,} | "
+        f"| **Jami** | | {total_hours} | {tot['tin']:,} / {tot['tout']:,} | "
         f"{tot['cache']:,} | ${tot['cost']:.4f} | |")
     lines.append(PHASE_MARK_END)
     return lines, tot["cost"]
