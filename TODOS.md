@@ -1,7 +1,7 @@
 ## Now
-Stage 6 (0.6.0): 6.1–6.7 done — 6.7 map search (name/product/keyword→category, category filter, results panel; `docs/DESIGN_6.7.md`) and 6.6 review fixes (per-floor access defaults, route avoids the lift block); push pending at Stage 6 end.
-Deadline: 2026-12-27. Next: developer review of 6.7 → 6.8 release 0.6.0 (Lighthouse, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
-Next: 6.8 only after the developer's OK.
+Stage 6 (0.6.0): 6.7 done + review fixes (category FilterSelect, live map search while typing; `docs/DESIGN_6.7.md` §9); homepage research for the next step is in `docs/RESEARCH.md` §8 and `docs/OPEN_QUESTIONS.md`; push pending at Stage 6 end.
+Deadline: 2026-12-27. Next: developer picks the homepage scope from the research report → 6.8 release 0.6.0 (Lighthouse, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
+Next: 6.8 only after the developer's OK; homepage work only after the developer picks items from the research report.
 
 ## Open
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21

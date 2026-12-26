@@ -314,3 +314,108 @@ Sayt hozircha rasmsiz ishlaydi: do'kon kartochkasida monoxrom gradient + monogra
 
 Keyin **Faza 5 — Ship (1.0.0)**: deploy yangi vizual bilan.
 
+## 8. Bosh sahifa g'oyalari — mos savdo markazlari benchmarki (2026-12-26, dasturchi so'rovi; taklif)
+
+> Dasturchi topshirig'i (2026-12-26): bosh sahifada hozir faqat qidiruv, kategoriya chiplari
+> (do'kon sonisiz) va aksiyalar bor — rasm yo'q; TZ da esa «haqiqiy foto va qisqa dron video»
+> talab qilingan (TZ 19/135) va «Главная: поиск, баннер, режим работы, адрес, акции» (TZ 151).
+> Izlanish: **bizga o'xshash** (o'rtacha kattalikdagi shahar savdo markazi: katalog + xarita +
+> aksiya; lyuks/flagship emas) 5 ta sayt + 2 ta qo'shimcha sayt web-fetch va xom HTML tekshiruvi
+> bilan ko'rildi (2026-12-26). Attraksionlar parki (Magic City) va sotuvdagi/yopiq domenlar
+> taqqoslashga kiritilmadi.
+
+### 8.1 Faktlar — sayt sayt (faqat fetch qilingan matn/HTML dan, 2026-12-26)
+
+1. **Compass Mall** (Toshkent, UZ) — https://compassmall.uz/ (rus tilida ochildi). Menyu:
+   Магазины, Фудкорт, Развлечения, Кинотеатр, Игровая площадка, Услуги, korzinka, О нас,
+   Аренда, Рекламодателям, **Где мы?**, **Часы работы**. Bosh sahifada: qidiruv («Search /
+   Больше результатов…»), **«Карта молла»** havolasi, ish vaqti bloki (**«Часы заботы ТРЦ:
+   Ежедневно с 10:00 до 22:00» + «Открыт до 22:00»** holat yorlig'i), **«Акции и События»**,
+   «О нас» raqamli hisoblagichlar bilan (40 000 m² bino, 1 800 m² atrium, parkovka joylari,
+   yillik tashrifchilar — fetch'da 0, JS hisoblagich), yangiliklar bloklari, **otzivlar**
+   (yulduzli sharhlar), footer: manzil, email, telefon, ish vaqti. Xom HTML: `<video>` 0,
+   `.mp4` 0, slider/karusel belgilari 66.
+2. **Dostyk Plaza** (Almaty, KZ) — https://dostykplaza.kz/ (RU; menyuda RU/KZ/EN). H1:
+   «Торгово-развлекательный центр (ТРЦ) Достык Плаза – шопинг и развлечения в Алматы». Menyu:
+   **Шопинг гид**, Новости, Кинотеатр, О нас, **Показатели ТРЦ**, Smart Plaza, Контакты.
+   Bosh sahifada: **har bir tashkilot uchun alohida ish vaqti** (Dostyk Plaza 10:00–22:00,
+   Galmart 09:00–00:00, CINEMAX 10:00–03:00, Starbucks/La Tartine/Costa Coffee 08:00–22:00,
+   Cafeteria 10:00–22:00), **«Сейчас в кино»** bloki — tenent kartochkalari **qavati bilan**
+   («Pull&Bear 2 этаж», «Nike 1 этаж», «Sulpak 1 этаж»), yangiliklar sana bilan, footer
+   (arenda, reklama, qoidalar, resepshn telefoni). Xom HTML: `<video>` 0, `.mp4` 0.
+3. **Deniz Mall** (Baku, AZ) — https://denizmall.az/ (AZ; menyuda AZ/EN). Menyu: **Axtarış
+   (qidiruv)**, Mağaza və restoran, Əyləncə, Xəbərlər, **Mall xəritəsi**, **Necə gəlim**
+   (qanday borish). Bosh sahifada: hero e'loni, **do'kon va restoran kartochkalari qavat +
+   kategoriya bilan** («Deichmann İkinci mərtəbə • Ayaqqabı mağazası», «Swarovski Birinci
+   mərtəbə • Zinət əşyaları»), ko'ngilochar blok «Uşaqlar üçün / Böyüklər üçün» guruhlari bilan
+   (Kinderland, Ontop Bowling, CinemaMastercard, Laser Tag, Sky Race Karting — qavatlari bilan),
+   **yangiliklar** (parkovka kampaniyasi kabi), **«Mall Xəritəsi — DAHA ƏTRAFLI»** bloki;
+   70+ brend da'vosi; footer: arenda, «Dəniz Mall haqqında», «Necə gəlim», «Əlaqə».
+   Xom HTML: `<video>` 0.
+
+4. **Tbilisi Mall** (Tbilisi, GE) — https://tbilisimall.ge/ (GE; Eng). Menyu: About, Card,
+   Shopping, Entertainment, Dining, Services, News, **Guide**. Bosh sahifada: **aksiya/taklif
+   karuseli** — ko'p kartochka (cashback 30%, 40–50% chegirmalar...) har birida «batafsil»
+   havolasi; to'rt yo'nalish bloki (Shopping / Entertainment / Dining / Services) qisqa matn +
+   CTA bilan; **do'kon qidiruvi va molldagi joylashuvini ko'rish** («Find your store»);
+   yangiliklar sana bilan; mol haqida blok («Janubiy Kavkazdagi birinchi va eng katta»);
+   **ish vaqti paneli** (Tbilisi Mall 10:00–22:00, Carrefour/JPS 09:30–22:00); **email
+   newsletter**; footer. **Xom HTML: `<video>` ×3, `.mp4` ×11** — fetch qilingan saytlar orasida
+   bosh sahifada haqiqiy video faqat shu yerda.
+5. **Bishkek Park** (Bishkek, KG) — https://bishkekpark.kg/ (RU; RU/KY/EN). Header'da
+   **«Сегодня до 22:00»**. Bosh sahifada: katta promo/tadbir karuseli («Подробнее» bilan),
+   **3 ta yo'nalish kartochkasi keshbek bilan** («Магазины / Кафе / Синематика — Кешбэк 10%»),
+   **jonli parkovka vidjeti** («840 мест всего · 245 свободно»), **do'konlar ro'yxati bosh
+   sahifada** (nom + kategoriya + qavat: «Basconi · Обувь и аксессуары · Этаж М1»), **«Сегодня
+   в кино» seans jadvali**, **tadbirlar lentasi** (sana + tavsif + foto-hisobot), **arenda
+   bloki** (20 m² dan, «50 000+ tashrifchi kuniga»), footer (manzil, telefonlar, haftalik ish
+   vaqti jadvali). Xom HTML: `<video>` 0.
+
+**Qo'shimcha naqshlar (asosiy 5 taga kirmaydi):**
+- **East Point** (Tbilisi) — https://eastpoint.ge/ — bosh sahifada **raqamli statistika bloki**:
+  «250+ brend», «40+ taomlanish nuqtasi», «IMAX», «4000 bepul parkovka», «markazdan 12 daqiqa»;
+  newsletter; qidiruv. `<video>` 0.
+- **Marmara Park** (Istanbul) — https://www.marmarapark.com/ — qidiruv («xizmat, do'kon,
+  yangilik, tadbir qidirish»), **«AÇIĞIZ / Kapalı» jonli holat vidjeti**, «Kat Planları»
+  (qavat rejalari), do'konlar, gastronomiya. `<video>` 0 (faqat YouTube havolasi).
+
+**Ochilmadi / yaroqsiz (2026-12-26 holatiga):** `tashkentcitymall.uz`, `samarqanddarvoza.uz`,
+`nextmall.uz`, `megaplanet.uz`, `28mall.az`, `parkbulvar.com`, `torium.com.tr` — fetch xatosi
+(brauzerda ochib ko'rish kerak); `rivieramall.uz` — domen sotuvda; `mega.kz` — JS-only (bo'sh
+HTML); **Magic City** (`magiccity.uz`) — savdo markazi emas, attraksionlar parki + galereya
+(taqqoslashga kiritilmadi).
+
+### 8.2 Xulosa — bizning bosh sahifaga mos g'oyalar (fikr, fakt emas)
+
+Hozirgi bosh sahifa: hero (badge, sarlavha, matn, qidiruv, 3 statistika) → kategoriya chiplari →
+6 aksiya kartasi → xarita CTA. Rasmlar: `public/images/stores/` da 30 do'kon muqovasi bor, lekin
+mall fotosi/video yo'q; ish vaqti va manzil faqat footer'da (hero'da emas).
+
+| # | G'oya | Kimda ko'rildi | Bizda nima kerak | Baho |
+|---|---|---|---|---|
+| 1 | **Hero vizual + qisqa dron/ichki video** (TZ talabi) | Tbilisi Mall `<video>`; TZ 19/135 | `public/images/mall/` (poster + 1–2 foto), `public/video/hero.mp4`; `<video autoplay muted loop playsinline poster>` + `prefers-reduced-motion` da to'xtatish; poster doim yuklanadi (LCP) | Yuqori |
+| 2 | **Kategoriya kartochkalari do'kon soni bilan** (hozir faqat chip) | Bishkek Park do'kon ro'yxati, Tbilisi Mall yo'nalish bloklari | `getCategories` ga do'kon soni (bitta query + JS guruhlash), karta: nom + «N ta do'kon» + strelka; ixtiyoriy muqova rasm | Yuqori |
+| 3 | **«Bugun ochiq / ish vaqti» + tashrif strip** | Compass «Открыт до 22:00», Bishkek Park «Сегодня до 22:00», Marmara Park AÇIĞIZ, Dostyk per-tenant vaqtlar | `lib/hours` (10:00–22:00) + sof funksiya; strip: Manzil · Ish vaqti · Telefon · «Xaritada ko'rish» | Yuqori (tez) |
+| 4 | **Bosh sahifada do'kon kartochkalari** | Bishkek Park «Все магазины», Dostyk «Сейчас в кино» | `getCatalogStores` dan 4–6 do'kon `StoreCard` bilan + «Barcha do'konlar →» | O'rta |
+| 5 | **Mashhur so'rovlar chiplari** («krossovka», «atir», «kofe») | Tbilisi Mall qidiruv bloki | `KEYWORD_CATEGORIES` dan 4–6 chip → `/dokonlar?q=...` | O'rta (tez) |
+| 6 | **Yangiliklar / tadbirlar («What's on»)** | Bishkek Park tadbirlar, Dostyk/Deniz yangiliklar, Tbilisi news | yangi `events` jadvali + admin CRUD + bosh sahifa lentasi — katta ish | Past (Stage 7) |
+| 7 | **Yillik statistika** (maydon, parkovka, tashrif) | Compass hisoblagichlar, East Point stats | statik config (40 000 m², 400 parkovka...) — hero'dagi mavjud 3 ta raqamga qo'shish | O'rta |
+| 8 | Newsletter | Tbilisi Mall, East Point | email xizmat + backend | Past (rad etiladi hozircha) |
+| 9 | Jonli parkovka joylari | Bishkek Park | real sensor yo'q — soxta raqam ko'rsatmaslik | Rad etiladi |
+
+**Tavsiya (muddat 27-dekabr, 0.6.0 ship oldida):** birinchi navbatda **1 + 3 + 2 + 5** — hero
+rasm/video (TZ), tashrif/ish vaqti strip, kategoriya kartochkalari do'kon soni bilan, mashhur
+so'rovlar; bular mavjud ma'lumot va stack bilan 1 kunda bajariladi; **4** undan keyin; **6**
+alohida bosqich (Stage 7) sifatida dasturchi qarori bilan. Tanlov `docs/OPEN_QUESTIONS.md` #34 da.
+
+### 8.3 Manbalar (tekshirildi 2026-12-26)
+
+- Compass Mall — https://compassmall.uz/
+- Dostyk Plaza — https://dostykplaza.kz/
+- Deniz Mall — https://denizmall.az/
+- Tbilisi Mall — https://tbilisimall.ge/ (HTML da `<video>` ×3, `.mp4` ×11)
+- Bishkek Park — https://bishkekpark.kg/
+- East Point — https://eastpoint.ge/
+- Marmara Park — https://www.marmarapark.com/
+- TZ talablari — `projects/mall-portal/inputs/tz/TZ_UZ_RU.md` (19, 135, 151-qatorlar)
+

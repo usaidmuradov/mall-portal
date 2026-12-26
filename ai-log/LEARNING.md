@@ -177,6 +177,14 @@
 - **Tekshiruv savoli:** Nega qidiruvni SQL da emas, `matchMapStores` sof funksiyasida qilamiz va natija nega `/xarita?floor&store` havolasi bilan ochiladi?
 - **Holat:** needs review
 
+## 2026-12-26 — Jonli qidiruv: indeks bir marta serverdan, saralash brauzerda (Stage 6.7 review; avvalgi yozuvni to'ldiradi)
+- **Faza / stage:** 4 (Stage 6.7 review)
+- **Qaror / vaziyat:** `searchMapStores` o'rniga `getMapSearchIndex(lang)` — sahifa 30 do'kon + ~120 mahsulot nomini bir marta oladi; `MapExplorer` har o'zgarishda `matchMapStores` ni brauzerda `useMemo` bilan hisoblaydi. Forma GET bo'lib qoladi (JS'siz + ulashiladigan URL; yashirin `floor/store/access/qr`), natija havolalari `&q=&category=` ni saqlaydi, jonli holat URL props'iga kalitlangan (`initialQuery|initialCategory`), «Tozalash» — tugma. Kategoriya filtri endi `FilterSelect` (native `<select>` yo'q).
+- **Nega:** har harf uchun server/API so'rovi kerak emas — ma'lumot kichik (RSC payload ~10 KB); sof funksiya ikki tomonda bir xil, testlar bitta; katalog sahifasidagi naqsh (yozganda jonli, Enter URL ni yangilaydi) bilan bir xil.
+- **Muqobil:** debounce'langan server qidiruvi + `/api/map-search`; `window.history.replaceState` har harfda (URL va props uzilib qolardi).
+- **Tekshiruv savoli:** Nega `MapExplorer` natijalarni serverdan so'ramaydi va nega natija havolasiga `&q=` qo'shiladi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

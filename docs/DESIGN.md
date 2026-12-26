@@ -8,7 +8,8 @@
 
 The OS popup is blue, square and stuck to the trigger. Use the shared listbox components instead:
 
-- catalog filters → `components/FilterSelect.tsx`
+- catalog filters and the map category filter → `components/FilterSelect.tsx` (catalog mode
+  pushes `/dokonlar?...`; controlled `onChange` mode for the map search)
 - admin forms → `components/admin/SelectField.tsx` (submits its value through a hidden input)
 
 Listbox anatomy: trigger `h-11 rounded-xl border border-ink/15`; panel `mt-2 rounded-xl

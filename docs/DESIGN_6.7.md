@@ -1,6 +1,6 @@
 # 6.7 UI/UX dizayn rejasi — xarita qidiruvi
 
-Sana: **2026-12-26** · Holat: **bajarildi** (2026-12-26)
+Sana: **2026-12-26** · Holat: **bajarildi** (2026-12-26; review tuzatishlari — §9)
 Bog'liq: `docs/STAGES.md` 6.7 · `docs/DESIGN_6.6.md` (filtr/havola naqshlari) · TZ §2/§3/§8 (qidiruv → xarita)
 
 > Maqsad: xarita sahifasida do'kon **nomi**, **kategoriya** va **mahsulot/kalit so'z**
@@ -21,20 +21,23 @@ Bog'liq: `docs/STAGES.md` 6.7 · `docs/DESIGN_6.6.md` (filtr/havola naqshlari) �
 ## 1. Qidiruv qatori
 
 `<form method="get" action="/xarita" role="search">` — JS shart emas (GET so'rovi
-URL parametrlariga yoziladi: `?q=&category=`).
+URL parametrlariga yoziladi: `?q=&category=`); JS bilan natijalar **yozayotganda
+jonli** yangilanadi (§9).
 
-**Konteyner:** `mb-3 grid gap-2 rounded-2xl border border-border bg-surface p-2 shadow-card sm:grid-cols-[minmax(0,1fr)_200px_auto] sm:items-center`.
+**Konteyner:** `mb-3 grid gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:items-end sm:p-5`
+— katalog formasi bilan bir xil tartib (label'lar yuqorida, `h-11` maydonlar).
 
 | Element | Spec |
 |---|---|
-| Qidiruv maydoni | `input[type=search][name=q]`, `id="map-q"`, `h-10 w-full rounded-xl border border-ink/15 bg-surface px-3.5 text-sm outline-none transition-colors focus:border-ink`, placeholder `t.map.searchPlaceholder` («Do'kon yoki mahsulot qidirish…»), `aria-label` = placeholder, qiymat URL dan saqlanadi |
-| Kategoriya | `select[name=category]` `h-10 w-full rounded-xl border border-ink/15 bg-surface px-3 text-sm outline-none transition-colors focus:border-ink`, birinchi option `value=""` — «Barcha kategoriyalar» (`t.catalog.categoryAll`), qolganlari `getCategories` dan |
-| Tugma | `h-10 rounded-xl bg-ink px-5 text-sm font-medium text-white transition-colors hover:bg-ink-soft`, matn `t.catalog.searchButton` («Qidirish») |
-| Mobil 360 | Ustma-ust: input → select → tugma (to'liq eni); sahifa gorizontal scroll olmaydi |
+| Qidiruv maydoni | yuqorida label `t.catalog.searchLabel` (`block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted`); `input[type=search][name=q]`, `id="map-q"`, `mt-1.5 h-11 w-full rounded-xl border border-ink/15 bg-surface px-3.5 text-sm outline-none transition-colors focus:border-ink`, placeholder `t.map.searchPlaceholder`, qiymat jonli (controlled) |
+| Kategoriya | **`FilterSelect`** (katalogdagi bilan bir xil monoxrom listbox — `docs/DESIGN.md §1`; native `<select>` yo'q), `id="map-category"`, boshqariladigan `onChange` rejimida; label `t.catalog.categoryLabel`, birinchi band «Barcha kategoriyalar» (`t.catalog.categoryAll`), qolganlari `getCategories` dan; qiymat yashirin `input[name=category]` orqali yuboriladi |
+| Tugma | `h-11 rounded-xl bg-ink px-6 text-sm font-medium text-white transition-colors hover:bg-ink-soft`, matn `t.catalog.searchButton` («Qidirish») |
+| Yashirin maydonlar | `floor`, `store`, `access`, `qr` (mavjud bo'lsa) — qidiruv yuborilganda xarita holati o'zgarmaydi |
+| Mobil 360 | Ustma-ust: qidiruv → kategoriya → tugma (to'liq eni); sahifa gorizontal scroll olmaydi |
 
-- Form yuborilganda `floor` yuborilmaydi: qidiruv **butun katalog** bo'yicha
-  (foydalanuvchi qaysi qavatda ekanini bilmasligi mumkin). Natijada qavat
-  ko'rsatiladi va tanlanganda o'sha qavatga o'tiladi.
+- Qidiruv **butun katalog** bo'yicha (foydalanuvchi qaysi qavatda ekanini
+  bilmasligi mumkin). Natijada qavat ko'rsatiladi va tanlanganda o'sha qavatga
+  o'tiladi.
 
 ## 2. Natijalar paneli (yon panel)
 
@@ -43,14 +46,14 @@ Qidiruv faol bo'lganda (`q` yoki `category` bo'sh emas) yon paneldagi **ikkinchi
 tanlangan do'kon kartasi o'zgarmaydi.
 
 - Sarlavha qatori: chapda mono 10px uppercase muted `Qidiruv natijalari (N)`;
-  o'ngda kichik «Tozalash» havolasi (`text-xs text-muted underline underline-offset-4 hover:text-foreground`) →
-  `/xarita?floor=<joriy>` (q/category tashlanadi; `access` saqlanadi).
+  o'ngda kichik «Tozalash» tugmasi (`text-xs text-muted underline underline-offset-4 hover:text-foreground`) —
+  jonli holatni tozalaydi, URL da `q`/`category` bo'lsa ularni olib tashlaydi (§9).
 - Natija qatori — `Link` (mavjud ro'yxat uslubi):
   `flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-sm transition-colors hover:border-ink/15 hover:bg-surface-muted`
   - chapda: kategoriya rangi nuqtasi (`size-2 rounded-full`, mavjud `accent`) + do'kon nomi (`truncate`);
   - o'ngda: `2-qavat · F2-Z04` (mono 10px muted, `shrink-0`).
   - tanlangan natija: `border-ink/30 bg-surface-muted` + `aria-current="true"`.
-- Havola: `/xarita?floor=<floorNumber>&store=<slug>` + (aniq tanlangan `access` bo'lsa `&access=…`) → xarita shu qavatga o'tadi, do'kon tanlanadi, yo'l chizig'i ko'rinadi.
+- Havola: `/xarita?floor=<floorNumber>&store=<slug>` + (faol qidiruv bo'lsa `&q=…&category=…`) + (aniq tanlangan `access` bo'lsa `&access=…`) → xarita shu qavatga o'tadi, do'kon tanlanadi, yo'l chizig'i ko'rinadi, qidiruv natijalari paneli saqlanadi.
 - Natija yo'q: `t.map.searchEmpty` matni (14px muted).
 - Saralash: avval **nom** bo'yicha mos, keyin **mahsulot** bo'yicha, oxirida
   **kalit so'z→kategoriya** bo'yicha. Bitta do'kon faqat bir marta chiqadi.
@@ -89,11 +92,12 @@ Qayta ishlatiladi: `catalog.searchButton`, `catalog.categoryAll`, `catalog.categ
 
 | Fayl | O'zgarish |
 |---|---|
-| `lib/map-search.ts` | **yangi** — `KEYWORD_CATEGORIES`, `keywordCategories`, `matchMapStores` (pure) |
+| `lib/map-search.ts` | **yangi** — `KEYWORD_CATEGORIES`, `keywordCategories`, `matchMapStores`, `MapSearchIndex` (pure) |
 | `tests/map-search.test.ts` | **yangi** — nom (kirill/lotin), mahsulot, kalit so'z→kategoriya, filtr, tartib |
-| `lib/queries.ts` | `searchMapStores(lang, q, category)` — stores + products yig'ib `matchMapStores` chaqiradi |
-| `app/(public)/xarita/page.tsx` | `q`, `category` paramlari; qidiruv formasi; natijalarni `MapExplorer` ga uzatish |
-| `components/MapExplorer.tsx` | «Qidiruv natijalari» paneli (natija havolalari), «Tozalash» havolasi |
+| `lib/queries.ts` | `getMapSearchIndex(lang)` — faol do'konlar + mahsulot nomlari (jonli qidiruv indeksi; §9) |
+| `app/(public)/xarita/page.tsx` | `q`, `category` paramlari; indeks; qavat qatori `MapExplorer` ga `children` sifatida |
+| `components/MapExplorer.tsx` | qidiruv formasi (FilterSelect), jonli «Qidiruv natijalari» paneli, «Tozalash» tugmasi |
+| `components/FilterSelect.tsx` | boshqariladigan `onChange` rejimi (xarita filtri uchun; katalog rejimi o'zgarmaydi) |
 | `lib/i18n/uz.ts`, `ru.ts` | 4-bo'limdagi 4 kalit |
 
 ## 7. Bajarish tartibi
@@ -108,4 +112,36 @@ Qayta ishlatiladi: `catalog.searchButton`, `catalog.categoryAll`, `catalog.categ
 - Qidiruv butun katalog bo'yicha (qavatdan qat'i nazar) — natijada qavat ko'rsatiladi.
 - Yon paneldagi ro'yxat almashadi (yangi karta qo'shilmaydi) — sahifa balandligi o'zgarmaydi, xarita birinchi ekranda qoladi.
 - Lug'at kodi ichida (DB emas) — kichik, testlanadigan jadval; keyinchalik admin boshqaruviga ko'chirish mumkin.
+
+## 9. Review tuzatishlari (2026-12-26)
+
+Dasturchi ko'rigi 2 kamchilikni ko'rsatdi:
+
+1. **Kategoriya native `<select>` edi** — ko'k OS popup va sayt dizayniga mos
+   emas (`docs/DESIGN.md §1` ni buzgan). Yechim: qidiruv formasi katalog formasi
+   uslubida (label'lar yuqorida, `h-11` maydonlar), kategoriya — `FilterSelect`
+   (yangi boshqariladigan `onChange` rejimi; katalog sahifasi avvalgidek
+   `param`+`filters` rejimida ishlaydi).
+2. **Natijalar faqat Enter/Qidirish bilan chiqardi.** Yechim — **yozayotganda
+   jonli natijalar**:
+   - sahifa `getMapSearchIndex(lang)` bilan bir marta barcha faol do'konlar +
+     mahsulot nomlarini oladi (`MapSearchIndex`, 30 do'kon / ~120 mahsulot);
+   - `MapExplorer` (endi qidiruv formasi + natijalar paneli bitta komponentda)
+     har o'zgarishda `matchMapStores` ni brauzerda hisoblaydi (`useMemo`) — har
+     harf uchun server so'rovi yo'q, yangi API route yo'q;
+   - forma GET bo'lib qoladi: Enter/Qidirish URL ni yangilaydi (JS'siz ham
+     ishlaydi, havola ulashiladi); yashirin `floor/store/access/qr` maydonlari
+     xarita holatini saqlaydi;
+   - jonli holat `initialQuery|initialCategory` kaliti bilan URL props'iga
+     bog'langan — navigatsiya (natija havolasi, «Tozalash», Back) props'ni
+     qaytaradi (tanlov holatidagi `navKey` naqshining o'zi);
+   - natija havolasi va xarita tanlovi (`select`/`clear`) URL da
+     `&q=&category=` ni saqlaydi — do'kon tanlanganda qidiruv saqlanadi va
+     sahifa yangilanganda ham chiqadi;
+   - «Tozalash» — tugma: jonli holatni tozalaydi, URL da `q`/`category` bo'lsa
+     `router.replace` bilan olib tashlaydi.
+
+Narx: `/xarita` HTML ~55 KB → ~65 KB (indeks RSC payload'da) — 30 do'konli
+demo uchun maqbul. Katalog kattalashsa (`docs/decisions.md` 2026-12-26) server
+qidiruviga o'tiladi.
 
