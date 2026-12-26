@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ACCESS_KINDS,
   buildMapFeatures,
   buildMapZones,
   buildRoute,
   CATEGORY_ACCENT_FALLBACK,
   CATEGORY_ACCENTS,
   categoryAccent,
+  defaultAccessKind,
   FEATURE_KINDS,
   legendFeatures,
+  nearestFeature,
+  parseQrId,
   polygonBounds,
   polygonCentre,
   polygonRect,
+  resolveAccessKind,
 } from "@/lib/map";
 
 describe("polygonCentre", () => {
@@ -200,3 +205,66 @@ describe("Stage 6.4 map helpers", () => {
     });
   });
 });
+
+describe("Stage 6.6 access point helpers", () => {
+  const floorOne = buildMapFeatures([
+    { kind: "entrance", label: "Kirish", polygon: "350,452 450,452 450,478 350,478" },
+    { kind: "lift", label: "Lift", polygon: "705,205 765,205 765,295 705,295" },
+    { kind: "escalator", label: "Eskalator", polygon: "705,77 765,77 765,167 705,167" },
+    { kind: "stairs", label: "Zinapoya", polygon: "35,77 95,77 95,167 35,167" },
+    { kind: "stairs", label: "Zinapoya", polygon: "705,334 765,334 765,424 705,424" },
+  ]);
+  const upperFloor = floorOne.filter((feature) => feature.kind !== "entrance");
+
+  it("lists the selectable access kinds", () => {
+    expect(ACCESS_KINDS).toEqual(["entrance", "lift", "escalator", "stairs"]);
+  });
+
+  it("defaults floor 1 to the entrance and other floors to the lift", () => {
+    expect(defaultAccessKind(floorOne)).toBe("entrance");
+    expect(defaultAccessKind(upperFloor)).toBe("lift");
+    expect(defaultAccessKind([])).toBeNull();
+  });
+
+  it("resolves a requested kind only when the floor has it", () => {
+    expect(resolveAccessKind(floorOne, "stairs")).toBe("stairs");
+    expect(resolveAccessKind(floorOne, "escalator")).toBe("escalator");
+    expect(resolveAccessKind(upperFloor, "entrance")).toBe("lift");
+    expect(resolveAccessKind(floorOne, "nope")).toBe("entrance");
+    expect(resolveAccessKind([], "lift")).toBeNull();
+  });
+
+  it("nearestFeature picks the closest access point of the kind", () => {
+    expect(nearestFeature(floorOne, "stairs", { x: 600, y: 120 })?.centre).toEqual({
+      x: 735,
+      y: 379,
+    });
+    expect(nearestFeature(floorOne, "stairs", { x: 150, y: 380 })?.centre).toEqual({
+      x: 65,
+      y: 122,
+    });
+    expect(nearestFeature(floorOne, "lift", { x: 600, y: 120 })?.centre).toEqual({
+      x: 735,
+      y: 250,
+    });
+    expect(nearestFeature(floorOne, "escalator", { x: 600, y: 120 })?.centre).toEqual({
+      x: 735,
+      y: 122,
+    });
+  });
+
+  it("parseQrId accepts the generated ids only", () => {
+    expect(parseQrId("lift-f2")).toEqual({ id: "lift-f2", kind: "lift", floor: 2 });
+    expect(parseQrId("entrance-f1")).toEqual({
+      id: "entrance-f1",
+      kind: "entrance",
+      floor: 1,
+    });
+    expect(parseQrId("escalator-f4")?.floor).toBe(4);
+    expect(parseQrId("stairs-f2")).toBeNull();
+    expect(parseQrId("lift-f0")).toBeNull();
+    expect(parseQrId("lift-x")).toBeNull();
+    expect(parseQrId("")).toBeNull();
+  });
+});
+

@@ -98,6 +98,85 @@ export function buildMapFeatures(rows: MapFeatureInput[]): MapFeature[] {
   return rows.map((row) => ({ ...row, centre: polygonCentre(row.polygon) }));
 }
 
+/* -------------------- Stage 6.6: access points and QR -------------------- */
+
+/** Access-point kinds selectable above the map (route start filter). */
+export const ACCESS_KINDS = [
+  "entrance",
+  "lift",
+  "escalator",
+  "stairs",
+] as const;
+export type AccessKind = (typeof ACCESS_KINDS)[number];
+
+export type QrTarget = { id: string; kind: AccessKind; floor: number };
+
+/**
+ * QR demo ids encode the access point and the floor: `<kind>-f<floor>`
+ * (`entrance-f1`, `lift-f2`, `escalator-f3`). Stairs are not in the QR set
+ * (every floor has two of them); unknown ids return null.
+ */
+export function parseQrId(raw: string): QrTarget | null {
+  const m = /^(entrance|lift|escalator)-f([1-9]\d*)$/.exec(raw.trim());
+  if (!m) return null;
+  return {
+    id: `${m[1]}-f${m[2]}`,
+    kind: m[1] as AccessKind,
+    floor: Number(m[2]),
+  };
+}
+
+export function isAccessKind(value: string): value is AccessKind {
+  return (ACCESS_KINDS as readonly string[]).includes(value);
+}
+
+/** Nearest feature of one kind to a point — the route starts there (6.6). */
+export function nearestFeature(
+  features: MapFeature[],
+  kind: AccessKind,
+  point: { x: number; y: number },
+): MapFeature | null {
+  let best: MapFeature | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const feature of features) {
+    if (feature.kind !== kind) continue;
+    const distance = Math.hypot(
+      feature.centre.x - point.x,
+      feature.centre.y - point.y,
+    );
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = feature;
+    }
+  }
+  return best;
+}
+
+/**
+ * Default access point of a floor: the entrance where one exists (floor 1),
+ * otherwise the lift — the same behaviour routes had before 6.6.
+ */
+export function defaultAccessKind(features: MapFeature[]): AccessKind | null {
+  for (const kind of ACCESS_KINDS) {
+    if (features.some((feature) => feature.kind === kind)) return kind;
+  }
+  return null;
+}
+
+/** Validate a requested access kind against the floor; else the default. */
+export function resolveAccessKind(
+  features: MapFeature[],
+  requested: string,
+): AccessKind | null {
+  if (
+    isAccessKind(requested) &&
+    features.some((feature) => feature.kind === requested)
+  ) {
+    return requested;
+  }
+  return defaultAccessKind(features);
+}
+
 /**
  * Category accent colours (Stage 6.4): the map stays monochrome-editorial;
  * these hues are only used as small accents (dots, strokes, legend), never as
