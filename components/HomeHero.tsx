@@ -39,10 +39,11 @@ export default function HomeHero({
   stats,
 }: HomeHeroProps) {
   const dark = hasImage;
+  // Default quality (75) on purpose: Next 16 only allows the configured
+  // `images.qualities` list (default [75]) — any other `q` returns 400.
   const common = {
     alt: "",
     sizes: "100vw",
-    quality: 80,
     loading: "eager" as const,
   };
   const desktopProps = getImageProps({

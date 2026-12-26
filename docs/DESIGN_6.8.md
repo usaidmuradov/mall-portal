@@ -1,6 +1,6 @@
 # 6.8 UI/UX dizayn rejasi — bosh sahifa
 
-Sana: **2026-12-26** · Holat: **reja** (dasturchi tasdig'i kutilmoqda — §11)
+Sana: **2026-12-26** · Holat: **bajarildi** (2026-12-26; §11 javoblari — barchasi taklif bo'yicha)
 Bog'liq: `docs/STAGES.md` 6.8 · `docs/RESEARCH.md` §8 (benchmark) · TZ 19/135/151 · `docs/DESIGN.md`
 
 > Maqsad: bosh sahifani TZ ga moslashtirish — hero foto (+ topilsa qisqa dron/ichki video),
@@ -279,4 +279,23 @@ Qayta ishlatiladi: `home.badge`, `home.heroTitle`, `home.heroSubtitle`, `home.se
 4. **Strip joyi** — hero ostida alohida lenta (taklif) yoki hero ichida statistika yonida?
 5. **Kategoriya soni** — hammasi 9 ta, 0 sonli ham (taklif) yoki faqat soni > 0 bo'lganlar?
 
-**Javobdan keyin:** 6.8 bajariladi (3 qadam), keyin 6.9 reliz (0.6.0).
+**Javoblar (dasturchi, 2026-12-26):** 1–5 — barchasi taklif bo'yicha (dark hero, tartib
+kategoriyalar → do'konlar → aksiyalar, «Do'konlar» sarlavhasi, strip hero ostida, 9 kategoriya
+hammasi soni bilan).
+
+**Javobdan keyin:** 6.8 bajarildi (3 qadam) — quyida §12.
+
+---
+
+## 12. Bajarilishdagi texnik chetlanishlar (2026-12-26)
+
+- Rejadagi `<Image ... priority>` o'rniga: Next 16 da `priority` **deprecated** → hero rasm
+  `getImageProps` + `<picture>` orqali (desktop `hero.jpg` ≥640px, mobil `hero-mobile.jpg`) —
+  `loading="eager"` + `fetchPriority="high"` (shu bilan LCP ustuvorligi saqlanadi), qo'shimcha
+  ravishda art-direction (dasturchi tayyorlagan 4:5 mobil kesim ishlatiladi).
+- `quality` **ko'rsatilmadi**: Next 16 `images.qualities` standarti `[75]` — boshqa `q` bilan
+  `/_next/image` 400 qaytaradi.
+- `HomeHero` `format()` ni serverda ishlatadi (server komponent) — `lib/i18n` client import
+  qilinmadi.
+- Fayllar: `components/HomeHero.tsx`, `components/VisitStrip.tsx` (reja §8 dagidek);
+  `lib/contact.ts` ga `PHONE_HREF`/`TELEGRAM_HREF` chiqarildi (Footer + strip bitta manba).

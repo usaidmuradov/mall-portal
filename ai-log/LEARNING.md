@@ -185,6 +185,14 @@
 - **Tekshiruv savoli:** Nega `MapExplorer` natijalarni serverdan so'ramaydi va nega natija havolasiga `&q=` qo'shiladi?
 - **Holat:** needs review
 
+## 2026-12-26 — Next 16 rasm: `getImageProps` bilan art-direction (Stage 6.8)
+- **Faza / stage:** 4 (Stage 6.8)
+- **Qaror / vaziyat:** hero rasm `<picture>` bilan: `≥640px` da `hero.jpg` (2000×1125), undan kichikda `hero-mobile.jpg` (900×1125); ikkalasi ham `getImageProps` orqali `/_next/image` URL'lariga aylanadi, `<img>` da `loading="eager"` + `fetchPriority="high"`. `quality` berilmadi (Next 16 `images.qualities` standart `[75]`).
+- **Nega:** Next 16 `priority` deprecate; `getImageProps` — rasmni `<picture>` ichida ishlatishning rasmiy yo'li (art direction: mobil kesim alohida fayl). `loading="eager"` — LCP rasm darhol yuklanadi; `fetchPriority="high"` — brauzer ustuvorligi.
+- **Muqobil:** bitta `<Image fill>` (mobil fayl ishlatilmaydi), yoki ikkita `<Image>` (ikkalasi ham yuklanadi — ortiqcha trafik).
+- **Tekshiruv savoli:** Nega hero rasm `<Image>` emas `<picture>` + `getImageProps` bilan qilindi va nega `quality` ko'rsatilmadi?
+- **Holat:** needs review
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**
