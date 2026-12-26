@@ -111,7 +111,7 @@ Fayl keyin tashlansa — sahifa keyingi renderida o'zi o'zgaradi, kod o'zgarmayd
 ### 2.4 Fokus (dark hero)
 
 Global qoida `:where(a, button, [tabindex]):focus-visible { outline: 2px solid ink }` qorong'i
-fondа ko'rinmaydi. `app/globals.css` ga:
+fonda ko'rinmaydi. `app/globals.css` ga:
 
 ```css
 .hero-on-dark :where(a, button, [tabindex]):focus-visible {
