@@ -337,6 +337,12 @@ export const uz = {
     statsCategories: "Kategoriyalar",
     mapCtaTitle: "Qavatlar xaritasida do'konni toping",
     mapCtaButton: "Xaritani ochish",
+    categoryCount: "{count} ta do'kon",
+    storesTitle: "Do'konlar",
+    popularLabel: "Mashhur:",
+    openNow: "Hozir ochiq · {time} gacha",
+    closedNow: "Yopiq · {time} da ochamiz",
+    visitLabel: "Tashrif ma'lumoti",
   },
   catalog: {
     title: "Do'konlar",

@@ -1,9 +1,7 @@
 import Link from "next/link";
 
+import { PHONE_HREF, TELEGRAM_HREF } from "@/lib/contact";
 import { getDictionary } from "@/lib/i18n";
-
-const PHONE_HREF = "tel:+998712000000";
-const TELEGRAM_HREF = "https://t.me/newmall_demo";
 
 export default async function Footer() {
   const { t } = await getDictionary();

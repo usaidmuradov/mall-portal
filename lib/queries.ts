@@ -48,6 +48,50 @@ export async function getCategories(lang: Lang): Promise<CategoryOption[]> {
   }));
 }
 
+export type HomeCategory = {
+  id: number;
+  slug: string;
+  name: string;
+  /** Active stores in this category (home cards, Stage 6.8). */
+  count: number;
+};
+
+/**
+ * Categories with the number of active stores in each (docs/DESIGN_6.8.md §4).
+ * Two small queries (9 categories, ~30 store rows) and the count is done here —
+ * no nested aggregate filter needed.
+ */
+export async function getHomeCategories(lang: Lang): Promise<HomeCategory[]> {
+  const supabase = await createClient();
+  const [categoriesRes, storesRes] = await Promise.all([
+    supabase
+      .from("categories")
+      .select("id, slug, name_uz, name_ru")
+      .order("sort_order"),
+    supabase.from("stores").select("category_id").eq("is_active", true),
+  ]);
+  if (categoriesRes.error) {
+    throw new Error(`getHomeCategories: ${categoriesRes.error.message}`);
+  }
+  if (storesRes.error) {
+    throw new Error(`getHomeCategories: ${storesRes.error.message}`);
+  }
+
+  const counts = new Map<number, number>();
+  for (const row of storesRes.data ?? []) {
+    const categoryId = row.category_id as number | null;
+    if (categoryId === null) continue;
+    counts.set(categoryId, (counts.get(categoryId) ?? 0) + 1);
+  }
+
+  return (categoriesRes.data ?? []).map((row) => ({
+    id: row.id as number,
+    slug: row.slug as string,
+    name: pick(lang, row.name_uz, row.name_ru),
+    count: counts.get(row.id as number) ?? 0,
+  }));
+}
+
 /**
  * Promos that are running right now: is_active AND starts_at <= now <= ends_at.
  * `limit` caps the list (the home page shows the 6 nearest ones; `/aksiyalar`

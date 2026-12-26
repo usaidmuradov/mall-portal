@@ -336,6 +336,12 @@ export const ru: Dictionary = {
     statsCategories: "Категории",
     mapCtaTitle: "Найдите магазин на карте этажей",
     mapCtaButton: "Открыть карту",
+    categoryCount: "Магазинов: {count}",
+    storesTitle: "Магазины",
+    popularLabel: "Популярное:",
+    openNow: "Открыто до {time}",
+    closedNow: "Закрыто · откроемся в {time}",
+    visitLabel: "Информация для визита",
   },
   catalog: {
     title: "Магазины",
