@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import MapPinIcon from "@/components/MapPinIcon";
 import { pillGhostSm } from "@/components/pill";
 import type { Dictionary } from "@/lib/i18n";
 import type { StoreListItem } from "@/lib/queries";
@@ -96,9 +97,14 @@ export default function StoreCard({
           <span className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
             {store.categoryName}
           </span>
-          <span className="shrink-0 rounded-full border border-ink/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+          <Link
+            href={`/xarita?floor=${store.floorNumber}&store=${store.slug}`}
+            aria-label={t.store.mapAria.replace("{name}", store.name)}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ink/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:border-ink hover:bg-ink hover:text-white"
+          >
+            <MapPinIcon className="size-3" />
             {store.floorNumber}-{t.store.floorSuffix}
-          </span>
+          </Link>
         </div>
         <h2 className="mt-3 font-display text-lg font-semibold tracking-tight">
           <Link

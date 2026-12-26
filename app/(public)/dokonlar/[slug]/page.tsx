@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import ContactLink from "@/components/ContactLink";
+import MapPinIcon from "@/components/MapPinIcon";
 import Reveal from "@/components/Reveal";
 import StoreViewTracker from "@/components/StoreViewTracker";
-import { pillGhost } from "@/components/pill";
+import { pillGhost, pillGhostSm } from "@/components/pill";
 import { formatDate, formatMoney, telegramLink } from "@/lib/format";
 import { format, getDictionary } from "@/lib/i18n";
 import { getStoreBySlug } from "@/lib/queries";
@@ -82,6 +83,13 @@ export default async function StorePage({ params }: { params: StoreParams }) {
               <dd className="mt-1.5 font-medium">
                 {store.floorNumber}-{t.store.floorSuffix}
                 {zoneLabel !== "" ? `, ${zoneLabel}` : ""}
+                <Link
+                  href={`/xarita?floor=${store.floorNumber}&store=${store.slug}`}
+                  className={`${pillGhostSm} mt-2 w-fit gap-1.5`}
+                >
+                  <MapPinIcon className="size-3" />
+                  {t.store.viewOnMap} →
+                </Link>
               </dd>
             </div>
             <div>

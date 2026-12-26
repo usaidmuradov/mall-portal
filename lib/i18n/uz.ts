@@ -363,6 +363,8 @@ export const uz = {
     phoneLabel: "Telefon",
     telegramLabel: "Telegram",
     locationLabel: "Joylashuvi",
+    viewOnMap: "Xaritada ko'rish",
+    mapAria: "Xaritada ko'rish: {name}",
     floorSuffix: "qavat",
     promosTitle: "Amaldagi aksiyalar",
     notFoundTitle: "Do'kon topilmadi",

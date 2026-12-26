@@ -362,6 +362,8 @@ export const ru: Dictionary = {
     phoneLabel: "Телефон",
     telegramLabel: "Telegram",
     locationLabel: "Расположение",
+    viewOnMap: "Посмотреть на карте",
+    mapAria: "Посмотреть на карте: {name}",
     floorSuffix: "этаж",
     promosTitle: "Действующие акции",
     notFoundTitle: "Магазин не найден",
