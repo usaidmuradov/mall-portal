@@ -1,17 +1,17 @@
 ## Now
-Phase 5 — Ship (1.0.0): `GET /health` + test, `docs/DEPLOY.md`, README jonli havola, VERSION 1.0.0, tag `v1.0.0` pushed; COSTS.md yangilandi (kunlik 12-24..12-26 + «Fazalar bo'yicha» jadval).
-Blocker: Vercel deploy — sabab topildi: eski build statik preset bilan ketgan (`STATIC_BUILD_NO_OUT_DIR` — `dist` kutgan); sozlamalar endi Next.js + Node 22.x + Output default → REDEPLOY kerak → `/health` 200 tekshir.
-Deadline: 2026-12-27. Keyin: Phase 6 — Reflect (PORTFOLIO.md, ai-log/PROGRESS.md).
+Phase 5 (Ship) DONE — sayt jonli: https://mall-portal-lake.vercel.app (`/health` 200, 1.0.1); deploy `vercel.json` framework pin bilan tuzatildi; tag `v1.0.1`.
+Qolgan: Phase 6 — Reflect (PORTFOLIO.md o'z so'zlaringiz bilan, `osish` → ai-log/PROGRESS.md) va topshirish (27-dek 23:59): reset_mfa + demo parollar Telegram orqali.
+Deadline: 2026-12-27 23:59 (Toshkent).
 
 ## Open
-- [ ] Vercel redeploy: Deployments → failed deployment (c5b3c6f) → ⋯ → **Redeploy** (yoki push) → `https://mall-portal-lake.vercel.app/health` 200 ekanini tasdiqla; sabab: eski build statik preset bilan ketgan (STATIC_BUILD_NO_OUT_DIR), sozlamalar tuzatilgan (Next.js, Output "Next.js default", Node 22.x)
-- [ ] Topshirishdan oldin (deploy yashil bo'lgach): 2FA faktorlarini tozalash — `node scripts/reset_mfa.mjs superadmin@newmall.uz` va `node scripts/reset_mfa.mjs content@newmall.uz` (tekshiruvchi `/2fa` dagi yangi QR ni o'z TOTP ilovasi bilan ulaydi; sizning Ente Auth/kalitingiz kerak emas)
-- [ ] Topshirishda: 4 demo akkaunt login/parollarini topshirish kanalida yuborish (repo/README ga emas — OPEN_QUESTIONS #25): superadmin@, content@, tenant1@, tenant2@newmall.uz; parol = DEMO_PASSWORD
+- [ ] Phase 6: PORTFOLIO.md ni o'z so'zlaringiz bilan to'ldirish (`/portfolio`) va `osish` → ai-log/PROGRESS.md yangilash
+- [ ] Topshirishdan oldin (deploy tayyor): 2FA faktorlarini tozalash — `node scripts/reset_mfa.mjs superadmin@newmall.uz` va `node scripts/reset_mfa.mjs content@newmall.uz` (tekshiruvchi `/2fa` dagi yangi QR ni o'z TOTP ilovasi bilan ulaydi; sizning Ente Auth/kalitingiz kerak emas)
+- [ ] Topshirishda: 4 demo akkaunt login/parollarini topshirish kanalida (Telegram) yuborish (repo/README ga emas — OPEN_QUESTIONS #25): superadmin@, content@, tenant1@, tenant2@newmall.uz; parol = DEMO_PASSWORD
+- [ ] Topshiriq formasi (mohirdev-intensive/ai-era-junior-template): title `[Topshiriq] <Ism Familiya> — newmall`; repo + jonli sayt havolalari; Asosiy AI vosita (None emas); 3 ta o'rganish + qiyinchilik matni PORTFOLIO.md dan; 2 ta tasdiqlash checkbox
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Har sessiya oxirida `python scripts/log_cost.py` (COSTS.md: kunlik qatorlar + faza bloki yangilanadi)
 
 ## Phases
-- [ ] 5. Ship: live URL, docs/DEPLOY.md with rollback steps
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
@@ -31,3 +31,4 @@ Deadline: 2026-12-27. Keyin: Phase 6 — Reflect (PORTFOLIO.md, ai-log/PROGRESS.
 - [x] 4. Build — Stage 6: media + Storage RLS, admin/tenant uploads, floor_features + map redesign, links/access filter/QR demo, live map search, home page (hero photo+video, counts, strip, daily stores, chips), amenity features, design plans 6.6/6.7/6.8, 142 tests, 39 RLS checks, Lighthouse re-measured with perf fixes; released and tagged locally v0.6.0 (push pending developer) (0.6.0)
 - [x] Phase 5 prep: `GET /health` + test, `docs/DEPLOY.md` (rollback bilan), README jonli havola, VERSION 1.0.0, tag `v1.0.0` pushed; Vercel deploy xatosi qoldi (1.0.0)
 - [x] COSTS.md yangilandi: 12-24 tuzatildi ($0.4183), 12-25/12-26 qo'shildi, «Fazalar bo'yicha» jadval + `log_cost.py` `PHASE_SPANS`/jami tekshiruvi (1.0.0)
+- [x] 5. Ship: jonli URL https://mall-portal-lake.vercel.app (`/health` 200, 1.0.1), `docs/DEPLOY.md` (rollback bilan), `vercel.json` framework pin, tag `v1.0.1` (1.0.1)

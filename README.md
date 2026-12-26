@@ -2,7 +2,7 @@
 
 <p align="center">
   Savdo markazi uchun onlayn portal: do'kon katalogi, interaktiv qavat xaritasi, aksiyalar, admin panel va ijarachi kabineti.<br>
-  <sub>Version 1.0.0 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
+  <sub>Version 1.0.1 · Web · Next.js 16, Supabase (Postgres), Vercel</sub>
 </p>
 
 <p align="center"><b>Live demo:</b> <a href="https://mall-portal-lake.vercel.app">mall-portal-lake.vercel.app</a> · <a href="#part-2-for-engineers">For engineers</a></p>
@@ -28,9 +28,9 @@ Xaridor kerakli do'konni qiyin topadi: do'konlar ro'yxati va joylashuvi tarqoq, 
 
 **newmall** — savdo markazining raqamli vitrinasi va navigatsiyasi: xaridor do'konni 3 ta bosishdan ko'p bo'lmagan qadamda topadi, qavat xaritasida joylashuvini ko'radi, aksiyalardan xabardor bo'ladi; ijarachi kabinetdan kontentni yangilaydi; admin moderatsiya qiladi va statistikani ko'radi.
 
-## Holat: Faza 5 (Ship) — 1.0.0 tayyor; production deploy tiklanmoqda
+## Holat: Faza 5 (Ship) — 1.0.1, sayt jonli: https://mall-portal-lake.vercel.app
 
-Phase 5 (1.0.0): `GET /health` (200 + versiya), `docs/DEPLOY.md` (hosting, env, qadamlar, rollback), VERSION 1.0.0, tag `v1.0.0`. Jonli havola: https://mall-portal-lake.vercel.app — Vercel production deploy hozircha build xatosi bilan to'xtagan; holat va keyingi qadam: `docs/DEPLOY.md` §Holat.
+Phase 5 (Ship): sayt jonli — https://mall-portal-lake.vercel.app (`GET /health` → 200 `{"status":"ok","version":"1.0.1"}`), `docs/DEPLOY.md` (hosting, env, qadamlar, rollback), VERSION 1.0.1, tag `v1.0.1`. Vercel framework preseti `vercel.json` orqali `nextjs` qilib qadaldi (statik preset xatosi `STATIC_BUILD_NO_OUT_DIR` shu bilan hal qilindi).
 
 Ishlayotgan qism — ommaviy sayt: katalog va qidiruv, do'kon kartochkasi, interaktiv qavat xaritasi, aksiyalar, ikki til. Stage 3 (0.3.0): auth (login/logout, sessiya, rollar), himoyalangan `/admin` va `/kabinet`, admin CRUD (do'konlar, kategoriyalar, aksiyalar, qavat/zonalar + audit jurnali), superadmin uchun foydalanuvchilar/rollar boshqaruvi, 25 ta RLS tekshiruvi. Stage 4 (0.4.0) tayyor: ijarachi kabineti (do'kon ma'lumotlari, mahsulot/narx, aksiya takliflari → `change_requests`, holati va admin izohi ko'rinadi), `/admin/moderatsiya` (tasdiq — payload qayta tekshirilib qo'llanadi; rad — sabab bilan; do'kon va mahsulot tahririda «eski → yangi» farq hamda mahsulot nomi; audit), 6 ta analytics voqeasi UI dan yuboriladi (`search`, `store_card_view`, `contact_click`, `promo_view`, `map_open`, `floor_switch`), `/admin/analitika` (24 soat / 7 kun / 30 kun: turlar kesimi, eng faol do'konlar, eng ko'p qidirilganlar) va email orqali foydalanuvchi taklif qilish (`/admin/foydalanuvchilar`: email + ism + rol → Supabase `inviteUserByEmail` → ijarachi `/parol` sahifasida o'z parolini o'rnatadi; kutilayotgan taklif «Taklif yuborilgan» belgisi bilan). 2026-12-23 ko'rigidan keyin: `/admin/foydalanuvchilar` ikki bo'limga bo'lindi — taklif formasi + takliflar tarixi (kutilmoqda / qabul qilingan) va joriy foydalanuvchilar (doim superadmin → kontent menejer → ijarachilar tartibida); band do'kon boshqa ijarachiga tanlanmaydi. `/parol` sessiyani taklif qilingan akkauntga o'rnatadi (kirgan admin akkauntiga emas), parol maydonlarida ko'z ikonkasi bor; analitikada faollik diagrammasi, ulushlar, aloqa konversiyasi va qavatlar kesimi qo'shildi. Stage 5 (0.5.0) tayyor: 5.1 — admin 2FA (TOTP, Supabase MFA; `/2fa`, aal2 guardlari), 5.2 — rate limiting (`/api/events` 30/daqiqa/IP, login 10/10 daqiqa IP+email, `/api/suggest` 60/daqiqa/IP; Postgres `rate_limits` + `hit_rate_limit()`), 5.3 — CSV import (`/admin/import`: do'konlar va mahsulotlar; o'z RFC 4180 parseri, avval hammasini tekshirib keyin yozish), 5.4 — Lighthouse mobile: Performance 90–93, Accessibility 100 (eager reveal, kontrast, skip-link, label-in-name), 5.5 — independent xavfsizlik review (`docs/SECURITY_REVIEW.md`: faol do'kon uchun RLS siyosati, xavfsizlik headerlari, `/api/events` 2 KB body chegarasi, qabul qilingan risklar), 5.6 — to'liq tekshiruv (101 test, 32 RLS tekshiruvi) va README. Keyingi qadam: Faza 5 — deploy (1.0.0).
 
@@ -94,7 +94,7 @@ Xavfsizlik: 2FA (TOTP) admin rollarga, rate limiting, xavfsizlik headerlari (`ne
 
 ## Deploy
 
-Jonli havola: https://mall-portal-lake.vercel.app (Vercel Hobby + Supabase Free). To'liq qo'llanma, env o'zgaruvchilari va rollback: [`docs/DEPLOY.md`](docs/DEPLOY.md). Deploydan keyingi tekshiruv: `GET /health` → `{"status":"ok","version":"1.0.0"}`.
+Jonli havola: https://mall-portal-lake.vercel.app (Vercel Hobby + Supabase Free). To'liq qo'llanma, env o'zgaruvchilari va rollback: [`docs/DEPLOY.md`](docs/DEPLOY.md). Deploydan keyingi tekshiruv: `GET /health` → `{"status":"ok","version":"1.0.1"}`.
 
 ## Docs
 

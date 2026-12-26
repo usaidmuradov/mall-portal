@@ -33,7 +33,7 @@ Tekshiruvlar: `npm test` · `npm run check:rls` · `npm run lint` · `npx tsc --
 
 ### 3. Vercel loyihasi
 1. GitHub repo'ni Vercel'ga import qiling (`usaidmuradov/mall-portal`, `main` shoxi).
-2. Sozlamalar: Root Directory — repo ildizi; Framework Preset — Next.js (avtomatik aniqlanadi); Install Command — `npm ci`; Build Command — `npm run build`; Node.js Version — **22.x** (lokal build Node 22.24.0 da tekshirilgan).
+2. Sozlamalar: Root Directory — repo ildizi; Framework Preset — Next.js (avtomatik aniqlanadi); Install Command — `npm ci`; Build Command — `npm run build`; Node.js Version — **22.x** (lokal build Node 22.24.0 da tekshirilgan). (Repo ildizidagi `vercel.json` framework presetni `nextjs` qilib qadab qo'yadi — loyihada «Other» preset qolib ketgan holatda ham build to'g'ri ishlaydi.)
 3. Environment Variables (Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 4. Deploy: `main` ga push avtomatik production deploy qiladi; qo'lda: `npx vercel --prod`.
 
@@ -57,6 +57,7 @@ curl -s https://mall-portal-lake.vercel.app/health   # {"status":"ok","version":
 **Rollbackdan keyin tekshirish:** `curl -s https://mall-portal-lake.vercel.app/health` → 200 va kutilgan `version`; asosiy 5 sahifa 200.
 
 ## Holat (2026-12-26)
-- Vercel production deploy `dc68e2c` (va oldingi `4daf20a`) uchun **failed**: deployment `dpl_2mhJPkJDRAEqdMZSdSe5VxuBcWk6`; GitHub commit statusi «Deployment has failed — run `npx vercel inspect dpl_… --logs`». https://mall-portal-lake.vercel.app hozircha 404.
-- Lokalda istisno qilingan sabablar: `npm ci --dry-run` OK (qulf sinxron), `npm run build` env'siz ham o'tadi, Node 22.24.0 da build OK → muammo Vercel loyiha sozlamasi yoki build logida.
-- Keyingi qadam: build logini olish — Vercel Dashboard → Deployments → failed deployment → **Build Logs**, yoki `npx vercel login` dan keyin `npx vercel inspect dpl_2mhJPkJDRAEqdMZSdSe5VxuBcWk6 --logs`. Sabab tuzatilgach: push yoki `npx vercel --prod`, so'ng `/health` 200 ekanini tasdiqlash.
+- **Jonli:** https://mall-portal-lake.vercel.app — production deployment `GNSGv4zToUQ9VLngmXGjTJPGYWKD` (commit `73de3fb`); `GET /health` → 200 `{"status":"ok","version":"1.0.1"}`; `/`, `/dokonlar`, `/dokonlar/nur-moda`, `/xarita`, `/aksiyalar`, `/qr`, `/login` 200; `/api/suggest?q=nu` Supabase'dan JSON; `/admin` → 307.
+- Eski xato (hal qilindi): loyiha statik («Other») preset bilan qurilgani uchun `[STATIC_BUILD_NO_OUT_DIR] No Output Directory named "dist"` berardi — dashboard'dagi Framework Preset = Next.js o'zgarishi buildga yetib bormadi; repo ildizidagi `vercel.json` (`{"framework": "nextjs"}`) muammoni hal qildi.
+- `mall-portal-git-main-newmall.vercel.app` (branch URL) «Login – Vercel» ko'rsatadi — bu Vercel Authentication (Standard Protection) odatiy holati; tashrifchilar uchun ochiq havola — production domen `mall-portal-lake.vercel.app`.
+- Supabase Free loyiha 1 hafta ishlatilmasa pauza bo'ladi — demo/tekshiruv oldidan Supabase'ga kirib turish kerak.

@@ -17,6 +17,16 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-26 — Deploy fix: framework pinned in vercel.json, the site is live (1.0.1)
+Source: Vercel build log, 2026-12-26 (STATIC_BUILD_NO_OUT_DIR — the project was built with the static preset)
+
+### Fixed
+- Vercel production builds failed with `[STATIC_BUILD_NO_OUT_DIR] No Output Directory named "dist" found after the Build completed` — the project was built as a static ("Other") preset while Next.js writes `.next`; changing the Framework Preset in the dashboard did not reach the build → `vercel.json` now pins `{"framework": "nextjs"}`; the push deployment completed at 20:40 and `GET /health` answers 200 `{"status":"ok","version":"1.0.1"}`.
+
+### Changed
+- README, `docs/DEPLOY.md`, `docs/decisions.md`: live URL confirmed — https://mall-portal-lake.vercel.app (the `*-git-main-newmall.vercel.app` branch URL stays behind Vercel Authentication — normal Standard Protection; the production domain is public).
+- VERSION 1.0.1, tag `v1.0.1`.
+
 ## 2026-12-26 — Phase 5 Ship: health endpoint, deploy guide, live URL (1.0.0)
 Source: developer, 2026-12-26 (push + Phase 5 Ship request)
 

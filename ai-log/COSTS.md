@@ -17,8 +17,8 @@
 | 1-2 Brainstorm + Research | – 12-19 00:00 | 2.2 | 2,999,641 / 108,070 | 28,941,312 | $0.6730 |  |
 | 3 Planning | 12-19 00:00–07:21 | 1.0 | 866,696 / 43,315 | 27,204,864 | $0.2089 |  |
 | 4 Build (Stage 1-6) | 12-19 07:21 → 12-26 16:46 | 20.1 | 19,941,009 / 1,103,472 | 542,633,600 | $4.3691 |  |
-| 5 Ship | 12-26 16:46 → hozir | 0.3 | 1,204,319 / 42,645 | 17,180,928 | $0.2254 | ochiq — davom etmoqda |
-| **Jami** | | 23.6 | 25,011,665 / 1,297,502 | 615,960,704 | $5.4765 | |
+| 5 Ship | 12-26 16:46 → hozir | 2.0 | 1,345,820 / 61,565 | 27,071,232 | $0.3221 | ochiq — davom etmoqda |
+| **Jami** | | 25.3 | 25,153,166 / 1,316,422 | 625,851,008 | $5.5731 | |
 <!-- phases:end -->
 
 ## Kunlar bo'yicha
@@ -33,6 +33,6 @@
 | 2026-12-23 | Cline (VS Code) · OpenRouter · deepseek/deepseek-v4.1-flash-1214 | 4 | 2.5 | 2,242,824 / 182,271 | $0.8659 | auto: scripts/log_cost.py · sessions: 1797833001923_lbc9j ($0.8659) · cacheReads: 110,345,472 |
 | 2026-12-24 | Cline (VS Code) · OpenRouter · deepseek/deepseek-v4.1-flash-1214 | 4 | 3.1 | 1,235,958 / 124,146 | $0.4183 | auto: scripts/log_cost.py · sessions: 1797833001923_lbc9j ($0.4183) · cacheReads: 48,669,696 |
 | 2026-12-25 | Cline (VS Code) · OpenRouter · deepseek/deepseek-v4.1-flash-1214 | 4 | 2.4 | 2,581,206 / 104,991 | $0.4335 | auto: scripts/log_cost.py · sessions: 1797833001923_lbc9j ($0.4335) · cacheReads: 62,396,672 |
-| 2026-12-26 | Cline (VS Code) · OpenRouter · deepseek/deepseek-v4.1-flash-1214 | 4-5 | 4.2 | 6,690,142 / 267,057 | $1.3331 | auto: scripts/log_cost.py · sessions: 1797833001923_lbc9j ($0.2340), 1798253026386_4v4gg ($1.0992) · cacheReads: 164,297,600 |
+| 2026-12-26 | Cline (VS Code) · OpenRouter · deepseek/deepseek-v4.1-flash-1214 | 4-5 | 5.8 | 6,831,643 / 285,977 | $1.4298 | auto: scripts/log_cost.py · sessions: 1797833001923_lbc9j ($0.2340), 1798253026386_4v4gg ($1.1958) · cacheReads: 174,187,904 |
 
-**Jami:** 23.7 soat · 26,309,167 token · $5.4764
+**Jami:** 25.3 soat · 26,469,588 token · $5.5731

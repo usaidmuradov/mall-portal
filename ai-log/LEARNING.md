@@ -210,6 +210,15 @@
 - **Holat:** needs review
 
 
+## 2026-12-26 — Vercel: statik preset xatosi va `vercel.json` bilan framework qadash (Faza 5)
+- **Faza / stage:** 5 (Ship)
+- **Qaror / vaziyat:** Vercel loyihasi «Other» (statik) preset bilan qurilgani uchun `[STATIC_BUILD_NO_OUT_DIR] No Output Directory named "dist"` xatosi chiqdi; dashboard'da Framework Preset = Next.js qilingach ham Redeploy va yangi push bir xil xato berdi. Yechim: repo ildiziga `vercel.json` `{"framework": "nextjs"}` qo'shildi (qiymat openapi.vercel.sh schema enum'ida tasdiqlandi) — keyingi push (`73de3fb`) muvaffaqiyatli deploy bo'ldi.
+- **Nega:** dashboard sozlamasi buildga qo'llanilmayotgan edi; repo konfiguratsiyasi commit bilan birga yuradi, ko'rinadi (review) va qaysi preset ishlatilishini aniq belgilaydi.
+- **Muqobil:** dashboard sozlamasini qayta saqlash/Redeploy bosish (ishlamadi); `outputDirectory: ".next"` override (statik builder Next SSR ni ishga tushira olmaydi — noto'g'ri); yangi loyiha ochish (keraksiz).
+- **Tekshiruv savoli:** Nega `vercel.json` dagi `framework` dashboard sozlamasidan ishonchliroq va `[STATIC_BUILD_NO_OUT_DIR]` xatosi nimani anglatadi?
+- **Holat:** needs review
+
+
 <!-- Format:
 ## YYYY-MM-DD — <Mavzu> (masalan: SQLite va PostgreSQL)
 - **Faza / stage:**

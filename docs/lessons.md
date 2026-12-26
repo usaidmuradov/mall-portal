@@ -74,6 +74,8 @@ that prevents it next time. Newest first.
 - 2026-12-26 — Two git commands run in parallel collided on `.git/index.lock`: the first `git add` ran, its commit failed, the next commit swallowed the staged files, and the `v1.0.0` tag was created on the old HEAD and pushed → Rule: run `git add`/`commit`/`tag`/`push` sequentially in one chain, and check `git log --decorate` + `git rev-parse "v1.0.0^{commit}"` before pushing a tag.
 
 
+- 2026-12-26 — Vercel kept building the repo with the static preset even after the Framework Preset was changed to Next.js in the dashboard (STATIC_BUILD_NO_OUT_DIR "dist"); `vercel.json` `{"framework": "nextjs"}` fixed it on the next push → Rule: pin a hosting-critical preset in the repo (vercel.json) — it is reviewable and travels with the commit; treat a dashboard-only fix as unverified until a build passes.
+
 <!--
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
