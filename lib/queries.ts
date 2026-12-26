@@ -1,9 +1,9 @@
 import type { Lang } from "@/lib/i18n";
 import type { FeatureKind, MapFeatureInput, MapZoneInput } from "@/lib/map";
-import {
-  matchMapStores,
-  type MapSearchResult,
-  type MapSearchStore,
+import type {
+  MapSearchIndex,
+  MapSearchProduct,
+  MapSearchStore,
 } from "@/lib/map-search";
 import { isPromoActive } from "@/lib/promos";
 import { searchTokens } from "@/lib/search";
@@ -249,16 +249,12 @@ export async function getCatalogStores(
 }
 
 /**
- * Map search (Stage 6.7): stores matched by name, product name or a keyword →
- * category dictionary, optionally narrowed by category (docs/DESIGN_6.7.md §3).
- * The dataset is small (30 stores / ~120 products), so rows are fetched and
- * ranked by the pure `matchMapStores` helper.
+ * Map search index (Stage 6.7): every active store plus its product names.
+ * The dataset is small (30 stores / ~120 products), so the page hands this
+ * index to the map and the pure `matchMapStores` helper ranks it live in the
+ * browser as the shopper types (docs/DESIGN_6.7.md §1, §9).
  */
-export async function searchMapStores(
-  lang: Lang,
-  query: string,
-  category: string,
-): Promise<MapSearchResult[]> {
+export async function getMapSearchIndex(lang: Lang): Promise<MapSearchIndex> {
   const supabase = await createClient();
   const [storesRes, productsRes] = await Promise.all([
     supabase
@@ -271,20 +267,18 @@ export async function searchMapStores(
     supabase.from("products").select("store_id, name_uz, name_ru"),
   ]);
   if (storesRes.error) {
-    throw new Error(`searchMapStores: ${storesRes.error.message}`);
+    throw new Error(`getMapSearchIndex: ${storesRes.error.message}`);
   }
   if (productsRes.error) {
-    throw new Error(`searchMapStores: ${productsRes.error.message}`);
+    throw new Error(`getMapSearchIndex: ${productsRes.error.message}`);
   }
 
-  const stores: (MapSearchStore & { id: number })[] = (
-    storesRes.data ?? []
-  ).map((row) => {
+  const rows = storesRes.data ?? [];
+  const stores: MapSearchStore[] = rows.map((row) => {
     const categoryRow = first(row.category);
     const floor = first(row.floor);
     const zone = first(row.zone);
     return {
-      id: row.id as number,
       slug: row.slug as string,
       name: pick(lang, row.name_uz, row.name_ru),
       names: [row.name_uz, row.name_ru].filter(
@@ -299,8 +293,10 @@ export async function searchMapStores(
     };
   });
 
-  const slugById = new Map(stores.map((store) => [store.id, store.slug]));
-  const products = (productsRes.data ?? [])
+  const slugById = new Map(
+    rows.map((row) => [row.id as number, row.slug as string]),
+  );
+  const products: MapSearchProduct[] = (productsRes.data ?? [])
     .map((product) => ({
       storeSlug: slugById.get(product.store_id as number) ?? "",
       names: [product.name_uz, product.name_ru].filter(
@@ -309,20 +305,7 @@ export async function searchMapStores(
     }))
     .filter((product) => product.storeSlug !== "");
 
-  return matchMapStores({
-    stores: stores.map((store) => ({
-      slug: store.slug,
-      name: store.name,
-      names: store.names,
-      categorySlug: store.categorySlug,
-      categoryName: store.categoryName,
-      floorNumber: store.floorNumber,
-      zoneCode: store.zoneCode,
-    })),
-    products,
-    query,
-    category,
-  });
+  return { stores, products };
 }
 
 /** One store card: store + category/floor/zone, its products and active promos. */

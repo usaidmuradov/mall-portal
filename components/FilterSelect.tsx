@@ -5,30 +5,38 @@ import { useEffect, useRef, useState } from "react";
 
 type FilterOption = { value: string; label: string };
 
-type FilterSelectProps = {
+type FilterSelectBaseProps = {
   id: string;
   fieldLabel: string;
   allLabel: string;
   options: FilterOption[];
   value: string;
-  param: "category" | "floor";
-  filters: { q: string; category: string; floor: string };
 };
 
+type FilterSelectProps = FilterSelectBaseProps &
+  (
+    | {
+        /**
+         * Controlled mode (map search, Stage 6.7 review): the caller owns the
+         * state and the URL — picking an option just calls `onChange`.
+         */
+        onChange: (value: string) => void;
+      }
+    | {
+        /** Catalog mode: applies the filter immediately via router.push. */
+        param: "category" | "floor";
+        filters: { q: string; category: string; floor: string };
+      }
+  );
+
 /**
- * Custom monochrome dropdown for catalog filters (replaces the native
- * <select>, whose OS popup is blue and square). Choosing an option applies the
- * filter immediately via router.push — no "Apply" click needed.
+ * Custom monochrome dropdown for catalog and map filters (replaces the native
+ * <select>, whose OS popup is blue and square — docs/DESIGN.md §1). Choosing
+ * an option applies immediately: in catalog mode via router.push, in
+ * controlled mode through `onChange`.
  */
-export default function FilterSelect({
-  id,
-  fieldLabel,
-  allLabel,
-  options,
-  value,
-  param,
-  filters,
-}: FilterSelectProps) {
+export default function FilterSelect(props: FilterSelectProps) {
+  const { id, fieldLabel, allLabel, options, value } = props;
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -53,7 +61,11 @@ export default function FilterSelect({
   const apply = (nextValue: string) => {
     setOpen(false);
     if (nextValue === value) return;
-    const next = { ...filters, [param]: nextValue };
+    if ("onChange" in props) {
+      props.onChange(nextValue);
+      return;
+    }
+    const next = { ...props.filters, [props.param]: nextValue };
     const params = new URLSearchParams();
     if (next.q !== "") params.set("q", next.q);
     if (next.category !== "") params.set("category", next.category);

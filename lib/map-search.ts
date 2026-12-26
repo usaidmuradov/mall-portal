@@ -16,6 +16,16 @@ export type MapSearchStore = {
 
 export type MapSearchProduct = { storeSlug: string; names: string[] };
 
+/**
+ * Everything `matchMapStores` needs, without the query (Stage 6.7, live
+ * search): the page loads it once with `getMapSearchIndex` and the client
+ * ranks it in the browser on every keystroke — no request per keystroke.
+ */
+export type MapSearchIndex = {
+  stores: MapSearchStore[];
+  products: MapSearchProduct[];
+};
+
 export type MapSearchMatch = "name" | "product" | "category";
 
 export type MapSearchResult = MapSearchStore & { match: MapSearchMatch };
@@ -69,12 +79,9 @@ function hasAllTokens(haystack: string, tokens: string[]): boolean {
  * An optional `category` filter narrows every group; an empty query with a
  * category lists that category's stores. Each store appears once.
  */
-export function matchMapStores(input: {
-  stores: MapSearchStore[];
-  products: MapSearchProduct[];
-  query: string;
-  category: string;
-}): MapSearchResult[] {
+export function matchMapStores(
+  input: MapSearchIndex & { query: string; category: string },
+): MapSearchResult[] {
   const tokens = searchTokens(input.query);
   const keywordCats = new Set(keywordCategories(input.query));
   const category = input.category.trim();
