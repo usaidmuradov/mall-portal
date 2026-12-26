@@ -1,7 +1,7 @@
 ## Now
-Stage 6 (0.6.0): 6.1–6.7 done; developer picked the homepage scope (hero photo + optional video, category counts, hours strip, store cards, popular chips — 6.8 proposal), full work plan + 4 questions reported 2026-12-26; no code started; release moves to 6.9.
-Deadline: 2026-12-27. Next: developer answers the 4 plan questions and approves → `docs/DESIGN_6.8.md` design plan → implement 6.8 → 6.9 release 0.6.0 (Lighthouse, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
-Push pending at Stage 6 end.
+Stage 6 (0.6.0): 6.1–6.7 done; homepage plan approved (answers 1A–4A); `docs/DESIGN_6.8.md` design plan written — awaiting developer approval (§11 answers); Stage 6.8 «Bosh sahifa», release moves to 6.9.
+Deadline: 2026-12-27. Next: developer approves DESIGN_6.8 → implement 6.8 (3 steps: libs + tests; home UI; assets + smoke) → 6.9 release 0.6.0 (Lighthouse, README/screenshots, CHANGELOG, VERSION, tag) → Phase 5 ship.
+No 6.8 code started; push pending at Stage 6 end.
 
 ## Open
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21

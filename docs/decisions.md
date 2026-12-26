@@ -4,6 +4,11 @@ Every decision someone could question later: a library, database, architecture,
 hosting, data format, or an approach tried and rejected. Newest first.
 Never edit an old entry: add a new one that supersedes it and say so.
 
+## 2026-12-26 — Homepage plan approved (answers 1A–4A); Stage 6.8 «Bosh sahifa», release moves to 6.9; design plan written
+Why: developer answers (2026-12-26): 1) stores on the home page rotate daily by Tashkent date (deterministic, 1A); 2) popular chips are a static list (`krossovka, poyabzal, kiyim, sumka, sport, atir`) searching the catalog (2A); 3) hero image/video are dropped into the repo by the developer (3A); 4) numbering approved — new Stage 6.8 «Bosh sahifa», release becomes 6.9 (0.6.0, 4A). Work plan approved; developer asked for a separate design plan first and no implementation before approval → `docs/DESIGN_6.8.md` written (hero dark visual + light fallback, visit strip, category cards with counts, 6 store cards, chips; 5 open questions in §11).
+Rejected: analytics-driven chips (2B), random-per-render store rotation (1D), `featured` column (1C); over-fragmenting the stage — execution stays 3 steps.
+Revisit when: developer answers DESIGN_6.8 §11 → implement 6.8 (3 commits: libs + tests; home UI; assets + smoke) → 6.9 release (Lighthouse, README/screenshots, CHANGELOG, VERSION 0.6.0, tag).
+
 ## 2026-12-26 — Homepage scope (Stage 6.8 proposal): hero visual, category counts, visit strip, store cards, popular chips
 Why: developer decision (2026-12-26) on the RESEARCH §8.2 ideas (OPEN_QUESTIONS #34): accepted 1–5 — hero photo (developer finds the pictures) + optional short drone video (try Google; skip if not found; TZ 19/135), category cards with store counts, «open now»/hours/address/phone strip, store cards on the home page, popular search chips; rejected 6 (news/events — needs a new `events` table + admin CRUD, separate stage) and 7 (area/parking stats — demo numbers, low value). Five tasks; developer asked for a full work plan first and a separate `docs/DESIGN_6.8.md` design plan afterwards before any code. Stage numbering proposal: new Stage 6.8 «Bosh sahifa», release becomes 6.9 (0.6.0). Plan questions for the developer: store selection rule, chip source, asset delivery, numbering.
 Rejected: events/news module and yearly stats in this stage; live parking widget (no real data — would be fake).
