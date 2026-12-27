@@ -27,4 +27,4 @@
 ## Bosqichlar
 
 - Bajarilgan stage'lar: 6 — Stage 1–6 (0.1.0 … 0.6.0)
-- Fazalar: 1–5 bajarildi (5 — Ship: jonli https://mall-portal-lake.vercel.app, 1.0.1); 6 — Reflect qoldi (PORTFOLIO.md o'z so'zlaringiz bilan)
+- Fazalar: 1–6 bajarildi (5 — Ship: jonli https://mall-portal-lake.vercel.app, 1.0.1; 6 — Reflect: PORTFOLIO.md 2026-12-27 da to'ldirildi)
