@@ -9,7 +9,7 @@ Shaharda do'konlar tarqoq: kiyim do'koni bir joyda, sport do'koni 1 km narida, p
 - Jonli sayt: https://mall-portal-lake.vercel.app
 - Repo: https://github.com/usaidmuradov/mall-portal
 - Dizayn: skrinshotlar — https://github.com/usaidmuradov/mall-portal/tree/main/docs/screenshots · dizayn tizimi — `docs/DESIGN.md` (maketlar: `docs/DESIGN_6.6.md`, `docs/DESIGN_6.7.md`, `docs/DESIGN_6.8.md`)
-- Demo video (1–2 daqiqa): <yozilmoqda — havola keyin qo'shiladi>
+- Demo video: — (talab qilinmadi, yozilmadi)
 
 ## 3. Mening rolim va jarayon
 

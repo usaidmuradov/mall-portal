@@ -1,11 +1,10 @@
 ## Now
-2026-12-27: 1.0.2 — /2fa: qisqa matnlar, «Ochish» havolasi (generator kalit bilan ochiladi, `#kalit`), reset hint, header'da aal1 «2FA ni yakunlash». Barcha 4 demo akkauntda MFA faktorlar 0 (10:35 reset); 1.0.2 push+deploy qilinmoqda.
-Qolgan: deploy tekshiruv; topshiriq formasi; 4 demo parol Telegram orqali; tekshiruvdan keyin yana `reset_mfa` (sinov faktori verified bo'ladi); (ixtiyoriy) demo video.
+2026-12-27: tekshiruv yakunlandi — 1.0.2 live (`/health` 1.0.2, 10:43), 4 demo akkauntda MFA faktorlar 0; demo video kerak emas (PORTFOLIO §2 yangilandi).
+Qolgan: topshiriq issue'si (matnida «Demo kirish» bloki) → topshirish; yopishdan oldin COSTS yangilash (`log_cost.py`).
 
 ## Open
-- [ ] Topshirishda: 4 demo akkaunt login/parollarini topshirish kanalida (Telegram) yuborish (repo/README ga emas — OPEN_QUESTIONS #25): superadmin@, content@, tenant1@, tenant2@newmall.uz; parol = DEMO_PASSWORD
+- [ ] Topshiriq issue'sida «Demo kirish» blokini yozish (boshqa rasmiy kanal hujjatlarda yo'q): 4 akkaunt email + parol (DEMO_PASSWORD) + 2FA eslatmasi («Ochish» havolasi) — parolni repo/README ga yozmaslik (OPEN_QUESTIONS #25)
 - [ ] Topshiriq formasi (mohirdev-intensive/ai-era-junior-template): title `[Topshiriq] <Ism Familiya> — newmall`; repo + jonli sayt havolalari; Asosiy AI vosita (None emas); 3 ta o'rganish + qiyinchilik matni PORTFOLIO.md dan; 2 ta tasdiqlash checkbox
-- [ ] (ixtiyoriy) Demo video (1–2 daq) yozib, havolasini PORTFOLIO.md §2 ga qo'yish
 - [ ] (backlog, after ship) Dark mode via prefers-color-scheme — deferred; recipe in RESEARCH §6.6 / decisions 2026-12-21
 - [ ] Har sessiya oxirida `python scripts/log_cost.py` (COSTS.md: kunlik qatorlar + faza bloki yangilanadi)
 
@@ -30,3 +29,5 @@ Qolgan: deploy tekshiruv; topshiriq formasi; 4 demo parol Telegram orqali; teksh
 - [x] `/osish`: `ai-log/PROGRESS.md` yangilandi (106 prompt, o'rtacha 4.8/5; 26 mavzu: 8 understood / 18 needs review); `reset_mfa` ishga tushirildi (superadmin faktori o'chirildi, content@ da faktor yo'q edi); README/SUBMISSION ga «authenticator ilova shart emas» qatorlari qo'shildi (1.0.1)
 - [x] 6. Reflect: PORTFOLIO.md o'z so'zlaringiz bilan to'ldirildi (§1–§8), PROGRESS.md yangilandi — barcha 6 faza yopildi (1.0.1)
 - [x] 1.0.2 review fixes (/2fa): challenge hint'da `reset_mfa` buyrug'i, enrollment'da brauzer TOTP havolasi (totp.danhersam.com), header'da aal1 uchun «2FA ni yakunlash» + Chiqish (ism/rol/Boshqaruv faqat aal2); admin faktorlar `reset_mfa` bilan tozalandi (0 faktor qoldi) (1.0.2)
+- [x] 1.0.2 polishing (421bf3f, tag v1.0.2): /2fa qisqa matnlar + «Ochish» havolasi (kalit URL hash orqali), challenge reset qatori; deploy: /health 1.0.2 (10:43) (1.0.2)
+- [x] 2026-12-27 tekshiruv yakunlandi: 4 akkauntda MFA faktorlar 0 (qayta reset); demo video kerak emas; SUBMISSION.md «Demo kirish» qoidasi (1.0.2)

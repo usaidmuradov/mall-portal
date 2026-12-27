@@ -31,4 +31,6 @@
 Shablon repo'sida yangi issue oching: **[Topshiriq yuborish](https://github.com/mohirdev-intensive/ai-era-junior-template/issues/new?template=submission.yml)**
 va formani to'ldiring (repo, sayt, dizayn havolalari, qisqa xulosa).
 
+**Demo kirish:** parollar repo'ga yozilmaydi (OPEN_QUESTIONS #25) — ularni shu issue matniga «Demo kirish» bloki sifatida qo'shing: 4 ta email (`superadmin@newmall.uz`, `content@newmall.uz`, `tenant1@newmall.uz`, `tenant2@newmall.uz`) + bitta parol (`DEMO_PASSWORD` qiymati) + 2FA eslatmasi (`/2fa` dagi «Ochish» havolasi). Boshqa rasmiy kanal (Telegram va h.k.) hujjatlarda ko'rsatilmagan — kurator boshqacha aytmasa, issue matni yetarli.
+
 Eng yaxshi ishlar mualliflari Mohirdev jamoasiga suhbatga taklif qilinishi mumkin.
