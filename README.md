@@ -52,6 +52,8 @@ Admin akkauntlar (`superadmin@newmall.uz`, `content@newmall.uz`) uchun **2FA (TO
 
 ⚠️ «Tasdiqlash» ni kod maydonini **bo'sh** qoldirib bossangiz «Kod noto'g'ri yoki muddati o'tgan» xabari chiqadi — bu xato emas: 2FA kod kiritilishini talab qiladi. Ijarachi akkauntlari (`tenant1@`, `tenant2@`) 2FA siz kiradi. Authenticator yo'qolsa yoki qurilma almashsa: `node scripts/reset_mfa.mjs <email>` — faktorlarni o'chiradi, keyingi kirishda yangi QR chiqadi.
 
+⚠️ **Agar `/2fa` da QR/kalit chiqmasdan darhol «Kodni kiriting» ochilsa** — bu akkauntda allaqachon tasdiqlangan TOTP faktori bor (maxfiy kalit faqat birinchi ulashda ko'rsatiladi). `reset_mfa` ni ishga tushiring: keyingi kirishda yangi QR va «Maxfiy kalit» chiqadi. Admin parolni kiritib 2FA ni tugatmaguncha sarlavhada «2FA ni yakunlash» (→ `/2fa`) va «Chiqish» turadi; ism, rol va «Boshqaruv» faqat 2FA dan keyin ko'rinadi.
+
 **Demoni topshirishdan oldin:** admin faktorlarini `node scripts/reset_mfa.mjs superadmin@newmall.uz` va `node scripts/reset_mfa.mjs content@newmall.uz` bilan tozalang — aks holda admin panelga kirish sizning telefoningizdagi kodni talab qiladi. Shundan keyin baholovchi birinchi kirishda `/2fa` dagi yangi QR/kalitni ko'radi va yuqoridagi 1–3-usullardan biri bilan kod oladi (ilova o'rnatish shart emas).
 
 - Bosqichlar rejasi: `docs/STAGES.md` · Qarorlar: `docs/decisions.md` · O'zgarishlar: `CHANGELOG.md`

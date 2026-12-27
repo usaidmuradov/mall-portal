@@ -3,12 +3,17 @@ import Link from "next/link";
 import LangSwitcher from "@/components/LangSwitcher";
 import { homePathForRole, isAdminRole } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth/actions";
+import { adminNeedsTwoFactor } from "@/lib/auth/mfa";
 import { getAuthUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
 
 export default async function Header() {
   const { lang, t } = await getDictionary();
   const user = await getAuthUser();
+  // An admin who entered the password but has not passed 2FA yet (aal1) is only
+  // half signed in: show «2FA ni yakunlash» + Chiqish instead of name, role and
+  // the admin link — those appear once the session is aal2.
+  const mfaPending = user ? adminNeedsTwoFactor(user.role, user.aal) : false;
 
   const links = [
     { href: "/", label: t.nav.home },
@@ -39,15 +44,26 @@ export default async function Header() {
           <div className="flex items-center gap-2 sm:gap-3">
             {user ? (
               <>
-                <span className="hidden max-w-56 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted md:inline">
-                  {user.fullName || user.email} · {roleLabel}
-                </span>
-                <Link
-                  href={homePathForRole(user.role)}
-                  className="hidden rounded-full border border-ink/15 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors hover:border-ink hover:bg-ink hover:text-white sm:inline-block"
-                >
-                  {isAdminRole(user.role) ? t.auth.adminLink : t.auth.cabinetLink}
-                </Link>
+                {mfaPending ? (
+                  <Link
+                    href="/2fa"
+                    className="rounded-full border border-ink/15 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  >
+                    {t.auth.mfaPending}
+                  </Link>
+                ) : (
+                  <>
+                    <span className="hidden max-w-56 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted md:inline">
+                      {user.fullName || user.email} · {roleLabel}
+                    </span>
+                    <Link
+                      href={homePathForRole(user.role)}
+                      className="hidden rounded-full border border-ink/15 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors hover:border-ink hover:bg-ink hover:text-white sm:inline-block"
+                    >
+                      {isAdminRole(user.role) ? t.auth.adminLink : t.auth.cabinetLink}
+                    </Link>
+                  </>
+                )}
                 <form action={logoutAction}>
                   <button
                     type="submit"

@@ -1,6 +1,6 @@
 ## Now
-Phase 6 (Reflect) DONE — PORTFOLIO.md o'z so'zlaringiz bilan to'ldirildi, PROGRESS.md yangilandi; barcha 6 faza yopildi.
-Qolgan (bugun 23:59 gacha): topshiriq formasi + 4 demo parolni Telegram orqali yuborish; topshirishdan oldin `reset_mfa`.
+2026-12-27 tekshiruv: /2fa da QR chiqmasligining sababi topildi — adminlarda `verified` TOTP faktor bor edi (kalit faqat enrollmentda ko'rsatiladi), faktorlar reset_mfa bilan tozalandi. 1.0.2 tuzatildi: challenge hint'da reset buyrug'i, brauzer TOTP havolasi, header'da aal1 «2FA ni yakunlash» holati (commit+tag tayyor).
+Qolgan: push + deploy tekshiruv; topshiriq formasi; 4 demo parol Telegram orqali; topshirishdan oldin `reset_mfa`; (ixtiyoriy) demo video.
 
 ## Open
 - [ ] Topshirishda: 4 demo akkaunt login/parollarini topshirish kanalida (Telegram) yuborish (repo/README ga emas — OPEN_QUESTIONS #25): superadmin@, content@, tenant1@, tenant2@newmall.uz; parol = DEMO_PASSWORD
@@ -29,3 +29,4 @@ Qolgan (bugun 23:59 gacha): topshiriq formasi + 4 demo parolni Telegram orqali y
 - [x] 5. Ship: jonli URL https://mall-portal-lake.vercel.app (`/health` 200, 1.0.1), `docs/DEPLOY.md` (rollback bilan), `vercel.json` framework pin, tag `v1.0.1` (1.0.1)
 - [x] `/osish`: `ai-log/PROGRESS.md` yangilandi (106 prompt, o'rtacha 4.8/5; 26 mavzu: 8 understood / 18 needs review); `reset_mfa` ishga tushirildi (superadmin faktori o'chirildi, content@ da faktor yo'q edi); README/SUBMISSION ga «authenticator ilova shart emas» qatorlari qo'shildi (1.0.1)
 - [x] 6. Reflect: PORTFOLIO.md o'z so'zlaringiz bilan to'ldirildi (§1–§8), PROGRESS.md yangilandi — barcha 6 faza yopildi (1.0.1)
+- [x] 1.0.2 review fixes (/2fa): challenge hint'da `reset_mfa` buyrug'i, enrollment'da brauzer TOTP havolasi (totp.danhersam.com), header'da aal1 uchun «2FA ni yakunlash» + Chiqish (ism/rol/Boshqaruv faqat aal2); admin faktorlar `reset_mfa` bilan tozalandi (0 faktor qoldi) (1.0.2)

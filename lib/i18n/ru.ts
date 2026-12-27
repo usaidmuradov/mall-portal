@@ -29,6 +29,7 @@ export const ru: Dictionary = {
     loginLink: "Вход",
     adminLink: "Управление",
     cabinetLink: "Кабинет",
+    mfaPending: "Завершить 2FA",
     roleSuperadmin: "Суперадмин",
     roleContentManager: "Контент-менеджер",
     roleTenant: "Арендатор",
@@ -59,10 +60,11 @@ export const ru: Dictionary = {
     enrollTitle: "Подключение приложения-аутентификатора",
     enrollHint:
       "Отсканируйте QR-код в Google Authenticator, Authy или похожем приложении (либо введите ключ вручную), затем введите 6-значный код из приложения. Без приложения: вставьте ключ в браузерный TOTP-генератор или выполните `node scripts/totp.mjs <ключ>` в терминале.",
+    totpLink: "Открыть браузерный TOTP-генератор — totp.danhersam.com",
     secret: "Секретный ключ (для ручного ввода)",
     challengeTitle: "Введите код",
     challengeHint:
-      "Введите текущий 6-значный код из приложения-аутентификатора.",
+      "Введите текущий 6-значный код из приложения-аутентификатора. Если приложение или ключ утеряны, администратор сбрасывает MFA командой `node scripts/reset_mfa.mjs <email>` — при следующем входе появится новый QR и ключ.",
     code: "6-значный код",
     submit: "Подтвердить",
     submitting: "Проверка…",

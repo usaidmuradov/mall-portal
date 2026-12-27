@@ -40,6 +40,7 @@ export default async function TwoFactorPage() {
           checking: t.mfa.checking,
           enrollTitle: t.mfa.enrollTitle,
           enrollHint: t.mfa.enrollHint,
+          totpLink: t.mfa.totpLink,
           secret: t.mfa.secret,
           challengeTitle: t.mfa.challengeTitle,
           challengeHint: t.mfa.challengeHint,

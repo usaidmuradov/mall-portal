@@ -10,6 +10,7 @@ export type TwoFactorLabels = {
   checking: string;
   enrollTitle: string;
   enrollHint: string;
+  totpLink: string;
   secret: string;
   challengeTitle: string;
   challengeHint: string;
@@ -163,6 +164,14 @@ export default function TwoFactorForm({
               {labels.enrollTitle}
             </h2>
             <p className="mt-1 text-sm text-muted">{labels.enrollHint}</p>
+            <a
+              href="https://totp.danhersam.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block text-sm font-medium underline underline-offset-4"
+            >
+              {labels.totpLink}
+            </a>
           </div>
           <div className="flex justify-center">
             {/* Supabase returns the TOTP QR code as an SVG data URI. */}
