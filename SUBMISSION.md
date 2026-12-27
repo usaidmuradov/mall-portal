@@ -19,7 +19,7 @@
 
 - **Admin 2FA (TOTP) majburiy:** `superadmin@newmall.uz` va `content@newmall.uz` login+paroldan keyin `/2fa` sahifasiga tushadi — QR kod va «Maxfiy kalit» chiqadi. Kirish uchun 6 xonali kod kerak; kodni olishning 3 yo'li bor (ilova o'rnatish shart emas):
   1. authenticator ilovasi (Ente Auth, Google Authenticator, Aegis, 2FAS, Microsoft Authenticator) — QR ni skanerlang yoki kalitni qo'lda kiriting;
-  2. brauzer TOTP generatori (masalan `https://totp.danhersam.com`) — «Maxfiy kalit» ni qo'ying, sahifa joriy kodni ko'rsatadi;
+  2. brauzer TOTP generatori — `/2fa` dagi «Maxfiy kalit» ostidagi «Ochish» havolasi generatorni kalit bilan birga ochadi va joriy kodni ko'rsatadi (qo'lda: `https://totp.danhersam.com` → «Your Secret Key»); sahifa kalitni saqlamaydi — tabni yopmang yoki kalitni saqlab qo'ying (yo'qolsa, `reset_mfa`);
   3. loyiha papkasida terminal: `node scripts/totp.mjs <kalit>` (kalit — `/2fa` dagi «Maxfiy kalit») — skript joriy kodni chiqaradi.
   Kod maydonini bo'sh qoldirib «Tasdiqlash» bosilsa «Kod noto'g'ri yoki muddati o'tgan» chiqadi — bu normal, kod kiritilishi shart. Ijarachi akkauntlari 2FA siz kiradi.
 - **`scripts/totp.mjs` nima?** Faqat demo/baholovchi uchun yordamchi (RFC 6238): `node scripts/totp.mjs <kalit | otpauth://…>`. U **hech qanday sirni saqlamaydi** (kalitni foydalanuvchi o'zi kiritadi), ilova kodi (server yoki brauzer) tomonidan **ishlatilmaydi** va real ishga chiqarishdan oldin olib tashlanadi. 2FA Supabase MFA orqali ishlaydi.

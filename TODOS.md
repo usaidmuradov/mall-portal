@@ -1,6 +1,6 @@
 ## Now
-2026-12-27 tekshiruv: /2fa da QR chiqmasligining sababi topildi — adminlarda `verified` TOTP faktor bor edi (kalit faqat enrollmentda ko'rsatiladi), faktorlar reset_mfa bilan tozalandi. 1.0.2 tuzatildi: challenge hint'da reset buyrug'i, brauzer TOTP havolasi, header'da aal1 «2FA ni yakunlash» holati (commit+tag tayyor; localhost'da oqim tasdiqlandi — 08:45 enroll → 08:46 verified).
-Qolgan: push + deploy tekshiruv; topshiriq formasi; 4 demo parol Telegram orqali; topshirishdan oldin `reset_mfa` (superadmin'da 08:46 dagi test faktori turibdi!); (ixtiyoriy) demo video.
+2026-12-27: 1.0.2 — /2fa: qisqa matnlar, «Ochish» havolasi (generator kalit bilan ochiladi, `#kalit`), reset hint, header'da aal1 «2FA ni yakunlash». Barcha 4 demo akkauntda MFA faktorlar 0 (10:35 reset); 1.0.2 push+deploy qilinmoqda.
+Qolgan: deploy tekshiruv; topshiriq formasi; 4 demo parol Telegram orqali; tekshiruvdan keyin yana `reset_mfa` (sinov faktori verified bo'ladi); (ixtiyoriy) demo video.
 
 ## Open
 - [ ] Topshirishda: 4 demo akkaunt login/parollarini topshirish kanalida (Telegram) yuborish (repo/README ga emas — OPEN_QUESTIONS #25): superadmin@, content@, tenant1@, tenant2@newmall.uz; parol = DEMO_PASSWORD

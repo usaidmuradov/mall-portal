@@ -10,10 +10,13 @@ export type TwoFactorLabels = {
   checking: string;
   enrollTitle: string;
   enrollHint: string;
-  totpLink: string;
   secret: string;
+  enrollNoApp: string;
+  totpLinkLabel: string;
+  enrollNoAppTail: string;
   challengeTitle: string;
   challengeHint: string;
+  challengeReset: string;
   code: string;
   submit: string;
   submitting: string;
@@ -26,6 +29,22 @@ type Phase = "checking" | "enroll" | "challenge" | "error";
 
 /** Where the admin lands after a successful code (session is aal2 now). */
 const ADMIN_HOME = "/admin";
+
+/** Renders `text`, turning `backtick` parts into small monospace code chips. */
+function withCode(text: string) {
+  return text.split("`").map((part, index) =>
+    index % 2 === 1 ? (
+      <code
+        key={index}
+        className="rounded bg-ink/5 px-1 py-0.5 font-mono text-[11px]"
+      >
+        {part}
+      </code>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
 
 const labelClass =
   "block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted";
@@ -164,14 +183,6 @@ export default function TwoFactorForm({
               {labels.enrollTitle}
             </h2>
             <p className="mt-1 text-sm text-muted">{labels.enrollHint}</p>
-            <a
-              href="https://totp.danhersam.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-block text-sm font-medium underline underline-offset-4"
-            >
-              {labels.totpLink}
-            </a>
           </div>
           <div className="flex justify-center">
             {/* Supabase returns the TOTP QR code as an SVG data URI. */}
@@ -189,6 +200,18 @@ export default function TwoFactorForm({
             <code className="mt-1.5 block break-all rounded-xl border border-border bg-surface-muted px-3.5 py-2.5 font-mono text-xs">
               {secret}
             </code>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              {labels.enrollNoApp}{" "}
+              <a
+                href={`https://totp.danhersam.com/#${secret}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-ink underline underline-offset-4"
+              >
+                {labels.totpLinkLabel}
+              </a>{" "}
+              {withCode(labels.enrollNoAppTail)}
+            </p>
           </div>
         </>
       ) : (
@@ -197,6 +220,9 @@ export default function TwoFactorForm({
             {labels.challengeTitle}
           </h2>
           <p className="mt-1 text-sm text-muted">{labels.challengeHint}</p>
+          <p className="mt-2 text-xs text-muted">
+            {withCode(labels.challengeReset)}
+          </p>
         </div>
       )}
 

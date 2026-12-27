@@ -17,18 +17,19 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
-## 2026-12-27 — 2FA page: reset hint, TOTP generator link and a pending-2FA header (1.0.2)
-Source: developer tested the live /2fa on all demo accounts, 2026-12-27 (no QR/secret visible; CHIQISH before 2FA was finished; no link to the browser TOTP generator)
+## 2026-12-27 — 2FA page: reset hint, «Ochish» generator link, pending-2FA header (1.0.2)
+Source: developer review of the live /2fa on all demo accounts, 2026-12-27 (no QR/secret visible; CHIQISH before 2FA was finished; the generator link looked bad; new devices also saw no QR)
 
 ### Added
-- `/2fa` enrol card: a direct link to the browser TOTP generator (`https://totp.danhersam.com`) — a reviewer can get a code without installing an app.
+- `/2fa` enrol card: a small «Ochish» link under the secret key opens the browser TOTP generator with the key already filled — `https://totp.danhersam.com/#<secret>` (the URL fragment stays in the browser; the generator has no storage of its own — checked in its app.js).
 - Header: an admin session with password only (aal1, 2FA pending) shows a «2FA ni yakunlash» link to `/2fa` plus «Chiqish»; the name · role and the «Boshqaruv» link appear only after aal2 (`adminNeedsTwoFactor`).
 
 ### Fixed
-- `/2fa` challenge hint now explains how a lost authenticator is recovered: `node scripts/reset_mfa.mjs <email>` clears the factors and the next login shows a fresh QR + secret. The QR was missing from the screenshots because both admin accounts already had a verified TOTP factor (the secret is shown only once, at enrolment; Admin API and `GET /auth/v1/user` showed `factors[].status = verified`) — the demo factors were reset again.
+- `/2fa` challenge hint (small secondary line) explains how a lost authenticator is recovered: `node scripts/reset_mfa.mjs <email>` clears the factors and the next login shows a fresh QR + secret. The missing QR was the verified-factor state, not the build: after the local enrolment test (08:45–08:46) superadmin still had a verified factor, so every device (phones, PC) went straight to challenge mode; `reset_mfa` was run for all four demo accounts (Admin API shows 0 factors).
+- `/2fa` texts shortened and re-laid out: the enrol hint is one sentence, the generator link is a short underlined «Ochish» inside a muted helper line (terminal command shown as an inline code chip), and the reset hint moved out of the main hint.
 
 ### Changed
-- README, SUBMISSION: how to read `/2fa` («Kodni kiriting» without a QR means a verified factor exists — run `reset_mfa`), and the pending-2FA header note.
+- README, SUBMISSION: the «Ochish» link, how to store the key (the generator keeps nothing — keep the tab, bookmark the link or save the key, e.g. Telegram Saved Messages), how to read `/2fa` («Kodni kiriting» without a QR = verified factor exists → `reset_mfa`), and the pending-2FA header note.
 - VERSION 1.0.2, tag `v1.0.2`.
 
 ## 2026-12-26 — Deploy fix: framework pinned in vercel.json, the site is live (1.0.1)

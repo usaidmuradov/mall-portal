@@ -223,7 +223,7 @@
 
 - **Faza / stage:** 5.1 (2FA) / 6 (xulosa tekshiruvi)
 - **Qaror / vaziyat:** `/2fa` ikki rejimda ishlaydi: tasdiqlangan TOTP faktori bo'lmasa — `enroll` (QR + «Maxfiy kalit»; kod to'g'ri kiritilgach faktor `verified` bo'ladi), bo'lsa — `challenge` (faqat 6 xonali kod). 2026-12-27 tekshiruvida ikkala admin akkauntda ham faktor allaqachon `verified` bo'lgani uchun sahifa QR/kalit emas, faqat kod maydonini ko'rsatdi — bu xato emas.
-- **Nega:** TOTP siri faqat ulash paytida bir marta beriladi (aks holda sahifani ochgan har kim hisobni o'g'irlay olardi). Tekshirildi: Admin API `/factors` va foydalanuvchi `GET /auth/v1/user` → `factors[].status: verified`; `reset_mfa` dan keyin `POST /auth/v1/factors` → `totp.qr_code` + `totp.secret` (32 belgi).
+- **Nega:** TOTP siri faqat ulash paytida bir marta beriladi (aks holda sahifani ochgan har kim hisobni o'g'irlay olardi). Tekshirildi: Admin API `/factors` va foydalanuvchi `GET /auth/v1/user` → `factors[].status: verified`; `reset_mfa` dan keyin `POST /auth/v1/factors` → `totp.qr_code` + `totp.secret` (32 belgi). Brauzer generatori (totp.danhersam.com) kalitni saqlamaydi — app.js kalitni faqat URL hash/query'dan o'qiydi, localStorage yo'q → `/2fa` dagi «Ochish» havolasi kalitni `#<kalit>` orqali beradi (hash serverga yuborilmaydi).
 - **Muqobil:** Challenge ekranida ham kalitni ko'rsatish (xavfsizlikka zid); reset yo'riqnomasini faqat README da qoldirish (tekshiruvchi sahifada adashadi — endi hint ichida `node scripts/reset_mfa.mjs <email>` va brauzer generatoriga havola bor).
 - **Tekshiruv savoli:** Nega `/2fa` ikkinchi kirishda QR ko'rsatmaydi va «kalit yo'qolgan» akkaunt qanday qayta ulanadi?
 - **Holat:** needs review

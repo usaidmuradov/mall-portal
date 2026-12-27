@@ -60,12 +60,15 @@ export const uz = {
     checking: "Tekshirilmoqda…",
     enrollTitle: "Authenticator ilovasini ulash",
     enrollHint:
-      "Google Authenticator, Authy yoki shunga o'xshash ilovada QR kodni skanerlang (yoki kalitni qo'lda kiriting), so'ng ilova bergan 6 xonali kodni yozing. Ilova o'rnatmasangiz: kalitni brauzerdagi TOTP generatoriga qo'ying yoki terminalda `node scripts/totp.mjs <kalit>` ni ishga tushiring.",
-    totpLink: "Brauzerdagi TOTP generatorini ochish — totp.danhersam.com",
+      "QR kodni ilovada skanerlang yoki kalitni qo'lda kiriting, so'ng 6 xonali kodni yozing.",
     secret: "Maxfiy kalit (qo'lda kiritish uchun)",
+    enrollNoApp: "Ilova o'rnatmasangiz: kalitni brauzer generatoriga qo'ying —",
+    totpLinkLabel: "Ochish",
+    enrollNoAppTail: "· yoki terminalda `node scripts/totp.mjs <kalit>`",
     challengeTitle: "Kodni kiriting",
-    challengeHint:
-      "Authenticator ilovangizdagi joriy 6 xonali kodni kiriting. Ilova yoki kalit yo'qolgan bo'lsa, administrator `node scripts/reset_mfa.mjs <email>` bilan MFA ni tozalaydi — keyingi kirishda yangi QR va kalit chiqadi.",
+    challengeHint: "Authenticator ilovangizdagi joriy 6 xonali kodni kiriting.",
+    challengeReset:
+      "Ilova yoki kalit yo'qolgan bo'lsa: `node scripts/reset_mfa.mjs <email>` — keyingi kirishda yangi QR va kalit chiqadi.",
     code: "6 xonali kod",
     submit: "Tasdiqlash",
     submitting: "Tekshirilmoqda…",
