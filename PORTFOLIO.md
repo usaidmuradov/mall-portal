@@ -42,7 +42,7 @@ Texnik mavzularni hozircha kimgadir tushuntirib bera oladigan darajada o'zlashti
 
 ## 7. Qiyinchiliklar
 
-Eng katta qiyinchilik — 2FA bilan sinov: bu bosqich xavfsizlik jihatidan eng mas'uliyatli jarayon, chunki bu yerda xato va kamchilikka ega kod yozish keyinchalik ma'lumotlar sizib chiqishiga, xakerlik hujumlariga sabab bo'lishi mumkin.
+Eng katta qiyinchilik — 2FA bilan sinov: bu bosqich xavfsizlik jihatidan eng mas'uliyatli jarayon, chunki bu yerda xato va kamchilikka ega kod yozish keyinchalik ma'lumotlar sizib chiqishiga, xakerlik hujumlariga sabab bo'lishi mumkin. Uni shunday hal qildim: har bir kirishni real qurilmalarda (telefon, boshqa telefon, kompyuter) sinab bordim va kamchiliklarni AI ga aniq yetkazib tuzatdim — maxfiy kalit faqat birinchi ulashda ko'rinadi; shuning uchun tekshiruvdan oldin eski faktorlarni `reset_mfa` bilan tozalash, kalit yo'qolganda yo'riqnoma va brauzer generatoriga «Ochish» havolasi qo'shildi (1.0.2).
 
 ## 8. Keyingi qadam
 

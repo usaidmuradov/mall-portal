@@ -56,8 +56,9 @@ curl -s https://mall-portal-lake.vercel.app/health   # {"status":"ok","version":
 
 **Rollbackdan keyin tekshirish:** `curl -s https://mall-portal-lake.vercel.app/health` → 200 va kutilgan `version`; asosiy 5 sahifa 200.
 
-## Holat (2026-12-26)
-- **Jonli:** https://mall-portal-lake.vercel.app — production deployment `GNSGv4zToUQ9VLngmXGjTJPGYWKD` (commit `73de3fb`); `GET /health` → 200 `{"status":"ok","version":"1.0.1"}`; `/`, `/dokonlar`, `/dokonlar/nur-moda`, `/xarita`, `/aksiyalar`, `/qr`, `/login` 200; `/api/suggest?q=nu` Supabase'dan JSON; `/admin` → 307.
+## Holat (2026-12-27, 1.0.2)
+- **2026-12-27 — 1.0.2:** `/2fa` qisqa matnlar + «Ochish» havolasi (kalit URL hash'da: `totp.danhersam.com/#<kalit>`), challenge ekranida `reset_mfa` yo'riqnomasi, header'da aal1 uchun «2FA ni yakunlash»; commit `421bf3f`, tag `v1.0.2`; `GET /health` → 200 `{"status":"ok","version":"1.0.2"}`; demo oldidan MFA faktorlar tozalandi (4 akkauntda 0).
+- **2026-12-26 — 1.0.1:** jonli https://mall-portal-lake.vercel.app — production deployment `GNSGv4zToUQ9VLngmXGjTJPGYWKD` (commit `73de3fb`); `GET /health` → 200 `{"status":"ok","version":"1.0.1"}`; `/`, `/dokonlar`, `/dokonlar/nur-moda`, `/xarita`, `/aksiyalar`, `/qr`, `/login` 200; `/api/suggest?q=nu` Supabase'dan JSON; `/admin` → 307.
 - Eski xato (hal qilindi): loyiha statik («Other») preset bilan qurilgani uchun `[STATIC_BUILD_NO_OUT_DIR] No Output Directory named "dist"` berardi — dashboard'dagi Framework Preset = Next.js o'zgarishi buildga yetib bormadi; repo ildizidagi `vercel.json` (`{"framework": "nextjs"}`) muammoni hal qildi.
 - `mall-portal-git-main-newmall.vercel.app` (branch URL) «Login – Vercel» ko'rsatadi — bu Vercel Authentication (Standard Protection) odatiy holati; tashrifchilar uchun ochiq havola — production domen `mall-portal-lake.vercel.app`.
 - Supabase Free loyiha 1 hafta ishlatilmasa pauza bo'ladi — demo/tekshiruv oldidan Supabase'ga kirib turish kerak.
